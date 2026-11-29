@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -24,7 +24,13 @@
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="" />
     <None Include="../../docs/**/*" Exclude="../../docs/BRANCH_RECONCILIATION.md;../../docs/DOMAIN_GAP_ASSESSMENT.md;../../docs/FSM_REST.DOCUMENTATION_READINESS.md;../../docs/RELEASE_CHECKLIST.md" Pack="true" PackagePath="docs/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(WorkshopUseRepositorySources)' != 'true'">
     <PackageReference Include="TheSingularityWorkshop.FSM_API" Version="1.0.13" />
   </ItemGroup>
+  <ItemGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <ProjectReference Include="../../../FSM_API/FSM_API/FSM_API.csproj" />
+  </ItemGroup>
+  <Target Name="ValidateFsmApiRepositorySource" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
+    <Error Condition="!Exists('../../../FSM_API/FSM_API/FSM_API.csproj')" Text="FSM_REST repository-source mode requires the sibling FSM_API development checkout." />
+  </Target>
 </Project>
