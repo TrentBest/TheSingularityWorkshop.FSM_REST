@@ -1,0 +1,54 @@
+name: Publish FSM_REST Pages
+
+on:
+  pull_request:
+    branches:
+      - development
+  push:
+    branches:
+      - development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out development
+        uses: actions/checkout@v7
+
+      - name: Assemble the Pages site
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s site/index.html
+          mkdir -p site/assets/reference
+          cp docs/assets/*.svg site/assets/reference/
+          sha_short="${GITHUB_SHA:0:12}"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          sed -i "s|__SOURCE_SHA__|${sha_short}|g; s|__BUILD_RUN_URL__|${run_url}|g" site/index.html
+          printf '{"repository":"%s","ref":"%s","sha":"%s","run_url":"%s"}\n' \
+            "${GITHUB_REPOSITORY}" "${GITHUB_REF_NAME}" "${GITHUB_SHA}" "${run_url}" \
+            > site/build-info.json
+          test -s site/assets/reference/fsm-rest-execution-flow.svg
+          test -s site/assets/reference/fsm-rest-composition-map.svg
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@5083c452b555d7645dd0c8ab01d76008026da436
