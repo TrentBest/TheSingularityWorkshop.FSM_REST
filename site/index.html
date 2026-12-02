@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FSM_REST: a protocol-neutral REST capability and transport substrate for The Singularity Workshop.">
+  <title>FSM_REST — Workshop Capability Exchange</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./">THE SINGULARITY WORKSHOP <span>/ CAPABILITY EXCHANGE</span></a>
+    <nav aria-label="Primary navigation">
+      <a href="#model">Capability</a>
+      <a href="#execution">Execution</a>
+      <a href="#composition">Workshop</a>
+      <a href="storybuilder.html">StoryBuilder</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">FSM_REST · TRANSPORT-NEUTRAL INFRASTRUCTURE</p>
+      <h1>Give an Experience a way to <em>reach beyond itself.</em></h1>
+      <p class="lede">FSM_REST turns remote REST operations into reusable capabilities. It describes what can be called, binds the request, crosses a replaceable transport boundary, and returns the response without taking ownership of the application’s meaning.</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="#execution">Trace an operation <span aria-hidden="true">↘</span></a>
+        <a class="quiet-link" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST">Inspect source on GitHub ↗</a>
+      </div>
+      <div class="hero-note"><span class="signal"></span> A capability substrate, not a hosted API service.</div>
+    </section>
+
+    <section class="section" id="model">
+      <div class="section-heading">
+        <p class="eyebrow">01 / THE CONTRACT</p>
+        <h2>Describe the capability. Keep the policy outside.</h2>
+        <p>FSM_REST is deliberately small at its center. Providers describe operations; consumers bind values; a transport performs I/O. Hosts decide what the result means.</p>
+      </div>
+      <div class="contract-grid">
+        <article class="contract-card"><span class="number">A</span><h3>Operation descriptor</h3><p>Method, path, parameters, and response metadata—the reusable description of an operation.</p></article>
+        <article class="contract-card"><span class="number">B</span><h3>Operation binding</h3><p>Connects a described operation to values supplied by its consumer or host.</p></article>
+        <article class="contract-card"><span class="number">C</span><h3>Request</h3><p>A concrete method, URI, headers, and optional body, ready for transport.</p></article>
+        <article class="contract-card"><span class="number">D</span><h3>Transport</h3><p><code>IRestTransport</code> is the replaceable boundary. The HTTP adapter is one implementation.</p></article>
+        <article class="contract-card"><span class="number">E</span><h3>Response</h3><p>Status, headers, and payload returned to the caller. HTTP non-success is still a transport response.</p></article>
+      </div>
+    </section>
+
+    <section class="section dark-panel" id="execution">
+      <div class="section-heading">
+        <p class="eyebrow">02 / THE EXECUTION PATH</p>
+        <h2>One operation. A visible boundary at every step.</h2>
+        <p>The sequence is intentionally inspectable. The host owns authentication, authorization, retry and caching policy, and interpretation of application-level outcomes.</p>
+      </div>
+      <figure class="diagram">
+        <img src="assets/reference/fsm-rest-execution-flow.svg" alt="FSM_REST execution flow from operation description through request construction and transport to a response">
+        <figcaption>Execution flow · source-owned SVG, copied into this Pages artifact at build time.</figcaption>
+      </figure>
+      <div class="guardrails">
+        <div><strong>Inside the substrate</strong><p>Operation contracts, parameter binding, request construction, transport abstraction, response capture, optional lifecycle integration.</p></div>
+        <div><strong>Outside the substrate</strong><p>Credentials, domain rules, authorization decisions, retry budgets, caching, rate limits, and schema validation beyond the importer’s supported subset.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="composition">
+      <div class="section-heading">
+        <p class="eyebrow">03 / THE WORKSHOP</p>
+        <h2>Connect capabilities without collapsing ownership.</h2>
+        <p>FSM_REST is a bridge between an Experience and an external capability. It does not become the host, the composition engine, or the authority for the remote domain.</p>
+      </div>
+      <figure class="diagram light">
+        <img src="assets/reference/fsm-rest-composition-map.svg" alt="Provider descriptions converge on FSM_REST and flow into Workshop composition and Experience layers">
+        <figcaption>Composition map · optional providers and adapters converge on a neutral REST contract.</figcaption>
+      </figure>
+      <div class="integration-grid">
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.OpenApi"><b>OpenAPI provider</b><span>Optional importer for a supported OpenAPI 3.x JSON subset.</span></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.HttpClientFactory"><b>HttpClientFactory adapter</b><span>Optional .NET dependency-injection integration.</span></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.COS"><b>FSM_COS adapter</b><span>Optional composition integration, kept outside the transport core.</span></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_API"><b>FSM_API</b><span>Explicit state/lifecycle behavior where a finite-state model is appropriate.</span></a>
+      </div>
+    </section>
+
+    <section class="section story-callout">
+      <p class="eyebrow">04 / THE STORY RECORD</p>
+      <div>
+        <h2>In StoryBuilder, FSM_REST is an implementation capability—not fictional canon.</h2>
+        <p>StoryBuilder can document why an Experience needs a remote capability, which provider supplies it, how it is composed, and what evidence verifies it. An in-world terminal or remote archive may represent that capability in a story, but the fictional portrayal must never be mistaken for proof that a real integration exists.</p>
+        <a class="text-link" href="storybuilder.html">Explore the StoryBuilder boundary ↗</a>
+      </div>
+    </section>
+
+    <section class="section evidence" id="evidence">
+      <div class="section-heading">
+        <p class="eyebrow">05 / INSPECTION & PROOF</p>
+        <h2>Follow the implementation, not the claim.</h2>
+        <p>These links lead to the source documents and workflows that define the current contract. Roadmap intent is not presented as implemented behavior.</p>
+      </div>
+      <div class="evidence-list">
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/README.md"><span>01</span><b>Developer overview</b><small>Package map, examples, and boundaries</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/ARCHITECTURE.md"><span>02</span><b>Architecture</b><small>Contracts and dependency direction</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/CONSUMING.md"><span>03</span><b>Consumer guide</b><small>Build and consume the capability</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/DOMAIN.md"><span>04</span><b>Domain model</b><small>REST concepts and responsibility boundaries</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/workflows/build.yml"><span>05</span><b>Build and test evidence</b><small>Exact-revision CI runs</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/workflows/pages.yml"><span>06</span><b>Pages publication evidence</b><small>Artifact build and CiAi deployment handoff</small><i>↗</i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><b>FSM_REST</b><span>Workshop Capability Exchange</span></div>
+    <p>Source revision <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/__SOURCE_SHA__">__SOURCE_SHA__</a> · <a href="__BUILD_RUN_URL__">Pages build run ↗</a></p>
+    <p class="footer-note">This site is a documentation projection. The repository and its tests remain authoritative.</p>
+  </footer>
+</body>
+</html>
