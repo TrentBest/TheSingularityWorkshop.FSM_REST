@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How FSM_REST fits StoryBuilder and the Workshop without confusing implementation evidence with fictional canon.">
+  <title>FSM_REST × StoryBuilder — Workshop Capability Exchange</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./">THE SINGULARITY WORKSHOP <span>/ CAPABILITY EXCHANGE</span></a>
+    <nav aria-label="Primary navigation">
+      <a href="./#model">Capability</a>
+      <a href="./#execution">Execution</a>
+      <a href="./#composition">Workshop</a>
+      <a href="./#evidence">Evidence</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">COORDINATION NOTE · STORYBUILDER</p>
+      <h1>One Workshop. <em>Clear authorities.</em></h1>
+      <p class="lede">FSM_REST gives a tool or Experience a reusable way to describe and invoke remote REST operations. StoryBuilder can record that capability as part of an Experience’s construction—but it does not own the REST contract or turn implementation details into fictional history.</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared ecosystem coordination ↗</a>
+        <a class="quiet-link" href="https://github.com/TrentBest/StoryBuilder/issues/17">StoryBuilder Pages plan ↗</a>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">THE BOUNDARY</p>
+        <h2>Two linked records. Never one blurred authority.</h2>
+        <p>StoryBuilder’s own design rules distinguish the actual build record from fictional canon. FSM_REST belongs on the build-record side unless a separately authored story deliberately represents a similar capability in-world.</p>
+      </div>
+      <div class="guardrails">
+        <div><strong>Build record · real implementation</strong><p>Describe the operation descriptor, binding, request, transport, response, optional adapters, dependencies, tests, exact source revision, and known limitations. Link to FSM_REST as the domain owner.</p></div>
+        <div><strong>Fictional canon · authored world</strong><p>An archive terminal, interstellar registry, or remote service may be a fictional portrayal. It is a story element—not evidence that a production REST integration exists.</p></div>
+      </div>
+    </section>
+    <section class="section dark-panel">
+      <div class="section-heading">
+        <p class="eyebrow">A POSSIBLE EXPERIENCE RECORD</p>
+        <h2>How StoryBuilder could document an external capability.</h2>
+        <p>This is a documentation pattern, not a claim that StoryBuilder currently integrates FSM_REST.</p>
+      </div>
+      <div class="contract-grid">
+        <article class="contract-card"><span class="number">01</span><h3>Purpose</h3><p>Why does this Experience need information or an action from an external service?</p></article>
+        <article class="contract-card"><span class="number">02</span><h3>Provider</h3><p>Which API description or hand-authored provider defines the operation?</p></article>
+        <article class="contract-card"><span class="number">03</span><h3>Composition</h3><p>Which host and composition boundary supply the values, transport, and policy?</p></article>
+        <article class="contract-card"><span class="number">04</span><h3>Evidence</h3><p>Which tests, build, exact revision, and reproducible demonstration prove the claim?</p></article>
+        <article class="contract-card"><span class="number">05</span><h3>Canon link</h3><p>If the capability has an in-world counterpart, link the story record separately and label it as fiction.</p></article>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">OWNERSHIP MAP</p>
+        <h2>Each layer keeps its job.</h2>
+      </div>
+      <div class="evidence-list">
+        <a href="https://github.com/TrentBest/StoryBuilder"><span>SB</span><b>StoryBuilder</b><small>Authored story/workspace semantics, provenance, continuity, and build records</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST"><span>REST</span><b>FSM_REST</b><small>REST operation contracts, request binding, transport abstraction, and response capture</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/FSM_API"><span>FSM</span><b>FSM_API</b><small>Explicit state and lifecycle behavior where a finite-state model fits</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS"><span>COS</span><b>FSM_COS</b><small>Composition boundary; avoid accidental direct coupling between independent packages</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/AnyApp"><span>HOST</span><b>AnyApp</b><small>StoryBuilder’s first intended host; actual launch and presentation integration is tracked there</small><i>↗</i></a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi"><span>CI</span><b>CiAi</b><small>Exact-revision CI evidence and shared Pages deployment handoff</small><i>↗</i></a>
+      </div>
+      <p class="footer-note">Current status: FSM_REST documents its own optional adapters and composition boundary. No direct StoryBuilder → FSM_REST dependency or runtime integration is asserted by this page.</p>
+    </section>
+  </main>
+  <footer>
+    <div><b>FSM_REST × StoryBuilder</b><span>Coordination, not a new dependency</span></div>
+    <p><a href="https://github.com/TrentBest/StoryBuilder/issues/21">StoryBuilder #21 · shared ecosystem coordination ↗</a></p>
+    <p class="footer-note">Fictional portrayal and verified implementation remain separate records.</p>
+  </footer>
+</body>
+</html>
