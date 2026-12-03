@@ -2,6 +2,19 @@
 
 Use this checklist for a candidate package release. It is a verification gate, not a declaration that a particular version is ready. Confirm the current package version, target frameworks, dependencies, and upstream compatibility from the checked-out source and CI; do not inherit version or prerequisite claims from historical branch documents. The artifact evidence below is retained for traceability only: later source and test changes mean it is not evidence for the current `development` head. A fresh exact-SHA CI run and package artifact inspection are required before release.
 
+
+## Current development status — ready/hold assessment (2026-12-03)
+
+**Disposition: NOT READY — HOLD. Do not publish.** This status supersedes any older checked boxes below where they appear to imply current package readiness.
+
+- Current package projects target `.NET 10.0`; the core package-mode dependency is published FSM_API `1.0.13`. The source-integration path substitutes FSM_API `development` and MicroBundleDomain `development`.
+- At FSM_REST commit `f8b756e6d108905b67fb95a8a3575461880c9ab3`, [Package FSM REST run #627](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47012354219) passed the source-integration restore/build/test job but failed the package-mode build because the published FSM_API `1.0.13` package lacks the `FsmApi` facade used by the current implementation.
+- The five focused RestFsmExecutor tests passed within that source-integration job. This does not prove FSM_API registry thread-safety or the untested cleanup/fault-injection paths.
+- The package workflow did not publish NuGet packages. No release or publication is authorized by this checklist.
+- Required before moving from hold: align the upstream FSM_API package contract with the current source, rerun both dependency modes successfully at one exact FSM_REST SHA, inspect the resulting four package artifacts, and complete coordinated downstream source-integration checks before publishing in dependency order.
+
+The older artifact hashes and successful runs recorded below are historical evidence only. They do not establish readiness of the current development head.
+
 ## Release notes
 
 - [x] Added [release notes](RELEASE_NOTES.md) describing the current candidate package set, architecture boundaries, compatibility, known limitations, and upgrade guidance. Review these notes against the final exact candidate before publication.
