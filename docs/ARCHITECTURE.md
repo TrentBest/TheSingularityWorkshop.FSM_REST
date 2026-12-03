@@ -23,9 +23,9 @@ flowchart TD
     Host --> Response
 ```
 
-- **Core owns:** API/operation/parameter/body/response descriptors, invocation binding, request construction, transport contract, HTTP transport adapter, and response envelope.
+- **Core owns:** API/operation/parameter/body/response descriptors, invocation binding, request construction, transport contract, HTTP transport adapter, response envelope, and the opt-in FSM_API execution lifecycle.
 - **Optional provider owns:** external description formats, reference resolution, protocol-specific fidelity warnings, and format-specific connection helpers.
-- **Optional integration owns:** translation into another subsystem contract, such as MicroBundleDomain or GUI node models.
+- **Optional integration owns:** translation into another subsystem contract, such as MicroBundleDomain or GUI node models, and optional HttpClientFactory construction.
 - **Host owns:** credentials, authorization policy, retries, caching, rate limits, telemetry, server/environment choice, and application-specific interpretation unless a separate reusable policy package is justified.
 
 Dependencies point inward toward the neutral model. Core must not depend on FSM_COS, GUI, OpenAPI, cloud services, or a concrete business API.
@@ -48,15 +48,18 @@ Dependencies point inward toward the neutral model. Core must not depend on FSM_
 - Optional packages must not leak their dependencies into core package metadata.
 - A format importer must preserve supported semantics and surface unsupported semantics as warnings or explicit failures.
 
-## Package map
+## Package and project map
 
-| Package/project | Owns | Must not own |
-|---|---|---|
-| `src/FSM_REST` / `TheSingularityWorkshop.FSM_Rest` | Neutral descriptors, binding, request factory, transport, response, FSM_API-backed execution lifecycle | OpenAPI parser, COS, GUI, auth policy |
-| `src/FSM_REST.OpenApi` / `TheSingularityWorkshop.FSM_Rest.OpenApi` | Initial OpenAPI 3.x JSON import and definition-URL connection | Core REST contracts, full conformance claims |
-| `src/FSM_REST.COS` / `TheSingularityWorkshop.FSM_Rest.COS` | REST-to-MicroBundle adapter | Core transport/model ownership |
-| `src/FSM_REST.GUI` | Optional GUI mapping adapter | Core REST dependency on GUI |
-| `tests/FSM_REST.Tests` | Contract, boundary, regression, and integration tests | Claims based only on source-file or documentation counts |
+| Package/project | Current form | Owns | Must not own |
+|---|---|---|---|
+| `src/FSM_REST` / `TheSingularityWorkshop.FSM_Rest` | Packable NuGet, alpha 5 | Neutral descriptors, binding, request factory, transport, response, FSM_API-backed execution lifecycle | OpenAPI parser, COS, GUI, auth policy |
+| `src/FSM_REST.HttpClientFactory` / `TheSingularityWorkshop.FSM_Rest.HttpClientFactory` | Packable NuGet, alpha 5 | Optional named IHttpClientFactory transport factory and DI registration | Core REST contracts or host credentials |
+| `src/FSM_REST.OpenApi` / `TheSingularityWorkshop.FSM_Rest.OpenApi` | Packable NuGet, alpha 1 | Initial OpenAPI 3.x JSON import and definition-URL connection | Core REST contracts, full conformance claims |
+| `src/FSM_REST.COS` / `TheSingularityWorkshop.FSM_Rest.COS` | Packable NuGet, alpha 1 | REST-to-MicroBundle adapter | Core transport/model ownership |
+| `src/FSM_REST.GUI` | Non-packable project adapter | REST GUI mapping and GUI.Core node construction | Core REST dependency on GUI |
+| `tests/FSM_REST.Tests` | Test project | Contract, boundary, regression, and integration tests | Claims based only on source-file or documentation counts |
+
+All four packable projects currently target `.NET 10.0`. The GUI adapter is built as a project but is not included among the four NuGet artifacts produced by the package workflow.
 
 ## Verification levels
 
@@ -66,7 +69,7 @@ Dependencies point inward toward the neutral model. Core must not depend on FSM_
 - **Package:** inspect IDs, versions, target frameworks, readme/license/XML docs, and dependency graphs.
 - **Consumer proof:** a clean consumer restores the intended packages and executes the documented happy path.
 
-The core package directly references `TheSingularityWorkshop.FSM_API` and exposes `RestFsmExecutor` as an opt-in FSM-governed execution path. The current integration and consumer-value gaps are recorded in [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md); that assessment distinguishes implemented lifecycle tracking from proposed consumer-facing observability and composition. The FSM tracks transport lifecycle (`Ready → Sending → Completed/Failed/Cancelled`); HTTP non-success status remains a completed transport result, not an FSM failure. Direct transport use remains available.
+The core package directly references `TheSingularityWorkshop.FSM_API` in package mode and exposes `RestFsmExecutor` as an opt-in FSM-governed execution path. In source-integration mode, the project uses FSM_API's `development` project instead of the published `1.0.13` package. The current integration and consumer-value gaps are recorded in [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md); that assessment distinguishes implemented lifecycle tracking from proposed consumer-facing observability and composition. The FSM tracks transport lifecycle (`Ready → Sending → Completed/Failed/Cancelled`); HTTP non-success status remains a completed transport result, not an FSM failure. Direct transport use remains available.
 
 The repository's `scripts/check_architecture.py` is the CI guard for these package boundaries; it rejects core references to the OpenAPI, GUI-execution, and COS adapter types. A green build proves only the code and checks run by that workflow. It does not establish complete REST semantics, full OpenAPI conformance, production service reliability, or release approval.
 
@@ -75,7 +78,7 @@ The repository's `scripts/check_architecture.py` is the CI guard for these packa
 1. Preserve these dependency boundaries and keep the core independent.
 2. Complete deterministic request/response/transport contract coverage, including cancellation, empty bodies, non-success statuses, malformed descriptors, and transport failures.
 3. Make unsupported binding semantics explicit; never silently pretend arrays, objects, or OpenAPI style/explode are fully supported.
-4. A deterministic sample now exercises descriptor → binding → request → controlled transport → response; keep it in CI as a consumer smoke test.
+4. Keep deterministic samples in CI as consumer smoke tests.
 5. Verify optional package dependency graphs and consumer smoke tests in CI.
 6. Update the domain gap assessment from observed evidence; defer nonessential protocol features until an actual consumer requires them.
 
