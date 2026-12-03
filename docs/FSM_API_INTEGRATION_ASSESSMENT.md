@@ -105,3 +105,15 @@ A later, carefully designed extension could let advanced consumers supply lifecy
 **Use FSM_API as the authoritative lifecycle engine for the opt-in FSM-backed REST execution path, not as a mandatory wrapper around every transport call.** The default transport interface remains lightweight and framework-neutral. The FSM-backed path should expose enough lifecycle state and hooks that a Workshop consumer can compose it directly into its own FSM/Experience.
 
 No FSM_API source change is proposed by this assessment. Any needed improvements to FSM_API itself should be justified by a demonstrated cross-consumer limitation and addressed in FSM_API, rather than worked around with reflection or access to internal registries here.
+
+
+## Current integration evidence (2026-12-03)
+
+The original assessment describes the FSM_API 1.0.13 package contract. The current implementation now has two distinct dependency modes, and the latest CI result must be read accordingly:
+
+- At FSM_REST development commit `f8b756e6d108905b67fb95a8a3575461880c9ab3`, the source-integration job in [Package FSM REST run #627](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47012354219) successfully restored, built, and tested FSM_REST against FSM_API `development` and MicroBundleDomain `development`.
+- The package-mode `build-and-test` job in that same run failed because the published FSM_API `1.0.13` package does not expose `TheSingularityWorkshop.FSM_API.FsmApi`, which the current REST executor references.
+- The five focused `RestFsmExecutor` test cases therefore have passing source-integration evidence at that exact SHA. They do not prove process-wide FSM_API registry thread-safety, cleanup fault injection, or consumer-visible lifecycle observability.
+- The current result confirms the source integration, not a releasable package set. FSM_REST remains **not ready for publication** and must be held while FSM_API's package contract is brought into alignment and downstream consumers complete source-based compatibility checks.
+
+Do not resolve this mismatch by reverting the executor to an obsolete API shape or by weakening source-integration checks. Reassess this document after the upstream FSM_API change and a new exact-SHA run that passes both dependency modes.
