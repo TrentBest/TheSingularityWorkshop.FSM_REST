@@ -19,8 +19,8 @@ public static class RestFsmExecutor
 
     static RestFsmExecutor()
     {
-        TheSingularityWorkshop.FSM_API.FSM_API.Create.CreateProcessingGroup(ProcessingGroup);
-        TheSingularityWorkshop.FSM_API.FSM_API.Create.CreateFiniteStateMachine(DefinitionName, 0, ProcessingGroup)
+        TheSingularityWorkshop.FSM_API.FsmApi.Create.CreateProcessingGroup(ProcessingGroup);
+        TheSingularityWorkshop.FSM_API.FsmApi.Create.CreateFiniteStateMachine(DefinitionName, 0, ProcessingGroup)
             .State("Ready", null, null, null)
             .State("Sending", null, null, null)
             .State("Completed", null, null, null)
@@ -43,7 +43,7 @@ public static class RestFsmExecutor
         ArgumentNullException.ThrowIfNull(transport);
 
         var context = new ExecutionContext();
-        var handle = TheSingularityWorkshop.FSM_API.FSM_API.Create.CreateInstance(DefinitionName, context, ProcessingGroup);
+        var handle = TheSingularityWorkshop.FSM_API.FsmApi.Create.CreateInstance(DefinitionName, context, ProcessingGroup);
         Exception? operationException = null;
         try
         {
@@ -86,7 +86,7 @@ public static class RestFsmExecutor
         {
             try
             {
-                TheSingularityWorkshop.FSM_API.FSM_API.Interaction.DestroyInstance(handle);
+                TheSingularityWorkshop.FSM_API.FsmApi.Interaction.DestroyInstance(handle);
             }
             catch (Exception cleanupException)
             {
