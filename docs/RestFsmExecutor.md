@@ -2,14 +2,14 @@
 
 **Owner / author:** Trent Best  
 **Purpose:** Execute one REST request while using FSM_API to model that invocation's transport lifecycle.  
-**Evidence:** Source-checked against `src/FSM_REST/RestFsmExecutor.cs` on `development`; this page is not a claim that the example was executed independently.  
+**Evidence:** Source-checked against `src/FSM_REST/RestFsmExecutor.cs` on `development`; CI evidence is recorded below.  
 **Related:** [Architecture contract](ARCHITECTURE.md) · [Gallery](../Gallery.md) · [UML and use cases](UML/RestFsmExecutor.UML.md)
 
 ## What it does
 
 `RestFsmExecutor.SendAsync` is the opt-in FSM-governed alternative to calling `IRestTransport.SendAsync` directly. It creates a distinct FSM_API instance for each invocation, moves that instance through the transport lifecycle, returns the received `RestResponse`, and destroys the instance in a `finally` block.
 
-The reusable definition is registered once by the class's static initializer. Each request gets its own `ExecutionContext` and instance handle; concurrent invocations therefore do not share the per-request target state.
+The reusable definition is registered once by the class's static initializer. Each request gets its own `ExecutionContext` and instance handle; concurrent invocations therefore do not share the per-request target state. This does not by itself establish thread-safety of FSM_API's process-wide registries.
 
 ## Lifecycle
 
@@ -53,12 +53,18 @@ if (!response.IsSuccessStatusCode)
 }
 ```
 
-This snippet is **source-checked**, not independently executed as part of this document. The caller must supply an already constructed `RestRequest` and an `IRestTransport`.
+The caller must supply an already constructed `RestRequest` and an `IRestTransport`.
 
-## Verification still required
+## Verification evidence and limits
 
-The current test source contains five focused cases: a non-success HTTP response (404), transport exception propagation, caller-requested cancellation, an unsolicited `OperationCanceledException`, and two overlapping invocations that must return their own responses. Their passing execution on the current development SHA has not yet been confirmed. Remaining coverage includes explicit cleanup assertions after successful and exceptional paths, plus deterministic tests for terminal-state recording and destruction failures if the FSM_API surface permits those failures to be injected without adding test-only production seams. Use a successful exact-SHA CI run as evidence before release.
+The current test source contains five focused cases: a non-success HTTP response (404), transport exception propagation, caller-requested cancellation, an unsolicited `OperationCanceledException`, and two overlapping invocations that must return their own responses.
+
+These tests passed as part of the source-integration job for FSM_REST commit `f8b756e6d108905b67fb95a8a3575461880c9ab3` in [Package FSM REST run #627](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47012354219). That job restored, built, and tested against FSM_API `development` and MicroBundleDomain `development`.
+
+The separate package-mode build in the same workflow failed because the published FSM_API `1.0.13` package does not contain the `FsmApi` facade referenced by the current source. This is an upstream package compatibility gap, not evidence that source integration failed. No NuGet publication occurred.
+
+Remaining verification includes explicit cleanup assertions after successful and exceptional paths, plus deterministic tests for terminal-state recording and destruction failures if the FSM_API surface permits those failures to be injected without adding test-only production seams. The existing concurrency test proves response independence for two overlapping calls; it does **not** prove thread-safety of FSM_API's shared registry and handle collections. Do not claim arbitrary concurrent FSM lifecycle safety until that upstream concern is resolved or bounded.
 
 ## Dependencies
 
-`TheSingularityWorkshop.FSM_Rest` directly references `TheSingularityWorkshop.FSM_API` version `1.0.13` in the current development project file. FSM_API owns the state-machine definition and instance lifecycle primitives; FSM_REST owns the REST-specific state names and the decision about what transport outcomes mean. FSM_REST core does not depend on FSM_COS.
+In ordinary package mode, `TheSingularityWorkshop.FSM_Rest` currently references the published `TheSingularityWorkshop.FSM_API` package version `1.0.13`. With `WorkshopUseRepositorySources=true`, the project instead references the sibling FSM_API development project. FSM_API owns the state-machine definition and instance lifecycle primitives; FSM_REST owns the REST-specific state names and the decision about what transport outcomes mean. FSM_REST core does not depend on FSM_COS.
