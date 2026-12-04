@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive, offline FSM_REST exchange console. Explore descriptor binding, deterministic request construction, transport observations, and optional FSM lifecycle outcomes.">
+  <title>Exchange Console — FSM_REST</title>
+  <link rel="stylesheet" href="stations.css">
+  <style>
+    .console-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:18px}
+    .console-controls{display:grid;gap:14px}
+    .console-controls label{display:grid;gap:6px;color:var(--muted);font-size:.8rem}
+    .console-controls input,.console-controls select{width:100%;background:#071017;color:var(--ink);border:1px solid var(--line);padding:12px;font:inherit}
+    .console-controls button{border:0;cursor:pointer}
+    .console-output{display:grid;gap:12px}
+    .console-output .panel{min-width:0}
+    .console-output pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    .phase-list{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+    .phase{border:1px solid var(--line);padding:9px 5px;text-align:center;color:var(--muted);font-size:.7rem}
+    .phase[aria-current=step]{border-color:var(--mint);color:var(--mint);background:#102b2b}
+    .result-tag{display:inline-block;padding:5px 9px;border:1px solid var(--line);font-size:.72rem;color:var(--mint)}
+    .result-tag.warn{color:var(--amber);border-color:var(--amber)}
+    .result-tag.bad{color:#ff9c9c;border-color:#a94d4d}
+    .console-note{color:var(--muted);font-size:.78rem}
+    @media(max-width:760px){.console-grid{grid-template-columns:1fr}.phase-list{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ EXCHANGE CONSOLE</span></a>
+      <nav class="toplinks" aria-label="Exhibit navigation">
+        <a href="./">Exchange entrance</a>
+        <a href="operation.html">Operation lab</a>
+        <a href="composition.html">Provider hall</a>
+        <a href="storybuilder.html">StoryBuilder boundary</a>
+      </nav>
+    </header>
+    <main class="stage">
+      <section class="station" style="display:grid">
+        <div class="kicker">Interactive instrument · offline deterministic model</div>
+        <h1>Operate the <em>exchange.</em></h1>
+        <p class="lede">Change the invocation, choose what the controlled transport does, and step through the boundary. Nothing leaves this page. This is an explanatory browser model of the documented C# sample and lifecycle contract—not execution of the .NET package or a live HTTP request.</p>
+        <div class="warning">Model boundary: the checked-in C# sample uses a custom in-memory handler that returns its fixed JSON response for the exact GET URI ending in <code>/items/42</code>, and a 404 response for a different method or URI. The exception and cancellation branches below illustrate the documented optional FSM lifecycle; they are not captured .NET traces.</div>
+        <div class="console-grid">
+          <aside class="panel console-controls">
+            <div class="pill">Invocation controls</div>
+            <label for="item-id">Path parameter · id
+              <input id="item-id" value="42" inputmode="text" autocomplete="off">
+            </label>
+            <label for="outcome">Controlled transport outcome
+              <select id="outcome">
+                <option value="handler">Run the sample handler rule</option>
+                <option value="exception">Throw a transport exception</option>
+                <option value="cancel">Request cancellation</option>
+              </select>
+            </label>
+            <button class="action" id="begin" type="button">Create invocation</button>
+            <button class="action secondary" id="next" type="button" disabled>Advance one stage →</button>
+            <button class="action secondary" id="reset" type="button">Reset instrument</button>
+            <p class="console-note">Try id <code>42</code>, then <code>7</code>. A received 404 is still a completed HTTP exchange. An exception and a requested cancellation are different terminal outcomes.</p>
+            <noscript><p class="warning">JavaScript is disabled. The source-checked static walkthrough remains available in the <a href="operation.html">Operation Lab</a>.</p></noscript>
+          </aside>
+          <div class="console-output">
+            <div class="phase-list" aria-label="Exchange stages">
+              <div class="phase" id="phase-describe">01 · Describe</div>
+              <div class="phase" id="phase-bind">02 · Bind</div>
+              <div class="phase" id="phase-build">03 · Construct</div>
+              <div class="phase" id="phase-send">04 · Transport</div>
+              <div class="phase" id="phase-result">05 · Observe</div>
+            </div>
+            <section class="panel" aria-live="polite" aria-atomic="true">
+              <div class="pill" id="stage-label">Awaiting invocation</div>
+              <h2 id="stage-title" style="margin-top:12px">The contract is ready.</h2>
+              <p id="stage-copy" class="console-note" style="margin-top:10px">Create an invocation to begin. Each stage reveals a different responsibility boundary.</p>
+            </section>
+            <div class="layout">
+              <section class="panel">
+                <h3>Request inspection</h3>
+                <pre class="code" id="request-view">No request constructed yet.</pre>
+              </section>
+              <section class="panel">
+                <h3>Transport observation</h3>
+                <pre class="code" id="response-view">No transport exchange yet.</pre>
+              </section>
+            </div>
+            <section class="panel">
+              <h3>Optional FSM lifecycle</h3>
+              <div class="flow" style="margin-top:12px">
+                <div><b>Ready</b><span>Created</span></div>
+                <div><b>Sending</b><span>Send begins</span></div>
+                <div><b id="terminal-state">—</b><span>Terminal outcome</span></div>
+              </div>
+              <p class="console-note" id="lifecycle-copy" style="margin-top:12px">No lifecycle transition has occurred.</p>
+            </section>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="action secondary" href="operation.html">Read the C# walkthrough</a>
+          <a class="action secondary" href="composition.html">Inspect provider composition</a>
+          <a class="action secondary" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/15">Review domain gaps ↗</a>
+        </div>
+      </section>
+    </main>
+    <footer class="bottombar">
+      <span>FSM_REST · Browser-side teaching model · No network access</span>
+      <span><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/site">Site source ↗</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared Workshop map ↗</a></span>
+    </footer>
+  </div>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const stages = ["describe", "bind", "build", "send", "result"];
+      let stage = -1;
+      let invocation = null;
+      const setText = (id, value) => { $(id).textContent = value; };
+      const showStage = (index) => {
+        stages.forEach((name, i) => {
+          if (i === index) $("phase-" + name).setAttribute("aria-current", "step");
+          else $("phase-" + name).removeAttribute("aria-current");
+        });
+      };
+      const reset = () => {
+        stage = -1; invocation = null;
+        showStage(-1);
+        setText("stage-label", "Awaiting invocation");
+        setText("stage-title", "The contract is ready.");
+        setText("stage-copy", "Create an invocation to begin. Each stage reveals a different responsibility boundary.");
+        setText("request-view", "No request constructed yet.");
+        setText("response-view", "No transport exchange yet.");
+        setText("terminal-state", "—");
+        setText("lifecycle-copy", "No lifecycle transition has occurred.");
+        $("next").disabled = true;
+      };
+      $("begin").addEventListener("click", () => {
+        invocation = {
+          id: $("item-id").value.trim(),
+          outcome: $("outcome").value
+        };
+        stage = 0;
+        $("next").disabled = false;
+        showStage(stage);
+        setText("stage-label", "01 / Descriptor");
+        setText("stage-title", "A reusable operation is described.");
+        setText("stage-copy", "GET /items/{id} · operationId getItem · one required path parameter. The descriptor contains no invocation-specific value and performs no I/O.");
+        setText("request-view", "RestOperationDescriptor\nmethod: GET\npath: /items/{id}\noperationId: getItem\nparameter: id (path, required, string)");
+        setText("response-view", "Awaiting binding and request construction.");
+        setText("terminal-state", "Ready");
+        setText("lifecycle-copy", "The optional per-invocation FSM begins in Ready.");
+      });
+      $("next").addEventListener("click", () => {
+        if (!invocation || stage < 0 || stage >= 4) return;
+        stage++;
+        showStage(stage);
+        if (stage === 1) {
+          setText("stage-label", "02 / Binding");
+          setText("stage-title", "This invocation supplies its value.");
+          setText("stage-copy", "The operation stays reusable. The binding supplies id = " + (invocation.id || "(empty)") + " for this call.");
+          setText("request-view", "RestOperationBinding\noperation: getItem\nvalues:\n  id: " + (invocation.id || "(empty)"));
+          setText("response-view", "No request has crossed the transport boundary.");
+        } else if (stage === 2) {
+          const encoded = encodeURIComponent(invocation.id);
+          invocation.uri = "https://example.test/v1/items/" + encoded;
+          setText("stage-label", "03 / Request factory");
+          setText("stage-title", "A concrete request is constructed locally.");
+          setText("stage-copy", "The request factory substitutes the path value. This is still local deterministic work; no network operation occurs.");
+          setText("request-view", "GET\n" + invocation.uri + "\n\nRestRequest constructed.\nTransport invoked: no");
+          setText("response-view", "Waiting for the selected controlled outcome.");
+        } else if (stage === 3) {
+          setText("stage-label", "04 / Transport");
+          setText("stage-title", "The transport boundary is crossed.");
+          setText("stage-copy", "The browser model now applies the selected deterministic outcome. The real C# sample uses HttpClientRestTransport with a custom in-memory DemoHandler.");
+          setText("terminal-state", "Sending");
+          setText("lifecycle-copy", "Ready → Sending. The FSM describes this invocation's transport lifecycle, not the remote business result.");
+          if (invocation.outcome === "exception") {
+            invocation.result = "exception";
+            invocation.response = "No HTTP response exists.\nIllustrative transport exception: HttpRequestException";
+            invocation.terminal = "Failed";
+          } else if (invocation.outcome === "cancel") {
+            invocation.result = "cancel";
+            invocation.response = "No HTTP response exists.\nIllustrative requested cancellation: OperationCanceledException";
+            invocation.terminal = "Cancelled";
+          } else if (invocation.id === "42") {
+            invocation.result = "response";
+            invocation.response = "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":42,\"name\":\"Ada\"}";
+            invocation.terminal = "Completed";
+          } else {
+            invocation.result = "response";
+            invocation.response = "HTTP/1.1 404 Not Found\n\nNo matching item in the controlled handler.";
+            invocation.terminal = "Completed";
+          }
+          setText("response-view", invocation.response);
+        } else if (stage === 4) {
+          setText("stage-label", "05 / Observation");
+          setText("stage-title", invocation.terminal === "Completed" ? "A response arrived. Interpret it downstream." : invocation.terminal === "Failed" ? "The transport did not return a response." : "The invocation was cancelled.");
+          const copy = invocation.terminal === "Completed"
+            ? "FSM lifecycle: Completed. HTTP status " + (invocation.id === "42" ? "200" : "404") + " is a response observation. Application success and domain meaning are consumer decisions."
+            : invocation.terminal === "Failed"
+              ? "FSM lifecycle: Failed. A thrown transport exception is distinct from receiving an HTTP non-success status."
+              : "FSM lifecycle: Cancelled. The model represents a requested cancellation; an unrelated OperationCanceledException is not automatically user cancellation.";
+          setText("stage-copy", copy);
+          setText("terminal-state", invocation.terminal);
+          setText("lifecycle-copy", "Ready → Sending → " + invocation.terminal + ". The per-invocation lifecycle is not a durable request history or telemetry store.");
+          $("next").disabled = true;
+        }
+      });
+      $("reset").addEventListener("click", reset);
+      reset();
+    })();
+  </script>
+</body>
+</html>
