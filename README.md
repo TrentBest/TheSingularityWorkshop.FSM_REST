@@ -11,6 +11,8 @@
 
 FSM_REST is the framework-neutral REST capability and transport substrate for The Singularity Workshop. It describes operations and constructs requests; it does not claim ownership of a remote API's domain behavior.
 
+Explore the [FSM_REST Capability Exchange](https://trentbest.github.io/TheSingularityWorkshop.FSM_REST/) for a source-grounded Operation Lab, provider composition hall, and StoryBuilder handoff. The Pages artifact is an explanatory projection; source, tests, and exact CI evidence remain authoritative.
+
 > **A reusable REST capability and transport substrate—not a REST API implementation.**
 
 FSM_REST supplies the forms from which REST-facing capabilities can be composed. Its core directly consumes FSM_API and offers an opt-in FSM-backed request lifecycle; domain-specific MicroBundles still own the behavior and meaning of each capability.
@@ -383,6 +385,7 @@ Authentication, credential acquisition, concrete GUI rendering, application-stat
 
 ## Documentation map
 
+- [Pages Experience contract](docs/PAGES_EXPERIENCE.md) — visitor route, evidence labels, local navigation validation, and human-approved CiAi publication gate.
 - [Gallery](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) — implementation-grounded tour and verified boundaries.
 - [Domain definition](docs/DOMAIN.md) — owned concepts, explicit non-goals, and package boundaries.
 - [Theory](docs/THEORY.md) — why capability descriptions and runtime results are separate.
