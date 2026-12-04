@@ -114,26 +114,8 @@ jobs:
                       if unquote(parsed.fragment) not in target_document.ids:
                           raise SystemExit(f"Broken local fragment: {page}: {raw}")
           print("Validated local Pages links and fragments.")
-
-          record = {
-              "schema": "fsm-rest.pages-build.v1",
-              "repository": os.environ["REPOSITORY"],
-              "sourceRef": os.environ["SOURCE_REF"],
-              "sourceSha": os.environ["SOURCE_SHA"],
-              "workflow": os.environ["WORKFLOW"],
-              "runId": os.environ["RUN_ID"],
-              "runAttempt": int(os.environ["RUN_ATTEMPT"]),
-              "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
-          }
-          Path("site/build-info.json").write_text(
-              json.dumps(record, indent=2) + "\n",
-              encoding="utf-8",
-          )
           PY
 
-          sha_short="${SOURCE_SHA:0:12}"
-          run_url="${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
-          sed -i "s|__SOURCE_SHA__|${sha_short}|g; s|__BUILD_RUN_URL__|${run_url}|g" site/index.html
           ! grep -R -E '__SOURCE_SHA__|__BUILD_RUN_URL__' site/*.html
           test -s site/assets/reference/fsm-rest-execution-flow.svg
           test -s site/assets/reference/fsm-rest-composition-map.svg
