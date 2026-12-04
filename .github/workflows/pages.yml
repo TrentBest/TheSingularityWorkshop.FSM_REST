@@ -75,6 +75,21 @@ jobs:
                       if values.get(key):
                           self.links.append(values[key])
 
+          record = {
+              "schema": "fsm-rest.pages-build.v1",
+              "repository": os.environ["REPOSITORY"],
+              "sourceRef": os.environ["SOURCE_REF"],
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "workflow": os.environ["WORKFLOW"],
+              "runId": os.environ["RUN_ID"],
+              "runAttempt": int(os.environ["RUN_ATTEMPT"]),
+              "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
+          }
+          Path("site/build-info.json").write_text(
+              json.dumps(record, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
           root = Path("site")
           for page in sorted(root.rglob("*.html")):
               document = Document()
