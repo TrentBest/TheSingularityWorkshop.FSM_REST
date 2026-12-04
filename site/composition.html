@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect the optional FSM_REST adapters, package boundaries, and deterministic multi-provider composition sample.">
+  <title>Provider Hall — FSM_REST Capability Exchange</title>
+  <link rel="stylesheet" href="stations.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ FSM_REST</span></a>
+      <nav class="toplinks" aria-label="Exhibit navigation">
+        <a href="./">Exchange entrance</a>
+        <a href="operation.html">Operation lab</a>
+        <a href="storybuilder.html">StoryBuilder boundary</a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST">Source ↗</a>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section class="station" id="hall" aria-labelledby="hall-title">
+        <div class="kicker">Field instrument 02 · provider and composition hall</div>
+        <h1 id="hall-title">One neutral core. <em>Many ways to compose.</em></h1>
+        <p class="lede">FSM_REST is deliberately not a monolithic API client. The core owns reusable REST capability and transport contracts; optional adapters translate those contracts into the frameworks and composition systems a host chooses.</p>
+        <div class="flow">
+          <div><b>Provider</b><span>OpenAPI or hand-authored description</span></div>
+          <div><b>FSM_REST core</b><span>Descriptors and invocation binding</span></div>
+          <div><b>Transport</b><span>IRestTransport boundary</span></div>
+          <div><b>Adapters</b><span>Optional integrations</span></div>
+          <div><b>Host / Experience</b><span>Policy and domain meaning</span></div>
+        </div>
+        <div class="actions"><a class="action" href="#packages">Inspect package boundaries →</a><a class="action secondary" href="#storefront">See a composed workflow</a></div>
+      </section>
+
+      <section class="station" id="packages" aria-labelledby="packages-title">
+        <div class="kicker">01 / Package architecture</div>
+        <h2 id="packages-title">Select only the integration you need.</h2>
+        <p class="lede">The core stays framework-neutral. Optional projects depend inward on core; core does not depend on OpenAPI, GUI, COS, or HttpClientFactory-specific services.</p>
+        <div class="cards">
+          <article class="card"><span class="pill">Core · alpha 5</span><h3 style="margin-top:12px">FSM_REST</h3><p>Neutral descriptors, bindings, request construction, IRestTransport, HttpClient adapter, response envelope, and opt-in FSM_API lifecycle.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST">Core source ↗</a></p></article>
+          <article class="card"><span class="pill">Optional · alpha 5</span><h3 style="margin-top:12px">HttpClientFactory</h3><p>Named IHttpClientFactory clients, a factory, and dependency-injection registration. Not required for direct HttpClient use.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.HttpClientFactory">Adapter source ↗</a></p></article>
+          <article class="card"><span class="pill">Optional · alpha 1</span><h3 style="margin-top:12px">OpenAPI</h3><p>Initial OpenAPI 3.x JSON importer and definition-URL connection helper. Supported subset only; unsupported semantics must remain visible.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.OpenApi">Importer source ↗</a></p></article>
+          <article class="card"><span class="pill">Optional · alpha 1</span><h3 style="margin-top:12px">FSM_COS</h3><p>Adapter for exposing REST capability through the MicroBundle composition boundary. It does not move composition into the REST core.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.COS">Adapter source ↗</a></p></article>
+          <article class="card"><span class="pill">Project adapter · not a NuGet artifact</span><h3 style="margin-top:12px">GUI</h3><p>Maps REST operation metadata to GUI.Core node models and execution callbacks. Rendering and host state access remain downstream.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/src/FSM_REST.GUI">GUI adapter source ↗</a></p></article>
+          <article class="card"><span class="pill">Optional lifecycle</span><h3 style="margin-top:12px">FSM_API</h3><p>RestFsmExecutor can govern an invocation's Ready → Sending → terminal lifecycle. Direct transport execution remains available.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/RestFsmExecutor.md">Lifecycle contract ↗</a></p></article>
+        </div>
+        <div class="warning">All four packable projects currently target .NET 10.0. The GUI adapter is a non-packable project, not a fifth NuGet package. Development-source integration is the current consumer path until the coordinated REST package release.</div>
+        <div class="steps"><a href="#hall">Overview</a><a href="#packages" aria-current="step">Packages</a><a href="#storefront">Composition proof</a><a href="#boundaries">Boundaries</a><a href="#evidence">Evidence</a></div>
+        <div class="actions"><a class="action" href="#storefront">See the provider composition →</a></div>
+      </section>
+
+      <section class="station" id="storefront" aria-labelledby="storefront-title">
+        <div class="kicker">02 / Consumer composition proof</div>
+        <h2 id="storefront-title">One shopping workflow. Two provider adapters.</h2>
+        <p class="lede">The StorefrontComparison sample demonstrates how provider-specific responses can be normalized behind one consumer workflow while the shared REST transport seam stays replaceable.</p>
+        <div class="layout">
+          <div class="panel">
+            <div class="pill">Default mode · deterministic</div>
+            <h3 style="margin-top:14px">Same consumer contract</h3>
+            <pre class="code">IStorefrontProvider walmart =
+    new WalmartDemoProvider(new DemoTransport());
+
+IStorefrontProvider fredMeyer =
+    new FredMeyerDemoProvider(new DemoTransport());
+
+foreach (var provider in new[] {
+    walmart, fredMeyer
+})
+{
+    var products =
+        await provider.SearchProductsAsync("milk");
+}</pre>
+            <p>The default run uses fixed in-memory responses. It makes no network calls and needs no API credentials.</p>
+          </div>
+          <aside class="panel">
+            <h3>What stays provider-owned</h3>
+            <p>Walmart and Kroger/Fred Meyer expose different response shapes, endpoint rules, and access requirements. Their adapters parse their own responses into a shared sample product record.</p>
+            <p><strong>What FSM_REST contributes:</strong> a replaceable request/transport boundary.</p>
+            <p><strong>What the sample owns:</strong> shopping semantics, normalization, local cart preview, and the illustrative purchase-history calculation.</p>
+          </aside>
+        </div>
+        <div class="cards">
+          <article class="card"><h3>Walmart demo adapter</h3><p>Uses deterministic fixture transport. Live shopper catalog APIs require approved partner access; this sample does not pretend that access is public.</p></article>
+          <article class="card"><h3>Fred Meyer demo adapter</h3><p>Uses a deterministic Kroger-shaped fixture by default. The opt-in read-only path can call Kroger's product API with a registered app's credentials.</p></article>
+          <article class="card"><h3>Local cart preview</h3><p>Shows a local calculation only. No checkout, payment, cart write, or real order submission is performed.</p></article>
+        </div>
+        <div class="warning">The purchase-history figures and inventory observations in the sample are explicitly illustrative fixtures, not real purchases or current offers. A real projection needs the shopper's own measured inventory history and must disclose uncertainty.</div>
+        <div class="steps"><a href="#hall">Overview</a><a href="#packages">Packages</a><a href="#storefront" aria-current="step">Composition proof</a><a href="#boundaries">Boundaries</a><a href="#evidence">Evidence</a></div>
+        <div class="actions"><a class="action" href="#boundaries">Inspect ownership boundaries →</a></div>
+      </section>
+
+      <section class="station" id="boundaries" aria-labelledby="boundaries-title">
+        <div class="kicker">03 / Authority and responsibility</div>
+        <h2 id="boundaries-title">A transport response is not a domain decision.</h2>
+        <p class="lede">FSM_REST is useful precisely because it does not absorb the policies that differ between applications, providers, and users.</p>
+        <div class="cards">
+          <article class="card"><h3>FSM_REST core</h3><p>Operation/parameter/body/response descriptors, invocation binding, request construction, transport contract, HTTP adapter, response envelope.</p></article>
+          <article class="card"><h3>Provider / importer</h3><p>External description formats, provider-specific API semantics, supported-feature fidelity, and translation into neutral descriptors.</p></article>
+          <article class="card"><h3>Host / application</h3><p>Credentials, authorization, retries, caching, rate limits, telemetry, endpoint selection, domain models, and response interpretation.</p></article>
+          <article class="card"><h3>Composition / presentation</h3><p>FSM_COS composes bundles; GUI maps presentation metadata; the host chooses how and when to expose an operation to a person.</p></article>
+          <article class="card"><h3>Remote service</h3><p>Owns its API behavior and data. A returned response is an observation, not a guarantee of schema validity or business success.</p></article>
+          <article class="card"><h3>Consumer evaluations</h3><p>AnyApp and SingularityWarehouse have candidate REST adoption work under review. Neither is represented here as a completed FSM_REST integration.</p></article>
+        </div>
+        <div class="steps"><a href="#hall">Overview</a><a href="#packages">Packages</a><a href="#storefront">Composition proof</a><a href="#boundaries" aria-current="step">Boundaries</a><a href="#evidence">Evidence</a></div>
+        <div class="actions"><a class="action" href="#evidence">Inspect source and evidence →</a></div>
+      </section>
+
+      <section class="station" id="evidence" aria-labelledby="evidence-title">
+        <div class="kicker">04 / Evidence and next handoff</div>
+        <h2 id="evidence-title">Follow the contract into its owning repository.</h2>
+        <p class="lede">This hall is an explanatory projection. Package source, tests, and exact CI runs remain authoritative for implementation claims.</p>
+        <div class="cards">
+          <article class="card"><h3>Storefront sample</h3><p>Source, default deterministic mode, optional read-only Kroger path, and data caveats.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/samples/StorefrontComparison">Inspect sample ↗</a></p></article>
+          <article class="card"><h3>Package architecture</h3><p>Project map, target frameworks, dependency direction, and source/package mode.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/ARCHITECTURE.md">Inspect architecture ↗</a></p></article>
+          <article class="card"><h3>Domain completeness</h3><p>Remaining protocol, payload, transport, adapter, and consumer proof gaps.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/15">Inspect open gaps ↗</a></p></article>
+          <article class="card"><h3>Warehouse adoption evaluation</h3><p>Evaluate the OpenAPI importer against actual Warehouse API documents without moving Warehouse policy into REST core.</p><p><a href="https://github.com/TrentBest/SingularityWarehouse/issues/33">SingularityWarehouse #33 ↗</a></p></article>
+          <article class="card"><h3>AnyApp adoption evaluation</h3><p>Evaluate the two Experience catalog GET operations while preserving identity/hash validation and manifest conversion in AnyApp.</p><p><a href="https://github.com/TrentBest/AnyApp/issues/67">AnyApp #67 ↗</a></p></article>
+          <article class="card"><h3>Shared Workshop narrative</h3><p>StoryBuilder coordinates destination placement and visitor navigation; it does not own REST engineering facts.</p><p><a href="https://github.com/TrentBest/StoryBuilder/issues/21">StoryBuilder coordination ↗</a></p></article>
+        </div>
+        <div class="actions"><a class="action" href="./">Return to the Exchange entrance</a><a class="action secondary" href="operation.html">Revisit the operation lab</a></div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <span>FSM_REST · Provider Hall · Optional integrations remain optional</span>
+      <span><a href="https://trentbest.github.io/WebPage/">Return to the Workshop ↗</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared visitor map ↗</a></span>
+    </footer>
+  </div>
+</body>
+</html>
