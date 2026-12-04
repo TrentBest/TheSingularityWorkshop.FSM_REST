@@ -3,73 +3,83 @@
 
 # FSM_REST Branch Reconciliation Ledger
 
-**Snapshot date:** 2026-11-06  
-**Comparison base:** `development` at `ebc0710bfa4809dbd3eddf1a8a3d0145e4a4c91d`  
-**Purpose:** Reconcile the live branch inventory and preserve unique work before the repository owner manually removes surplus branches. This ledger is evidence, not authorization to delete, merge, release, or publish.
+**Snapshot date:** 2026-12-04  
+**Comparison base:** `development` at `14e61563337b24f2399a1f0108120d2a23fab589`  
+**Purpose:** Preserve useful branch-only work, identify stale branches, and give the repository owner a current manual cleanup decision. This ledger is evidence, not authorization to merge, delete, release, publish, deploy, or change `master`.
 
-> **Sith policy:** `development` is the active work branch; `master` is the released baseline. The desired steady state is exactly those two branches. The repository owner performs branch deletion manually after review. No branch was deleted during this reconciliation.
+> **Sith policy:** the desired steady state is exactly `development` + `master`. `development` is active source; `master` is the released baseline. Branch deletion remains owner-controlled. No branch was deleted or rewritten during this audit.
 
-## Live branch inventory
+## Live inventory and exact comparisons
 
-GitHub's live branch search returned exactly four branches:
+GitHub's live branch search returned five branches. Comparisons below use the current development SHA above.
 
-| Branch | Relationship to development | Current disposition |
-|---|---|---|
-| `master` | Protected/released baseline; not compared as a cleanup candidate | Keep. Do not modify as part of this work. |
-| `development` | Active baseline, SHA `ebc0710bfa4809dbd3eddf1a8a3d0145e4a4c91d` | Keep. All implementation work targets this branch. |
-| `docs/rest-textbook-theory` | 53 commits ahead, 10 behind; merge base `49bcc764f416deca5cff589143a3da4988fa961d` | Active head for open draft PR [#17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17). Do not delete or merge as part of branch cleanup. |
-| `release-prep/fsm-rest-1.0.0` | 13 commits ahead, 581 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Historical candidate. Unique release checklist intent is preserved in `docs/RELEASE_CHECKLIST.md`; the old release contract and visual are superseded/outdated. Complete final branch-only commit audit before marking ready for owner deletion. |
+| Branch | Compare against development | Evidence / disposition |
+|---|---:|---|
+| `development` | baseline | Keep; active implementation branch. |
+| `master` | released baseline | Keep; do not change as part of cleanup. |
+| `chore/net10-dependency-alignment` | 1 ahead / 36 behind; merge base `8c390acb07e3d034c46571de56716f6f05185b50` | Open PR [#22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22). Its sole file change upgrades `Microsoft.Extensions.Http` from `8.0.1` to `10.0.15`. Current development still has `8.0.1` in the .NET 10 adapter project. Preserve this branch and obtain fresh exact-head CI/reconcile it; do not delete or merge it as cleanup. |
+| `docs/rest-textbook-theory` | 54 ahead / 76 behind; merge base `49bcc764f416deca5cff589143a3da4988fa961d` | Open draft PR [#17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17), current head `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`. It contains valuable textbook chapters, teaching SVGs, a source-anchor diagram/checker, and a documentation checklist. Its diff also modifies the workflow, README, theory, and ledger. Rebase/port selected documentation onto current development while retaining net10/current package policy. PR body and its ledger snapshot are stale; exact-head CI for the current head is not established here. Preserve pending reconciliation; do not merge/delete. |
+| `release-prep/fsm-rest-1.0.0` | 13 ahead / 647 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Historical release candidate; associated PR #4 is closed/superseded. Not ready for deletion until the 13 branch-only commits are individually audited. Do not merge. |
 
-The branch inventory above supersedes older snapshots in this document's history and issue #16. The live endpoint response, not an earlier issue body or historical table, is the current inventory evidence.
+## PR #22 — .NET 10 HttpClientFactory dependency
 
-## Open pull requests and reconciliation
+- [PR #22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22) is open.
+- Its unique change is limited to `src/FSM_REST.HttpClientFactory/FSM_REST.HttpClientFactory.csproj`, upgrading `Microsoft.Extensions.Http` from `8.0.1` to `10.0.15`.
+- The current development project targets `.NET 10` but still references `8.0.1`; the PR change is therefore not yet present in development.
+- The branch is 36 commits behind current development. Reconcile this one-line dependency change onto the current baseline and validate the exact resulting head before any merge decision.
+- No package publication is authorized or implied.
 
-### PR #17 — instructor-editable REST textbook and living SVG lessons
+## PR #17 — REST textbook and living SVG lessons
 
-- [PR #17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17) is open, draft, and unmerged.
-- Head: `docs/rest-textbook-theory` at `ebffa747e6192b4528cbb9b090dba085851e926b`.
-- Base: `development` at `ebc0710bfa4809dbd3eddf1a8a3d0145e4a4c91d`; the current branch compare confirms 53 commits ahead and 10 behind, with merge base `49bcc764f416deca5cff589143a3da4988fa961d`.
-- Exact-head workflow [run 42135058047](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/42135058047) passed `build-and-test` and `source-integration`. The Sith publication-policy job was skipped for the PR event and `publish_nuget` was skipped. No package was published.
-- The branch adds four textbook chapters, conceptual SVG teaching assets, a source-anchor contract diagram/checker, a repository documentation checklist, and README/theory links. Its diagrams disclose their evidence level; the authored diagram checker is not a general C# parser or inferred dependency graph.
-- Branding CI validates changed Markdown files. Untouched legacy Markdown remains a gradual migration backlog; repository-wide branding compliance is not claimed.
-- Disposition: retain the branch while PR #17 is reviewed. No merge or branch deletion is authorized here.
+- [PR #17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17) is open and draft.
+- Current head recorded in the PR body: `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`. A previously verified CI run applies to an older head, not automatically to this head.
+- The branch adds four theory chapters, conceptual teaching SVGs, a source-anchor contract diagram/checker, a documentation checklist, and README/theory links.
+- Current comparison is 54 commits ahead / 76 behind. The complete branch diff is not safe to merge wholesale: its build workflow and repository assumptions predate the current net10/dependency baseline.
+- Preserve the educational content; port/reconcile it against current development and run exact-head CI. Keep change-scoped branding claims distinct from repository-wide compliance.
+- No merge, branch deletion, tag, deployment, force-push, or NuGet publication is authorized.
 
-### PR #14 — HTTP client builder/factory integration
+## Historical release branch — audited differences
 
-- [PR #14](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/14) is closed and merged as of 2026-11-05.
-- Its reconciliation record identifies owner-authorized merge commit `a394194dbda581b679fd6310f4e028967ee63b45`; the exact-head workflow [run 41985535239](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/41985535239) passed build/test and source-integration, with NuGet publication skipped.
-- This work separates the framework-neutral core HttpClient builder from the optional `IHttpClientFactory`/DI integration package. The old branch ledger and issue #15 text that describe PR #14 as open/unmerged are stale and must not be treated as current status.
+The current comparison reports 13 branch-only commits and 647 commits behind development. The compare endpoint reports these changed paths:
 
-## Historical release branch review
+- `.github/workflows/build.yml`: historical workflow targets .NET 8, builds the old solution path, and has a different publication trigger/gate than the current workflow.
+- `src/FSM_REST/FSM_REST.csproj`: historical core targets `net8.0` and declares stable package version `1.0.0`; current development targets `net10.0` and is `0.1.0-alpha.5`.
+- `src/FSM_REST/RestApiDescriptorExtensions.cs` and `src/FSM_REST/RestMicroBundle.cs`: removed on the historical branch. Do not restore these old composition adapters into core; current development keeps optional composition integration outside the core project.
+- `docs/RELEASE_1_0.md` and `docs/assets/release-frontier.svg`: historical 1.0.0 release narrative and visual. Their 1.0.0/stable-prerequisite claims are not current verified facts.
+- `README.md`, `docs/MICROBUNDLE.md`, `RestOperationBinding.cs`, and `RestDescriptorTests.cs`: additional historical edits/removals requiring commit-level review before any claim that all unique work is preserved.
 
-Comparison of `development...release-prep/fsm-rest-1.0.0` reports 13 branch-only commits and 581 commits behind development. The file comparison shows:
+The active `docs/RELEASE_CHECKLIST.md` preserves the durable release-verification criteria and explicitly records the current package-mode hold: published FSM_API `1.0.13` lacks the `FsmApi` facade used by current development; source integration against FSM_API development succeeds, but package mode fails. It also requires fresh exact-SHA CI and package-artifact inspection. The historical branch's stable 1.0.0 declaration and old workflow must not be treated as release evidence.
 
-- `docs/RELEASE_1_0.md` and `docs/assets/release-frontier.svg` are present on the historical branch. The checklist's durable criteria—restore/build/test/coverage, XML documentation, package contents/dependencies, practical examples, architecture boundaries, exact-SHA CI, and explicit owner approval—are already represented in the active `docs/RELEASE_CHECKLIST.md`.
-- The old release contract repeats current architecture boundaries but asserts a 1.0.0 release contract. The SVG labels FSM_REST 1.0.0 and FSM_COS 1.0.0 as a stable prerequisite. Those version/stability claims are not verified current facts; do not copy the SVG without correcting its labels and evidence status.
-- The historical branch removes `src/FSM_REST/RestApiDescriptorExtensions.cs` and `src/FSM_REST/RestMicroBundle.cs` from the core-project path. The current development architecture keeps the optional FSM_COS integration in `src/FSM_REST.COS/`; do not restore historical adapters into core.
-- The old release checklist is not proof of current package readiness. Its own active counterpart explicitly says the historical artifact inspection is superseded and requires fresh exact-SHA CI and artifact inspection.
+**Disposition:** preserve for now. The visible diff establishes that the branch is stale and carries obsolete target-framework/version/workflow assumptions; the 13 unique commits have not yet been inspected one by one. It is not ready for owner deletion.
 
-**Disposition:** no known release-checklist requirement is currently stranded on this branch, but the 13 branch-only commits have not yet been exhaustively inspected one by one. Do not mark this branch ready for deletion until that final history audit is complete. Do not merge it.
+## Current package / publication gate
 
-## Current architectural and release invariants
+- Current core project targets `.NET 10`, version `0.1.0-alpha.5`, and normally references published FSM_API `1.0.13`.
+- Source-integration mode substitutes the FSM_API development project and has passed in the latest recorded workflow.
+- Normal package mode fails because published FSM_API `1.0.13` does not expose the `FsmApi` facade used by `RestFsmExecutor`. Keep this a hard upstream compatibility gate; do not mask it or claim package readiness.
+- The release checklist's older artifact hashes/runs are historical only. Fresh exact-SHA build/test in both dependency modes and inspection of the matching package artifacts are required before release review.
+- NuGet publication remains separate and requires explicit owner approval.
 
-- Core FSM_REST remains framework-neutral; OpenAPI, FSM_COS, GUI, hosting, and other integrations remain optional.
-- `IRestTransport` is the shared runtime transport boundary. Foundry/host workflow sequencing remains outside FSM_REST.
-- An HTTP non-success status remains an observed response, not automatically a transport exception or workflow failure.
-- Authentication, credentials, retries, caching, rate limits, and application/domain policy remain host or optional-adapter concerns unless a concrete shared contract is justified.
-- Package versions configured in source are not proof of NuGet publication. Packing and auditing are separate from publication.
-- No NuGet publication, tag, deployment, force-push, merge, or branch deletion is authorized by this ledger.
+## Shared Workshop destination coordination
+
+StoryBuilder's coordinator has now agreed FSM_REST's place as the **Capability Exchange**, an instrument chamber in the Workshop's systems/integration wing. The visitor passage is:
+
+**Threshold → Operation Lab → Exchange Console → Provider Hall → Evidence Bench → verified consumer destination → Workshop systems map.**
+
+The browser Operation Lab and Exchange Console are offline explanatory models, not live requests and not .NET package execution. The Pages artifact build passed, but the deploy job was skipped; the new experience is build-validated, not newly deployed. The Evidence Bench must show the current FSM_API package mismatch rather than call the package release-ready. This is a visitor-navigation relationship, not a technical dependency edge.
+
+Coordinator decision: [StoryBuilder #21 comment](https://github.com/TrentBest/StoryBuilder/issues/21#issuecomment-7401893936). FSM_REST's own Pages/coordination tracking remains in [issue #21](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/21).
 
 ## Manual completion checklist
 
-- [ ] Review PR #17's complete diff against the current development baseline; retain the branch until its review/merge decision is made separately.
-- [ ] Inspect all 13 branch-only commits on `release-prep/fsm-rest-1.0.0`, confirming no unique source, test, or accurate release requirement remains unpreserved.
-- [ ] If the historical release branch passes that audit, mark it ready for the owner to delete manually.
-- [ ] Keep the live branch inventory at four until the owner removes branches; re-query it before any publication gate.
-- [ ] Run and record exact-SHA CI after this ledger update.
-- [ ] Verify current package versions, target frameworks, dependencies, and packed artifacts before any separately authorized release review.
+- [ ] Reconcile PR #22's single dependency update onto current development and validate the exact resulting head; keep the PR/branch until a separate merge decision.
+- [ ] Port the useful PR #17 textbook/theory/diagram/checklist content onto current development without restoring stale workflow or net8 assumptions; validate exact resulting head.
+- [ ] Inspect all 13 branch-only commits on `release-prep/fsm-rest-1.0.0`, including source/test removals, README and MicroBundle changes, and release metadata. Only after confirming no unique accurate work remains should it be marked ready for owner deletion.
+- [ ] Re-query the live branch inventory before any owner cleanup decision.
+- [ ] Resolve the FSM_API published-package compatibility gate and obtain fresh exact-SHA package-mode + source-integration success.
+- [ ] Keep Pages deployment and NuGet publication behind explicit owner authorization.
 
-**No publication, release, merge, force-push, or branch deletion is authorized by this ledger.**
+**No merge, branch deletion, tag, deployment, force-push, master change, secret setup, or NuGet publication is authorized by this ledger.**
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop avatar" width="200" /></p>
