@@ -54,6 +54,10 @@ jobs:
           mkdir -p site/assets/reference
           cp docs/assets/*.svg site/assets/reference/
 
+          sha_short="${SOURCE_SHA:0:12}"
+          run_url="${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
+          sed -i "s|__SOURCE_SHA__|${sha_short}|g; s|__BUILD_RUN_URL__|${run_url}|g" site/index.html
+
           python - <<'PY'
           import json
           import os
