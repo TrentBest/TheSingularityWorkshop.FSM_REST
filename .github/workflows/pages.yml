@@ -47,6 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s site/index.html
+          test -s site/exchange-console.html
           test -s site/operation.html
           test -s site/composition.html
           test -s site/storybuilder.html
@@ -113,7 +114,13 @@ jobs:
                       target_document.feed(target.read_text(encoding="utf-8"))
                       if unquote(parsed.fragment) not in target_document.ids:
                           raise SystemExit(f"Broken local fragment: {page}: {raw}")
-          print("Validated local Pages links and fragments.")
+          console = Document()
+          console.feed(Path("site/exchange-console.html").read_text(encoding="utf-8"))
+          required_console_ids = {"item-id", "outcome", "begin", "next", "reset", "request-view", "response-view", "lifecycle-copy"}
+          missing = required_console_ids - console.ids
+          if missing:
+              raise SystemExit(f"Exchange console missing required controls: {sorted(missing)}")
+          print("Validated local Pages links, fragments, and exchange-console controls.")
           PY
 
           ! grep -R -E '__SOURCE_SHA__|__BUILD_RUN_URL__' site/*.html
