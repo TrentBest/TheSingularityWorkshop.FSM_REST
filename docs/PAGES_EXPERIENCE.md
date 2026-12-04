@@ -15,14 +15,16 @@ StoryBuilder coordinates the Workshop visitor journey and authored narrative con
 ## Visitor route
 
 1. **Capability Exchange entrance** — identify the reusable remote-capability boundary and choose a technical station.
-2. **Operation Lab** — follow a source-grounded deterministic C# example: descriptor → binding → request → transport → response.
-3. **Provider Hall** — inspect optional package boundaries and the two-provider StorefrontComparison sample.
-4. **StoryBuilder handoff** — distinguish the real build record from fictional canon and follow the shared Workshop navigation.
+2. **Exchange Console** — step through a bounded browser-side model of descriptor → binding → request construction → transport → observation; vary the path value and inspect the terminal lifecycle outcome.
+3. **Operation Lab** — inspect the corresponding source-grounded deterministic C# example and optional FSM lifecycle contract.
+4. **Provider Hall** — inspect optional package boundaries and the two-provider StorefrontComparison sample.
+5. **StoryBuilder handoff** — distinguish the real build record from fictional canon and follow the shared Workshop navigation.
 
-The station pages use ordinary links and fragment navigation, require no JavaScript, remain readable with motion reduced, and adapt to narrow viewports. The layout is intended to feel like entering an instrument rather than reading a long README page.
+The explanatory station pages use ordinary links and fragment navigation and remain readable without JavaScript. The Exchange Console adds progressive browser-side interaction; its static explanation and the source-grounded Operation Lab remain available when scripting is disabled. All stations respect reduced-motion preferences and adapt to narrow viewports. The layout is intended to feel like entering an instrument rather than reading a long README page.
 
 ## Evidence labels and truth boundaries
 
+- The Exchange Console is an **offline browser-side teaching model**. It performs no network request and does not execute the .NET package. Its normal handler branch mirrors the checked-in deterministic sample rule (exact GET URI ending in `/items/42` returns the fixed 200 JSON response; other method/URI combinations return 404). Its exception and cancellation branches illustrate the documented FSM lifecycle and are not captured .NET traces.
 - The Operation Lab is a **source-checked illustrative walkthrough** of `samples/RestCapabilityDemo/Program.cs`. Its fixed request and response values are derived from the checked-in controlled handler. It is not a captured production trace, a live .NET process, or a third-party API call.
 - The Provider Hall package map reflects the current project files and [architecture contract](ARCHITECTURE.md). Four projects are packable NuGet artifacts; the GUI adapter is a non-packable project.
 - StorefrontComparison defaults to deterministic in-memory transports. Its optional Fred Meyer/Kroger path is read-only and requires credentials from a registered developer application. Walmart's shopper API access is not represented as generally available. The sample does not submit orders, payments, or cart writes.
@@ -34,7 +36,7 @@ The station pages use ordinary links and fragment navigation, require no JavaScr
 `.github/workflows/pages.yml` follows the shared CiAi publication boundary:
 
 - Pushes and pull requests targeting `development` assemble, validate, and upload the Pages artifact only.
-- Validation checks required station pages, shared styles, local links, and local HTML fragments.
+- Validation checks required station pages (including the Exchange Console), shared styles, local links, local HTML fragments, and the console's key controls/inspection surfaces.
 - The build writes `site/build-info.json` with repository, source ref, exact SHA, workflow, run ID, attempt, and run URL. The entrance also links its displayed source SHA and build run.
 - Actual publication is a separate `workflow_dispatch` on `development` with the required boolean input `deploy=true`.
 - The deploy job calls the pinned CiAi reusable workflow at `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
@@ -54,6 +56,7 @@ Hosts and domain providers retain credentials, authentication/authorization poli
 - [FSM_REST source](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development)
 - [Architecture contract](ARCHITECTURE.md)
 - [Consumer guide](CONSUMING.md)
+- [Interactive Exchange Console](../site/exchange-console.html)
 - [Deterministic operation sample](../samples/RestCapabilityDemo/Program.md)
 - [Storefront composition sample](../samples/StorefrontComparison/README.md)
 - [FSM lifecycle semantics](RestFsmExecutor.md)
