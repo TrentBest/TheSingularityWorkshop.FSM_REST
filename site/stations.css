@@ -46,3 +46,5 @@ h3{font-size:1.05rem}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}.flow div:last-child{grid-column:1/-1}}
 @media(max-width:560px){.shell{padding:0 18px}.topbar{align-items:flex-start;flex-direction:column}.toplinks{gap:9px 14px}.cards,.metrics{grid-template-columns:1fr}.station{padding:25px 0}.code{font-size:.74rem}.bottombar{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+body:has(.station:target) .station:first-of-type{display:none}
