@@ -17,9 +17,9 @@ GitHub's live branch search returned five branches. Comparisons below use the cu
 |---|---:|---|
 | `development` | baseline | Keep; active implementation branch. |
 | `master` | released baseline | Keep; do not change as part of cleanup. |
-| `chore/net10-dependency-alignment` | 1 ahead / 36 behind; merge base `8c390acb07e3d034c46571de56716f6f05185b50` | Open PR [#22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22). Its sole file change upgrades `Microsoft.Extensions.Http` from `8.0.1` to `10.0.15`. Current development still has `8.0.1` in the .NET 10 adapter project. Preserve this branch and obtain fresh exact-head CI/reconcile it; do not delete or merge it as cleanup. |
+| `chore/net10-dependency-alignment` | 1 ahead / 36 behind at the PR's original comparison; merge base `8c390acb07e3d034c46571de56716f6f05185b50` | Open PR [#22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22). Its sole dependency change has been reconciled onto development in `60be26534457cfe7aefa2bc4dcabd93c1b5a6a03`; do not merge this stale branch. Leave PR/branch for a separate cleanup decision. |
 | `docs/rest-textbook-theory` | 54 ahead / 76 behind; merge base `49bcc764f416deca5cff589143a3da4988fa961d` | Open draft PR [#17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17), current head `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`. It contains valuable textbook chapters, teaching SVGs, a source-anchor diagram/checker, and a documentation checklist. Its diff also modifies the workflow, README, theory, and ledger. Rebase/port selected documentation onto current development while retaining net10/current package policy. PR body and its ledger snapshot are stale; exact-head CI for the current head is not established here. Preserve pending reconciliation; do not merge/delete. |
-| `release-prep/fsm-rest-1.0.0` | 13 ahead / 648 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Historical release candidate; associated PR #4 is closed/superseded. All 13 branch-only commits have now been individually inspected at head `fdd94473366b8e419b84a5968de21183f531b643`. Preserve selected accurate architecture/release-gate material; do not merge the branch wholesale. |
+| `release-prep/fsm-rest-1.0.0` | 13 ahead / 650 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Historical release candidate; associated PR #4 is closed/superseded. All 13 branch-only commits have now been individually inspected at head `fdd94473366b8e419b84a5968de21183f531b643`. Preserve selected accurate architecture/release-gate material; do not merge the branch wholesale. |
 
 ## PR #22 — .NET 10 HttpClientFactory dependency
 
@@ -62,17 +62,17 @@ Branch head: `fdd94473366b8e419b84a5968de21183f531b643` (`docs: complete REST op
 
 ## Historical release branch — audited differences
 
-The current comparison reports 13 branch-only commits and 648 commits behind development. The compare endpoint reports these changed paths:
+The current comparison reports 13 branch-only commits and 650 commits behind development. The compare endpoint reports these changed paths:
 
 - `.github/workflows/build.yml`: historical workflow targets .NET 8, builds the old solution path, and has a different publication trigger/gate than the current workflow.
 - `src/FSM_REST/FSM_REST.csproj`: historical core targets `net8.0` and declares stable package version `1.0.0`; current development targets `net10.0` and is `0.1.0-alpha.5`.
 - `src/FSM_REST/RestApiDescriptorExtensions.cs` and `src/FSM_REST/RestMicroBundle.cs`: removed on the historical branch. Do not restore these old composition adapters into core; current development keeps optional composition integration outside the core project.
 - `docs/RELEASE_1_0.md` and `docs/assets/release-frontier.svg`: historical 1.0.0 release narrative and visual. Their 1.0.0/stable-prerequisite claims are not current verified facts.
-- `README.md`, `docs/MICROBUNDLE.md`, `RestOperationBinding.cs`, and `RestDescriptorTests.cs`: additional historical edits/removals requiring commit-level review before any claim that all unique work is preserved.
+- `README.md`, `docs/MICROBUNDLE.md`, `RestOperationBinding.cs`, and `RestDescriptorTests.cs`: their unique edits/removals were included in the 13-commit audit; no wholesale restoration is warranted.
 
 The active `docs/RELEASE_CHECKLIST.md` preserves the durable release-verification criteria and explicitly records the current package-mode hold: published FSM_API `1.0.13` lacks the `FsmApi` facade used by current development; source integration against FSM_API development succeeds, but package mode fails. It also requires fresh exact-SHA CI and package-artifact inspection. The historical branch's stable 1.0.0 declaration and old workflow must not be treated as release evidence.
 
-**Disposition:** preserve for now. The visible diff establishes that the branch is stale and carries obsolete target-framework/version/workflow assumptions; the 13 unique commits have not yet been inspected one by one. It is not ready for owner deletion.
+**Disposition:** audited, not merged. The branch's useful architecture boundary is already represented in current development; release-gate concepts are superseded by current docs/workflows; its remaining 1.0.0/.NET 8 artifacts are stale. The owner may delete this extra branch manually after their own confirmation; no deletion was performed.
 
 ## Dependency alignment reconciliation
 
