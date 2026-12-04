@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A source-grounded, deterministic walkthrough of an FSM_REST operation from reusable descriptor to transport response.">
+  <title>Operation Lab — FSM_REST Capability Exchange</title>
+  <link rel="stylesheet" href="stations.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ FSM_REST</span></a>
+      <nav class="toplinks" aria-label="Exhibit navigation">
+        <a href="./">Exchange entrance</a>
+        <a href="composition.html">Provider hall</a>
+        <a href="storybuilder.html">StoryBuilder boundary</a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST">Source ↗</a>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section class="station" id="briefing" aria-labelledby="briefing-title">
+        <div class="kicker">Field instrument 01 · deterministic walkthrough</div>
+        <h1 id="briefing-title">Follow one operation across <em>the boundary.</em></h1>
+        <p class="lede">A reusable description becomes one invocation, one concrete request, one transport exchange, and one response. The checked-in sample uses a controlled in-memory HTTP handler: no live endpoint, network, or credentials.</p>
+        <div class="metrics">
+          <div class="metric"><strong>01</strong><span>Reusable operation</span></div>
+          <div class="metric"><strong>42</strong><span>Bound path identifier</span></div>
+          <div class="metric"><strong>200</strong><span>Deterministic sample response</span></div>
+        </div>
+        <div class="warning">Evidence label: source-checked walkthrough of the deterministic C# sample. The values below are the sample's fixed inputs and handler response, not a captured production trace or a live .NET process.</div>
+        <div class="actions"><a class="action" href="#descriptor">Enter the operation lab →</a><a class="action secondary" href="composition.html">Explore provider composition</a></div>
+      </section>
+
+      <section class="station" id="descriptor" aria-labelledby="descriptor-title">
+        <div class="kicker">01 / Describe once</div>
+        <h2 id="descriptor-title">The operation is reusable metadata.</h2>
+        <p class="lede">The descriptor says what may be invoked. It does not contain the value for a particular call, perform network I/O, or store the returned item.</p>
+        <div class="layout">
+          <div class="panel">
+            <div class="pill">RestOperationDescriptor</div>
+            <pre class="code">var operation = new RestOperationDescriptor(
+    "GET",
+    "/items/{id}",
+    "getItem",
+    "Get an item",
+    "Fetch one item by identifier.",
+    [
+        new RestParameterDescriptor(
+            "id", "path", true, "string", null,
+            "Item identifier.")
+    ],
+    null,
+    [
+        new RestResponseDescriptor(
+            "200", "Item returned.",
+            ["application/json"], "object", null)
+    ]);</pre>
+          </div>
+          <aside class="panel">
+            <h3>What the contract carries</h3>
+            <p><strong>Method:</strong> GET</p>
+            <p><strong>Path template:</strong> /items/{id}</p>
+            <p><strong>Operation identity:</strong> getItem</p>
+            <p><strong>Input:</strong> required path parameter named id</p>
+            <p><strong>Response metadata:</strong> 200, application/json, object</p>
+            <p class="muted">The descriptor remains reusable across invocations. The bound value belongs to the next step.</p>
+          </aside>
+        </div>
+        <div class="steps"><a href="#briefing">Briefing</a><a href="#descriptor" aria-current="step">Descriptor</a><a href="#binding">Binding</a><a href="#request">Request</a><a href="#transport">Transport</a><a href="#lifecycle">Lifecycle</a><a href="#proof">Proof</a></div>
+        <div class="actions"><a class="action" href="#binding">Bind this operation →</a></div>
+      </section>
+
+      <section class="station" id="binding" aria-labelledby="binding-title">
+        <div class="kicker">02 / Bind this invocation</div>
+        <h2 id="binding-title">One call supplies its own values.</h2>
+        <p class="lede">The operation definition stays unchanged. A RestOperationBinding pairs it with the runtime value for this invocation.</p>
+        <div class="layout">
+          <div class="panel">
+            <div class="pill">RestOperationBinding</div>
+            <pre class="code">var binding = new RestOperationBinding(
+    operation,
+    new Dictionary&lt;string, string?&gt;
+    {
+        ["id"] = "42"
+    });</pre>
+          </div>
+          <aside class="panel">
+            <h3>Invocation values</h3>
+            <p><strong>Parameter:</strong> id</p>
+            <p><strong>Location:</strong> path</p>
+            <p><strong>Value:</strong> 42</p>
+            <p><strong>Required:</strong> yes</p>
+            <p class="muted">A missing required value is a request-construction problem—not an HTTP response and not a remote-domain decision.</p>
+          </aside>
+        </div>
+        <div class="steps"><a href="#briefing">Briefing</a><a href="#descriptor">Descriptor</a><a href="#binding" aria-current="step">Binding</a><a href="#request">Request</a><a href="#transport">Transport</a><a href="#lifecycle">Lifecycle</a><a href="#proof">Proof</a></div>
+        <div class="actions"><a class="action" href="#request">Construct the request →</a></div>
+      </section>
+
+      <section class="station" id="request" aria-labelledby="request-title">
+        <div class="kicker">03 / Construct without I/O</div>
+        <h2 id="request-title">The request factory resolves the form.</h2>
+        <p class="lede">RestRequestFactory turns the descriptor and binding into a concrete request. This step is deterministic and does not contact the remote service.</p>
+        <div class="layout">
+          <div class="panel">
+            <pre class="code">var request = RestRequestFactory.Create(
+    binding,
+    new Uri("https://example.test/v1"));</pre>
+            <div class="flow">
+              <div><b>GET</b><span>HTTP method</span></div>
+              <div><b>/items/{id}</b><span>Path template</span></div>
+              <div><b>id = 42</b><span>Bound value</span></div>
+              <div><b>URI</b><span>Constructed request</span></div>
+              <div><b>No I/O</b><span>Still local</span></div>
+            </div>
+          </div>
+          <aside class="panel">
+            <h3>Constructed request</h3>
+            <pre class="code">GET
+https://example.test/v1/items/42</pre>
+            <p class="muted">The request is now ready for any compatible IRestTransport implementation. A different transport does not require a different operation descriptor.</p>
+          </aside>
+        </div>
+        <div class="steps"><a href="#briefing">Briefing</a><a href="#descriptor">Descriptor</a><a href="#binding">Binding</a><a href="#request" aria-current="step">Request</a><a href="#transport">Transport</a><a href="#lifecycle">Lifecycle</a><a href="#proof">Proof</a></div>
+        <div class="actions"><a class="action" href="#transport">Cross the transport boundary →</a></div>
+      </section>
+
+      <section class="station" id="transport" aria-labelledby="transport-title">
+        <div class="kicker">04 / Communicate through a seam</div>
+        <h2 id="transport-title">The transport performs the exchange.</h2>
+        <p class="lede">The sample adapts HttpClient through HttpClientRestTransport. Its custom DemoHandler accepts only the expected GET URI and returns a fixed JSON response.</p>
+        <div class="layout">
+          <div class="panel">
+            <pre class="code">using var client =
+    new HttpClient(new DemoHandler());
+
+IRestTransport transport =
+    new HttpClientRestTransport(client);
+
+var response =
+    await transport.SendAsync(request);</pre>
+            <h3 style="margin-top:18px">Controlled handler result</h3>
+            <pre class="code">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":42,"name":"Ada"}</pre>
+          </div>
+          <aside class="panel">
+            <div class="pill">Deterministic sample</div>
+            <h3 style="margin-top:14px">No remote service required</h3>
+            <p>The handler checks the method and exact URI. If either differs, it returns a 404 response. If both match, it returns the fixed JSON payload.</p>
+            <p class="muted">This proves the sample's local construction and adapter path. It does not prove a third-party API, credentials, network reliability, or production hosting.</p>
+          </aside>
+        </div>
+        <div class="steps"><a href="#briefing">Briefing</a><a href="#descriptor">Descriptor</a><a href="#binding">Binding</a><a href="#request">Request</a><a href="#transport" aria-current="step">Transport</a><a href="#lifecycle">Lifecycle</a><a href="#proof">Proof</a></div>
+        <div class="actions"><a class="action" href="#lifecycle">Inspect lifecycle semantics →</a></div>
+      </section>
+
+      <section class="station" id="lifecycle" aria-labelledby="lifecycle-title">
+        <div class="kicker">05 / Optional FSM_API lifecycle</div>
+        <h2 id="lifecycle-title">Completed does not mean successful.</h2>
+        <p class="lede">RestFsmExecutor can model the lifecycle of one transport invocation. Its terminal state describes what happened at the transport boundary—not whether the remote business operation achieved its goal.</p>
+        <div class="flow">
+          <div><b>Ready</b><span>Invocation created</span></div>
+          <div><b>Sending</b><span>Transport begins</span></div>
+          <div><b>Completed</b><span>A response returned</span></div>
+          <div><b>Failed</b><span>Transport throws</span></div>
+          <div><b>Cancelled</b><span>Requested cancellation</span></div>
+        </div>
+        <div class="cards">
+          <article class="card"><span class="pill">Completed</span><h3 style="margin-top:12px">HTTP 200 or 404</h3><p>A response arrived. Inspect its status and body separately; non-2xx does not become an FSM transport failure.</p></article>
+          <article class="card"><span class="pill">Failed</span><h3 style="margin-top:12px">Transport exception</h3><p>The send path threw. The exception is propagated; failure is not inferred from an HTTP status code.</p></article>
+          <article class="card"><span class="pill">Cancelled</span><h3 style="margin-top:12px">Requested cancellation</h3><p>An OperationCanceledException with the supplied token requested is recorded as cancellation. Unrequested cancellation follows the failure path.</p></article>
+        </div>
+        <div class="warning">The FSM instance is per invocation and is destroyed in a finally block. This lifecycle is not a durable request history or telemetry store. Existing overlap tests prove response isolation for two calls, not process-wide FSM registry thread safety.</div>
+        <div class="steps"><a href="#briefing">Briefing</a><a href="#descriptor">Descriptor</a><a href="#binding">Binding</a><a href="#request">Request</a><a href="#transport">Transport</a><a href="#lifecycle" aria-current="step">Lifecycle</a><a href="#proof">Proof</a></div>
+        <div class="actions"><a class="action" href="#proof">Inspect source and evidence →</a></div>
+      </section>
+
+      <section class="station" id="proof" aria-labelledby="proof-title">
+        <div class="kicker">06 / Return to evidence</div>
+        <h2 id="proof-title">Every claim has an owner and a trail.</h2>
+        <p class="lede">The walkthrough follows the repository's deterministic C# sample and current lifecycle documentation. Use the source and exact workflow evidence to inspect the implementation itself.</p>
+        <div class="cards">
+          <article class="card"><h3>Runnable deterministic sample</h3><p>Run the controlled-handler demonstration locally; no network or credentials.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/tree/development/samples/RestCapabilityDemo">Sample directory ↗</a></p></article>
+          <article class="card"><h3>Architecture contract</h3><p>Ownership, dependency direction, request path, verification levels, and limitations.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/ARCHITECTURE.md">Read architecture ↗</a></p></article>
+          <article class="card"><h3>FSM lifecycle evidence</h3><p>Exact semantics, current tests, source/package integration distinction, and known limits.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/RestFsmExecutor.md">Read lifecycle contract ↗</a></p></article>
+          <article class="card"><h3>Consumer guide</h3><p>Build the core capability and select the optional integrations that a host actually needs.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/CONSUMING.md">Read consumer guide ↗</a></p></article>
+          <article class="card"><h3>Build and test evidence</h3><p>Inspect the current repository's exact-revision workflow results.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/workflows/build.yml">Open build workflow ↗</a></p></article>
+          <article class="card"><h3>Known boundaries</h3><p>OpenAPI is a subset; string bodies do not imply arbitrary binary streaming; host policy remains outside core.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/15">Inspect capability gaps ↗</a></p></article>
+        </div>
+        <div class="actions"><a class="action" href="./">Return to the Exchange entrance</a><a class="action secondary" href="composition.html">Continue to provider hall</a></div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <span>FSM_REST · Operation Lab · Source-checked illustrative walkthrough</span>
+      <span><a href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared Workshop map ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST">Repository ↗</a></span>
+    </footer>
+  </div>
+</body>
+</html>
