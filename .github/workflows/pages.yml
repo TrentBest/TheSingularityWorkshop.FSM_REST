@@ -47,14 +47,54 @@ jobs:
         run: |
           set -euo pipefail
           test -s site/index.html
+          test -s site/operation.html
+          test -s site/composition.html
           test -s site/storybuilder.html
+          test -s site/stations.css
           mkdir -p site/assets/reference
           cp docs/assets/*.svg site/assets/reference/
 
           python - <<'PY'
           import json
           import os
+          from html.parser import HTMLParser
           from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          class Document(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.links = []
+
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if values.get("id"):
+                      self.ids.add(values["id"])
+                  for key in ("href", "src"):
+                      if values.get(key):
+                          self.links.append(values[key])
+
+          root = Path("site")
+          for page in sorted(root.rglob("*.html")):
+              document = Document()
+              document.feed(page.read_text(encoding="utf-8"))
+              for raw in document.links:
+                  parsed = urlsplit(raw)
+                  if parsed.scheme or parsed.netloc:
+                      continue
+                  target_path = unquote(parsed.path)
+                  target = (page.parent / target_path).resolve() if target_path else page.resolve()
+                  if target.is_dir():
+                      target = target / "index.html"
+                  if not target.exists():
+                      raise SystemExit(f"Broken local link: {page}: {raw}")
+                  if parsed.fragment and target.suffix.lower() == ".html":
+                      target_document = Document()
+                      target_document.feed(target.read_text(encoding="utf-8"))
+                      if unquote(parsed.fragment) not in target_document.ids:
+                          raise SystemExit(f"Broken local fragment: {page}: {raw}")
+          print("Validated local Pages links and fragments.")
 
           record = {
               "schema": "fsm-rest.pages-build.v1",
@@ -75,6 +115,7 @@ jobs:
           sha_short="${SOURCE_SHA:0:12}"
           run_url="${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
           sed -i "s|__SOURCE_SHA__|${sha_short}|g; s|__BUILD_RUN_URL__|${run_url}|g" site/index.html
+          ! grep -R -E '__SOURCE_SHA__|__BUILD_RUN_URL__' site/*.html
           test -s site/assets/reference/fsm-rest-execution-flow.svg
           test -s site/assets/reference/fsm-rest-composition-map.svg
           test -s site/build-info.json
