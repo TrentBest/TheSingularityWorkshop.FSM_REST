@@ -1,5 +1,7 @@
 # FSM_REST Theory
 
+For a modular, instructor-editable learning path, see the [REST Systems: A Living Textbook](REST_TEXTBOOK.md). It separates resource representation, network uncertainty, capability composition, and evidence boundaries into independently reusable chapters.
+
 ## Form before implementation
 
 FSM_REST provides the reusable form through which REST capabilities enter the FSM ecosystem.
