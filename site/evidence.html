@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect exact FSM_REST source, package compatibility, Pages artifact, Sith policy, and CiAi evidence without confusing build success with release readiness.">
+  <title>Evidence Bench — FSM_REST Capability Exchange</title>
+  <link rel="stylesheet" href="stations.css">
+  <style>
+    .evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .evidence-card{border:1px solid var(--line);background:linear-gradient(145deg,#142b36,#0d1c25);padding:clamp(16px,2vw,24px);display:grid;gap:10px;align-content:start}
+    .evidence-card h3{font-size:1.05rem}
+    .evidence-card p{color:var(--muted);font-size:.88rem}
+    .evidence-card .state{font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;font-weight:850;color:var(--mint)}
+    .evidence-card .state.blocked{color:var(--amber)}
+    .evidence-card .state.pending{color:var(--blue)}
+    .evidence-card ul{margin:0;padding-left:19px;color:var(--muted);font-size:.83rem}
+    .evidence-card li+li{margin-top:5px}
+    .evidence-links{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem}
+    .snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .snapshot div{border-top:2px solid var(--mint);background:#10232d;padding:12px}
+    .snapshot strong{display:block;font-size:1.2rem}
+    .snapshot span{display:block;color:var(--muted);font-size:.7rem}
+    @media(max-width:760px){.evidence-grid{grid-template-columns:1fr}.snapshot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ EVIDENCE BENCH</span></a>
+      <nav class="toplinks" aria-label="Exhibit navigation">
+        <a href="./">Exchange entrance</a>
+        <a href="operation.html">Operation lab</a>
+        <a href="exchange-console.html">Exchange console</a>
+        <a href="composition.html">Provider hall</a>
+        <a href="storybuilder.html">StoryBuilder boundary</a>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section class="station" style="display:grid">
+        <div class="kicker">Field instrument 03 · evidence and provenance</div>
+        <h1>Trust what was <em>actually observed.</em></h1>
+        <p class="lede">This bench separates source identity, build evidence, package compatibility, branch policy, and publication. A green artifact is not a release verdict. A completed transport is not a domain success. Follow each claim to the exact source or workflow that supports it.</p>
+
+        <div class="snapshot" aria-label="Current evidence snapshot">
+          <div><strong>6e666202</strong><span>Validated source snapshot</span></div>
+          <div><strong>2 / 5</strong><span>Sith-compliant branch count</span></div>
+          <div><strong>1.0.13</strong><span>Published FSM_API dependency</span></div>
+          <div><strong>0</strong><span>Deployments authorized here</span></div>
+        </div>
+
+        <div class="warning">Readiness: development exhibits are build-validated, not newly deployed. Source integration passes. Normal package mode and Sith policy remain blocked. No NuGet package has been published by this work.</div>
+
+        <div class="evidence-grid">
+          <article class="evidence-card">
+            <div class="state">Source identity · verified</div>
+            <h3>One exact development revision</h3>
+            <p>This evidence snapshot is bound to commit <strong>6e666202372b8d7c2d3ab07738fa0e8536fca4d2</strong>. The Pages artifact and package workflow below were produced for that same SHA.</p>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/6e666202372b8d7c2d3ab07738fa0e8536fca4d2">Inspect source commit ↗</a>
+              <a href="build-info.json">Inspect this Pages artifact's build record ↗</a>
+            </div>
+          </article>
+
+          <article class="evidence-card">
+            <div class="state">Pages artifact · passed</div>
+            <h3>Experience assembled and validated</h3>
+            <p>The repository-owned Pages build assembled the static exhibit, validated its local links and controls, and uploaded an artifact. Its deploy job was skipped because this was not an explicitly authorized manual deployment.</p>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464649050">Exact Pages build #47464649050 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/.github/workflows/pages.yml">Publication workflow ↗</a>
+            </div>
+          </article>
+
+          <article class="evidence-card">
+            <div class="state blocked">Package compatibility · blocked</div>
+            <h3>Published API surface does not match development</h3>
+            <p>FSM_REST's optional executor currently uses the <strong>FsmApi</strong> facade. Source integration against FSM_API development builds and tests. The ordinary package build against published FSM_API <strong>1.0.13</strong> fails with four CS0234 errors because that published package does not expose the facade.</p>
+            <ul>
+              <li>Consumer source: RestFsmExecutor.cs</li>
+              <li>Package reference: FSM_REST.csproj</li>
+              <li>Upstream compatibility record: FSM_API issue #50</li>
+            </ul>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/RestFsmExecutor.cs">Executor source ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/FSM_REST.csproj">Package reference ↗</a>
+              <a href="https://github.com/TrentBest/FSM_API/issues/50">FSM_API compatibility issue ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648659">Exact package workflow #47464648659 ↗</a>
+            </div>
+          </article>
+
+          <article class="evidence-card">
+            <div class="state blocked">Branch policy · non-compliant</div>
+            <h3>Five branches remain</h3>
+            <p>The repository policy requires exactly <strong>development</strong> and <strong>master</strong>. The live inventory also contains chore/net10-dependency-alignment, docs/rest-textbook-theory, and release-prep/fsm-rest-1.0.0. No branch was deleted by this work.</p>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648671">Exact Sith Policy run #47464648671 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/BRANCH_RECONCILIATION.md">Branch reconciliation ledger ↗</a>
+            </div>
+          </article>
+
+          <article class="evidence-card">
+            <div class="state blocked">CiAi evidence · fail-closed</div>
+            <h3>Observer collected evidence; policy did not certify readiness</h3>
+            <p>The pinned observer restored and built successfully, resolved the exact authoritative workflows, and uploaded its JSON/Markdown report. Policy validation failed because required package evidence and Sith policy were unsuccessful. This is evidence of the blocked state—not a release approval.</p>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648627">Exact CiAi evidence run #47464648627 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648627">Evidence artifact and provenance ↗</a>
+            </div>
+          </article>
+
+          <article class="evidence-card">
+            <div class="state pending">Learning and adaptation · available</div>
+            <h3>Take the boundary apart</h3>
+            <p>The textbook distinguishes resource identity, network uncertainty, capability recipes, observations, domain validation, and reconciliation. Its diagrams are conceptual except for the authored contract surface whose named source anchors and exact SVG template are checked in CI.</p>
+            <div class="evidence-links">
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/REST_TEXTBOOK.md">Open the living REST textbook ↗</a>
+              <a href="assets/reference/rest-contract-surface.svg">Inspect source-anchor-checked contract map ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/ARCHITECTURE.md">Architecture contract ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="actions">
+          <a class="action" href="operation.html">Return to the Operation Lab →</a>
+          <a class="action secondary" href="https://github.com/TrentBest/StoryBuilder/issues/21">Continue to the Workshop systems map ↗</a>
+          <a class="action secondary" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/21">Inspect repository evidence plan ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <span>FSM_REST · Evidence Bench · Evidence before authority</span>
+      <span><a href="./">Capability Exchange ↗</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared Workshop route ↗</a></span>
+    </footer>
+  </div>
+</body>
+</html>
