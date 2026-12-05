@@ -50,6 +50,7 @@ jobs:
           test -s site/exchange-console.html
           test -s site/operation.html
           test -s site/composition.html
+          test -s site/evidence.html
           test -s site/storybuilder.html
           test -s site/stations.css
           mkdir -p site/assets/reference
