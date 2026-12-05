@@ -30,6 +30,10 @@ jobs:
       - name: Check architecture boundaries
         run: python3 scripts/check_architecture.py
 
+      - name: Check REST contract diagram anchors
+        run: python3 scripts/generate_rest_contract_diagram.py --check
+
+
       - name: Check UML links and image paths
         run: python3 scripts/check_uml_links.py
 
