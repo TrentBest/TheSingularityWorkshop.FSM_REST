@@ -18,7 +18,8 @@ StoryBuilder coordinates the Workshop visitor journey and authored narrative con
 2. **Exchange Console** — step through a bounded browser-side model of descriptor → binding → request construction → transport → observation; vary the path value and inspect the terminal lifecycle outcome.
 3. **Operation Lab** — inspect the corresponding source-grounded deterministic C# example and optional FSM lifecycle contract.
 4. **Provider Hall** — inspect optional package boundaries and the two-provider StorefrontComparison sample.
-5. **StoryBuilder handoff** — distinguish the real build record from fictional canon and follow the shared Workshop navigation.
+5. **Evidence Bench** — inspect exact source identity, source/package compatibility, branch policy, Pages artifact provenance, and the boundary between evidence and release authority.
+6. **StoryBuilder handoff / Workshop passage** — distinguish the real build record from fictional canon and follow the shared Workshop navigation.
 
 The explanatory station pages use ordinary links and fragment navigation and remain readable without JavaScript. The Exchange Console adds progressive browser-side interaction; its static explanation and the source-grounded Operation Lab remain available when scripting is disabled. All stations respect reduced-motion preferences and adapt to narrow viewports. The layout is intended to feel like entering an instrument rather than reading a long README page.
 
@@ -36,7 +37,7 @@ The explanatory station pages use ordinary links and fragment navigation and rem
 `.github/workflows/pages.yml` follows the shared CiAi publication boundary:
 
 - Pushes and pull requests targeting `development` assemble, validate, and upload the Pages artifact only.
-- Validation checks required station pages (including the Exchange Console), shared styles, local links, local HTML fragments, and the console's key controls/inspection surfaces.
+- Validation checks required station pages (including the Exchange Console and Evidence Bench), shared styles, local links, local HTML fragments, and the console's key controls/inspection surfaces.
 - The build writes `site/build-info.json` with repository, source ref, exact SHA, workflow, run ID, attempt, and run URL. The entrance also links its displayed source SHA and build run.
 - Actual publication is a separate `workflow_dispatch` on `development` with the required boolean input `deploy=true`.
 - The deploy job calls the pinned CiAi reusable workflow at `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
