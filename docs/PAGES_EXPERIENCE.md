@@ -4,7 +4,8 @@
 **Owner:** TheSingularityWorkshop.FSM_REST  
 **Branch:** `development`  
 **Shared narrative coordination:** [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21)  
-**StoryBuilder Pages contract:** [StoryBuilder #17](https://github.com/TrentBest/StoryBuilder/issues/17)
+**StoryBuilder Pages contract:** [StoryBuilder #17](https://github.com/TrentBest/StoryBuilder/issues/17)  
+**FSM_REST roster coordination:** [StoryBuilder #31](https://github.com/TrentBest/StoryBuilder/issues/31)
 
 ## Purpose
 
