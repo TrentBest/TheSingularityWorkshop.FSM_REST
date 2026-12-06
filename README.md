@@ -15,7 +15,7 @@ The expanded [FSM_REST Capability Exchange](site/index.html) is being assembled 
 
 > **A reusable REST capability and transport substrate—not a REST API implementation.**
 
-FSM_REST supplies the forms from which REST-facing capabilities can be composed. Its core directly consumes FSM_API and offers an opt-in FSM-backed request lifecycle; domain-specific MicroBundles still own the behavior and meaning of each capability.
+FSM_REST supplies the forms from which REST-facing capabilities can be composed. The `FSM_` prefix declares its direct consumption of FSM_API: FSM_REST provides the FSM aspect of the REST domain through an opt-in, state-machine-governed request lifecycle. Domain-specific MicroBundles still own the behavior and meaning of each capability. The lifecycle is currently internal to `RestFsmExecutor`; a consumer-visible observation contract is tracked in [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
 
 ```mermaid
 flowchart TD
