@@ -3,30 +3,30 @@
 
 # FSM_REST Branch Reconciliation Ledger
 
-**Snapshot date:** 2026-12-05  
-**Comparison base:** `development` at `8c633bc7be1750307edc9b6473f8dcb6ed113655` (selective textbook port + CI validation)  
+**Snapshot date:** 2026-12-06  
+**Comparison base:** `development` at `f1dac64388a193eb8c6afea3456bb1aa590c096e` (documentation refresh: direct FSM_API domain contract, integration evidence, Pages coordination, and current domain gap assessment)  
 **Purpose:** Preserve useful branch-only work, identify stale branches, and give the repository owner a current manual cleanup decision. This ledger is evidence, not authorization to merge, delete, release, publish, deploy, or change `master`.
 
 > **Sith policy:** the desired steady state is exactly `development` + `master`. `development` is active source; `master` is the released baseline. Branch deletion remains owner-controlled. No branch was deleted or rewritten during this audit.
 
 ## Live inventory and exact comparisons
 
-GitHub's live branch search returned five branches. Comparisons below use the current development SHA above.
+GitHub's live branch inventory returns five branches. The exact-two-branch Sith policy is therefore **NON-COMPLIANT**. Comparisons below use the current development SHA above; branch deletion remains an owner action.
 
 | Branch | Compare against development | Evidence / disposition |
 |---|---:|---|
 | `development` | baseline | Keep; active implementation branch. |
 | `master` | released baseline | Keep; do not change as part of cleanup. |
-| `chore/net10-dependency-alignment` | 1 ahead / 54 behind at this snapshot; merge base `8c390acb07e3d034c46571de56716f6f05185b50` | Open PR [#22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22). Its sole dependency change has been reconciled onto development in `60be26534457cfe7aefa2bc4dcabd93c1b5a6a03`; do not merge this stale branch. Leave PR/branch for a separate cleanup decision. |
-| `docs/rest-textbook-theory` | 54 ahead / 94 behind; merge base `49bcc764f416deca5cff589143a3da4988fa961d` | Open draft PR [#17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17), current head `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`. Its textbook index, four modular chapters, four conceptual SVGs, source-anchor diagram/checker, and reader-journey links have now been selectively ported to development in separate commits. The branch still carries a documentation checklist/branding verifier that needs reconciliation with the current documentation checker, plus stale workflow, README, and ledger changes. Do not merge the branch wholesale. PR body and ledger snapshot are stale; current PR-head CI is not established. Preserve pending a separate cleanup decision; do not merge/delete. |
-| `release-prep/fsm-rest-1.0.0` | 13 ahead / 650 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Historical release candidate; associated PR #4 is closed/superseded. All 13 branch-only commits have now been individually inspected at head `fdd94473366b8e419b84a5968de21183f531b643`. Preserve selected accurate architecture/release-gate material; do not merge the branch wholesale. |
+| `chore/net10-dependency-alignment` | 1 ahead / 68 behind; merge base `8c390acb07e3d034c46571de56716f6f05185b50` | Branch head `0198cb980e3f9bb190b4abd26ad80bf40e28abab`; open PR [#22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22). Its `Microsoft.Extensions.Http` 10.0.15 dependency is already present on development. The branch is stale/redundant; do not merge it. PR/branch cleanup remains owner-controlled. |
+| `docs/rest-textbook-theory` | 54 ahead / 108 behind; merge base `49bcc764f416deca5cff589143a3da4988fa961d` | Branch head `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`; open draft PR [#17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17). The textbook, four chapters, four conceptual SVGs, source-anchor diagram/checker, and reader links have been selectively ported to development. The branch still carries a documentation checklist/branding verifier needing reconciliation plus stale workflow, README, and ledger changes. Do not merge wholesale. Current PR-head CI is not established; preserve pending owner cleanup decision. |
+| `release-prep/fsm-rest-1.0.0` | 13 ahead / 679 behind; merge base `6c1f52ae4f614a63b1cccc82fc498e4d13667641` | Branch head `fdd94473366b8e419b84a5968de21183f531b643`; historical release candidate, associated PR #4 closed/superseded. All 13 branch-only commits have been individually inspected. Preserve selected accurate architecture/release-gate material; do not merge wholesale. The owner may delete only after confirming no additional historical value. |
 
 ## PR #22 — .NET 10 HttpClientFactory dependency
 
 - [PR #22](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/22) remains open; its one-line change has now been reconciled directly onto development in commit `60be26534457cfe7aefa2bc4dcabd93c1b5a6a03`.
 - Its unique change is limited to `src/FSM_REST.HttpClientFactory/FSM_REST.HttpClientFactory.csproj`, upgrading `Microsoft.Extensions.Http` from `8.0.1` to `10.0.15`.
 - The current development project targets `.NET 10` and now references `10.0.15`.
-- The PR branch is 54 commits behind development at this snapshot and is redundant as a source of this dependency change. Do not merge it; retain it only pending a separate PR/branch cleanup decision.
+- The PR branch is 68 commits behind development at this snapshot and is redundant as a source of this dependency change. Do not merge it; retain it only pending a separate PR/branch cleanup decision.
 - No package publication is authorized or implied.
 
 ## PR #17 — REST textbook and living SVG lessons
@@ -34,7 +34,7 @@ GitHub's live branch search returned five branches. Comparisons below use the cu
 - [PR #17](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/pull/17) is open and draft.
 - Current head recorded in the PR body: `8359fff44d8c9a66aadd5c4e6fe895fdd4632b38`. A previously verified CI run applies to an older head, not automatically to this head.
 - The branch adds four theory chapters, conceptual teaching SVGs, a source-anchor contract diagram/checker, a documentation checklist, and README/theory links.
-- Current comparison is 54 commits ahead / 94 behind. Its textbook index, four chapters, conceptual teaching SVGs, source-anchor-checked contract diagram/checker, and README/theory entry points have been selectively ported to development. The remaining checklist/branding verifier still needs reconciliation with current documentation checks; the branch's workflow, README, and ledger changes are not safe to merge wholesale because they predate the current net10/dependency baseline.
+- Current comparison is 54 commits ahead / 108 behind. Its textbook index, four chapters, conceptual teaching SVGs, source-anchor-checked contract diagram/checker, and README/theory entry points have been selectively ported to development. The remaining checklist/branding verifier still needs reconciliation with current documentation checks; the branch's workflow, README, and ledger changes are not safe to merge wholesale because they predate the current net10/dependency baseline.
 - Preserve the educational content; port/reconcile it against current development and run exact-head CI. Keep change-scoped branding claims distinct from repository-wide compliance.
 - No merge, branch deletion, tag, deployment, force-push, or NuGet publication is authorized.
 
@@ -72,7 +72,7 @@ The current comparison reports 13 branch-only commits and 665 commits behind dev
 
 The active `docs/RELEASE_CHECKLIST.md` preserves the durable release-verification criteria and explicitly records the current package-mode hold: published FSM_API `1.0.13` lacks the `FsmApi` facade used by current development; source integration against FSM_API development succeeds, but package mode fails. It also requires fresh exact-SHA CI and package-artifact inspection. The historical branch's stable 1.0.0 declaration and old workflow must not be treated as release evidence.
 
-**Disposition:** audited, not merged. The branch's useful architecture boundary is already represented in current development; release-gate concepts are superseded by current docs/workflows; its remaining 1.0.0/.NET 8 artifacts are stale. The owner may delete this extra branch manually after their own confirmation; no deletion was performed.
+**Disposition:** audited, not merged. The branch's useful architecture boundary is already represented in current development; release-gate concepts are superseded by current docs/workflows; its remaining 1.0.0/.NET 8 artifacts are stale. Current comparison is 13 ahead / 679 behind. The owner may delete this extra branch manually after their own confirmation; no deletion was performed.
 
 ## Dependency alignment reconciliation
 
