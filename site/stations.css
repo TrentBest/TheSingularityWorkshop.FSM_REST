@@ -48,3 +48,14 @@ h3{font-size:1.05rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 
 body:has(.station:target) .station:first-of-type{display:none}
+
+/* First-viewport evidence signals: concise, source-linked, and responsive. */
+.signal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.signal-card{display:grid;gap:3px;min-width:0;padding:10px 12px;border:1px solid var(--line);background:linear-gradient(145deg,#142b36,#0d1c25);text-decoration:none}
+.signal-card:hover{border-color:var(--mint);text-decoration:none}
+.signal-card .signal-state{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;font-weight:850;color:var(--mint)}
+.signal-card .signal-state.blocked{color:var(--amber)}
+.signal-card .signal-state.failed{color:#ff9c9c}
+.signal-card strong{font-size:.85rem;line-height:1.2;color:var(--ink)}
+.signal-card small{font-size:.66rem;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:760px){.signal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
