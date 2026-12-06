@@ -4,6 +4,12 @@
 
 **FSM_REST models REST capabilities and separates their reusable description from the runtime act of making a request.** It provides a neutral vocabulary for describing an API and its operations, binding invocation values, constructing requests, and crossing a replaceable transport boundary.
 
+## Naming and FSM_API relationship
+
+The `FSM_` prefix is an architectural declaration: this package directly consumes **FSM_API**. FSM_REST therefore owns the REST-specific expression of state-machine behavior—an opt-in, FSM_API-governed lifecycle for each REST exchange—rather than merely using FSM terminology in documentation. The core dependency is direct and intentional; the optional OpenAPI, GUI, HttpClientFactory, and FSM_COS adapters remain separate boundaries.
+
+The FSM-backed execution path must preserve REST semantics: request construction is not network execution; a received HTTP non-success status is still a completed transport exchange; transport exceptions and cancellation are distinct terminal outcomes. FSM_API owns state-machine mechanics, FSM_REST owns the REST lifecycle mapping, and higher-level workflow sequencing remains with FSM_Execution or the consuming host. See [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md) and [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
+
 The package is a capability substrate. It is not itself a REST service, API-description parser, service registry, GUI, or domain-specific client.
 
 For the implementation inventory and prioritized missing work, see the [Domain Gap Assessment](DOMAIN_GAP_ASSESSMENT.md). That assessment distinguishes existing behavior from unimplemented or unverified capability; neither document implies full REST/OpenAPI conformance.
