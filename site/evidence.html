@@ -50,7 +50,7 @@
           <div><strong>0</strong><span>Deployments authorized here</span></div>
         </div>
 
-        <div class="warning">Readiness: the Pages artifact build passes on this inspected development snapshot. Source integration passed at `5982280`; package-mode compilation remains blocked by the published FSM_API API mismatch; Sith policy fails with five live branches. No NuGet package has been published and no Pages deployment was authorized.</div>
+        <div class="warning">Readiness: at exact development SHA `cee062e3`, the Pages artifact build passed and its deploy job was skipped. Source integration passed; package-mode compilation remains blocked by the published FSM_API API mismatch; Sith policy fails with five live branches. CiAi correctly failed closed because its required package workflow failed. No NuGet package has been published and no Pages deployment was authorized.</div>
 
         <div class="evidence-grid">
           <article class="evidence-card">
@@ -58,7 +58,7 @@
             <h3>One exact development revision</h3>
             <p>This inspected source snapshot is <strong>cee062e3f0a8bffded0a900659b21aaf9b6e89d0</strong>. The Pages artifact's own source identity and workflow provenance are recorded separately in build-info.json.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/3ff60e21db31c91c60be4bda040bb3e7c5802386">Inspect source commit ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/cee062e3f0a8bffded0a900659b21aaf9b6e89d0">Inspect source commit ↗</a>
               <a href="build-info.json">Inspect this Pages artifact's build record ↗</a>
             </div>
           </article>
@@ -68,7 +68,7 @@
             <h3>Experience assembled and validated</h3>
             <p>The repository-owned Pages build at this exact SHA assembled the static exhibit, validated its local links and controls, and uploaded an artifact. Its deploy job was skipped because this was not an explicitly authorized manual deployment.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193556">Exact Pages build #47692861378 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193556">Exact Pages build #47693193556 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/.github/workflows/pages.yml">Publication workflow ↗</a>
             </div>
           </article>
@@ -87,7 +87,7 @@
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/FSM_REST.csproj">Package reference ↗</a>
               <a href="https://github.com/TrentBest/FSM_API/issues/50">FSM_API compatibility issue ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23">FSM-backed REST lifecycle issue #23 ↗</a>
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193321">Exact package/source comparison #47465249241 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193321">Exact package/source comparison #47693193321 ↗</a>
             </div>
           </article>
 
@@ -96,7 +96,7 @@
             <h3>Five branches remain</h3>
             <p>The repository policy requires exactly <strong>development</strong> and <strong>master</strong>. The live inventory also contains chore/net10-dependency-alignment, docs/rest-textbook-theory, and release-prep/fsm-rest-1.0.0. No branch was deleted by this work.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193355">Exact Sith Policy run #47692861065 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193355">Exact Sith Policy run #47693193355 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/BRANCH_RECONCILIATION.md">Branch reconciliation ledger ↗</a>
             </div>
           </article>
@@ -106,8 +106,8 @@
             <h3>Observer collected evidence; policy did not certify readiness</h3>
             <p>The pinned observer restored and built successfully, resolved the exact authoritative package workflow run/attempt, and uploaded its JSON/Markdown report. Policy validation failed closed because the required package workflow was unsuccessful. The observer correctly reported the blocked state—not a release approval.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193297">Exact CiAi evidence run #47464648627 ↗</a>
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648627">Evidence artifact and provenance ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193297">Exact CiAi evidence run #47693193297 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47693193297">Evidence artifact and provenance ↗</a>
             </div>
           </article>
 
