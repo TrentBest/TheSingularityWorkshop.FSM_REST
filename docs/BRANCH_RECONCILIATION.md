@@ -11,7 +11,7 @@
 
 ## Live inventory and exact comparisons
 
-GitHub's live branch inventory returns five branches: `chore/net10-dependency-alignment`, `development`, `docs/rest-textbook-theory`, `master`, and `release-prep/fsm-rest-1.0.0`. The exact-two-branch Sith policy is therefore **NON-COMPLIANT**. Comparisons below are pinned to the exact development SHA above; later commits to this ledger do not change the inventory. Branch deletion remains an owner action.
+GitHub's live branch inventory returns five branches: `chore/net10-dependency-alignment`, `development`, `docs/rest-textbook-theory`, `master`, and `release-prep/fsm-rest-1.0.0`. The exact-two-branch Sith policy is therefore **NON-COMPLIANT**. Comparisons below are pinned to the exact development SHA above; subsequent documentation and Pages commits do not change the branch inventory; ahead/behind counts remain pinned to this comparison base. Branch deletion remains an owner action.
 
 | Branch | Compare against development | Evidence / disposition |
 |---|---:|---|
