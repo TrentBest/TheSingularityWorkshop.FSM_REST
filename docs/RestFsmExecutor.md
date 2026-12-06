@@ -3,7 +3,7 @@
 **Owner / author:** Trent Best  
 **Purpose:** Execute one REST request while using FSM_API to model that invocation's transport lifecycle.  
 **Evidence:** Source-checked against `src/FSM_REST/RestFsmExecutor.cs` on `development`; CI evidence is recorded below.  
-**Related:** [Architecture contract](ARCHITECTURE.md) · [Gallery](../Gallery.md) · [UML and use cases](UML/RestFsmExecutor.UML.md)
+**Related:** [Architecture contract](ARCHITECTURE.md) · [FSM_API integration assessment](FSM_API_INTEGRATION_ASSESSMENT.md) · [Consumer lifecycle work](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23) · [Gallery](../Gallery.md) · [UML and use cases](UML/RestFsmExecutor.UML.md)
 
 ## What it does
 
@@ -59,9 +59,9 @@ The caller must supply an already constructed `RestRequest` and an `IRestTranspo
 
 The current test source contains five focused cases: a non-success HTTP response (404), transport exception propagation, caller-requested cancellation, an unsolicited `OperationCanceledException`, and two overlapping invocations that must return their own responses.
 
-These tests passed as part of the source-integration job for FSM_REST commit `f8b756e6d108905b67fb95a8a3575461880c9ab3` in [Package FSM REST run #627](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47012354219). That job restored, built, and tested against FSM_API `development` and MicroBundleDomain `development`.
+These tests passed as part of the source-integration job for FSM_REST commit `59822807787f8cc58ac93c32ab2b829177200da9` in [Package FSM REST run #47465249241](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47465249241). That job restored, built, and tested against FSM_API `development` and MicroBundleDomain `development`.
 
-The separate package-mode build in the same workflow failed because the published FSM_API `1.0.13` package does not contain the `FsmApi` facade referenced by the current source. This is an upstream package compatibility gap, not evidence that source integration failed. No NuGet publication occurred.
+The separate package-mode build in the same workflow failed because the published FSM_API `1.0.13` package does not contain `TheSingularityWorkshop.FSM_API.FsmApi`, which the current source references. Upstream `master` still exposes the legacy `FSM_API` facade while upstream `development` exposes `FsmApi`; both currently declare `1.0.13`. This is a source/package API-parity gap, not evidence that source integration failed. No NuGet publication occurred.
 
 Remaining verification includes explicit cleanup assertions after successful and exceptional paths, plus deterministic tests for terminal-state recording and destruction failures if the FSM_API surface permits those failures to be injected without adding test-only production seams. The existing concurrency test proves response independence for two overlapping calls; it does **not** prove thread-safety of FSM_API's shared registry and handle collections. Do not claim arbitrary concurrent FSM lifecycle safety until that upstream concern is resolved or bounded.
 
