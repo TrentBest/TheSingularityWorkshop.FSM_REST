@@ -44,21 +44,21 @@
         <p class="lede">This bench separates source identity, build evidence, package compatibility, branch policy, and publication. A green artifact is not a release verdict. A completed transport is not a domain success. Follow each claim to the exact source or workflow that supports it.</p>
 
         <div class="snapshot" aria-label="Last inspected gate snapshot">
-          <div><strong>6e666202</strong><span>Validated source snapshot</span></div>
-          <div><strong>2 / 5</strong><span>Sith-compliant branch count</span></div>
+          <div><strong>3ff60e21</strong><span>Inspected development snapshot</span></div>
+          <div><strong>2 / 5</strong><span>Required / live branches</span></div>
           <div><strong>1.0.13</strong><span>Published FSM_API dependency</span></div>
           <div><strong>0</strong><span>Deployments authorized here</span></div>
         </div>
 
-        <div class="warning">Readiness: development exhibits are build-validated, not newly deployed. Source integration passes. Normal package mode and Sith policy remain blocked. No NuGet package has been published by this work.</div>
+        <div class="warning">Readiness: the Pages artifact build passes on this inspected development snapshot. Source integration passed at `5982280`; package-mode compilation remains blocked by the published FSM_API API mismatch; Sith policy fails with five live branches. No NuGet package has been published and no Pages deployment was authorized.</div>
 
         <div class="evidence-grid">
           <article class="evidence-card">
             <div class="state">Source identity · verified</div>
             <h3>One exact development revision</h3>
-            <p>The gate evidence cards below refer to the last fully inspected gate snapshot at commit <strong>6e666202372b8d7c2d3ab07738fa0e8536fca4d2</strong>. This page's own artifact identity is separate and is recorded in build-info.json.</p>
+            <p>This inspected source snapshot is <strong>3ff60e21db31c91c60be4bda040bb3e7c5802386</strong>. The Pages artifact's own source identity and workflow provenance are recorded separately in build-info.json.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/6e666202372b8d7c2d3ab07738fa0e8536fca4d2">Inspect source commit ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/3ff60e21db31c91c60be4bda040bb3e7c5802386">Inspect source commit ↗</a>
               <a href="build-info.json">Inspect this Pages artifact's build record ↗</a>
             </div>
           </article>
@@ -68,7 +68,7 @@
             <h3>Experience assembled and validated</h3>
             <p>The repository-owned Pages build assembled the static exhibit, validated its local links and controls, and uploaded an artifact. Its deploy job was skipped because this was not an explicitly authorized manual deployment.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464649050">Exact Pages build #47464649050 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47692861378">Exact Pages build #47692861378 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/.github/workflows/pages.yml">Publication workflow ↗</a>
             </div>
           </article>
@@ -86,7 +86,8 @@
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/RestFsmExecutor.cs">Executor source ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/FSM_REST.csproj">Package reference ↗</a>
               <a href="https://github.com/TrentBest/FSM_API/issues/50">FSM_API compatibility issue ↗</a>
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648659">Exact package workflow #47464648659 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23">FSM-backed REST lifecycle issue #23 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47465249241">Exact package/source comparison #47465249241 ↗</a>
             </div>
           </article>
 
@@ -95,7 +96,7 @@
             <h3>Five branches remain</h3>
             <p>The repository policy requires exactly <strong>development</strong> and <strong>master</strong>. The live inventory also contains chore/net10-dependency-alignment, docs/rest-textbook-theory, and release-prep/fsm-rest-1.0.0. No branch was deleted by this work.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47464648671">Exact Sith Policy run #47464648671 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47692861065">Exact Sith Policy run #47692861065 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/BRANCH_RECONCILIATION.md">Branch reconciliation ledger ↗</a>
             </div>
           </article>
@@ -124,7 +125,7 @@
 
         <div class="actions">
           <a class="action" href="operation.html">Return to the Operation Lab →</a>
-          <a class="action secondary" href="https://github.com/TrentBest/StoryBuilder/issues/21">Continue to the Workshop systems map ↗</a>
+          <a class="action secondary" href="https://github.com/TrentBest/StoryBuilder/issues/31">Continue to the StoryBuilder roster ↗</a>
           <a class="action secondary" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/21">Inspect repository evidence plan ↗</a>
         </div>
       </section>
@@ -132,7 +133,7 @@
 
     <footer class="bottombar">
       <span>FSM_REST · Evidence Bench · Evidence before authority</span>
-      <span><a href="./">Capability Exchange ↗</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/21">Shared Workshop route ↗</a></span>
+      <span><a href="./">Capability Exchange ↗</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/31">StoryBuilder roster ↗</a></span>
     </footer>
   </div>
 </body>
