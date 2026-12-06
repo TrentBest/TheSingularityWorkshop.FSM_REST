@@ -107,13 +107,19 @@ A later, carefully designed extension could let advanced consumers supply lifecy
 No FSM_API source change is proposed by this assessment. Any needed improvements to FSM_API itself should be justified by a demonstrated cross-consumer limitation and addressed in FSM_API, rather than worked around with reflection or access to internal registries here.
 
 
-## Current integration evidence (2026-12-03)
+## Current integration evidence (2026-12-06)
 
-The original assessment describes the FSM_API 1.0.13 package contract. The current implementation now has two distinct dependency modes, and the latest CI result must be read accordingly:
+The original assessment describes the published FSM_API 1.0.13 package contract. The source and package dependency modes remain incompatible, and the newest exact-head run confirms that the gap is still open:
 
-- At FSM_REST development commit `f8b756e6d108905b67fb95a8a3575461880c9ab3`, the source-integration job in [Package FSM REST run #627](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47012354219) successfully restored, built, and tested FSM_REST against FSM_API `development` and MicroBundleDomain `development`.
-- The package-mode `build-and-test` job in that same run failed because the published FSM_API `1.0.13` package does not expose `TheSingularityWorkshop.FSM_API.FsmApi`, which the current REST executor references.
-- The five focused `RestFsmExecutor` test cases therefore have passing source-integration evidence at that exact SHA. They do not prove process-wide FSM_API registry thread-safety, cleanup fault injection, or consumer-visible lifecycle observability.
-- The current result confirms the source integration, not a releasable package set. FSM_REST remains **not ready for publication** and must be held while FSM_API's package contract is brought into alignment and downstream consumers complete source-based compatibility checks.
+- FSM_REST development head: `59822807787f8cc58ac93c32ab2b829177200da9`.
+- [Package FSM REST run #47465249241](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47465249241): `source-integration` succeeded against FSM_API `development`; ordinary package-mode `build-and-test` failed during compilation.
+- The package-mode compiler errors are in `RestFsmExecutor.cs`: the published FSM_API `1.0.13` package does not expose `TheSingularityWorkshop.FSM_API.FsmApi`.
+- Upstream source inspection confirms the cause. FSM_API `master` (the source corresponding to the published 1.0.13 package) exposes the legacy `TheSingularityWorkshop.FSM_API.FSM_API` facade. FSM_API `development` exposes `TheSingularityWorkshop.FSM_API.FsmApi`. Both project files currently declare version `1.0.13`, so equal version labels do not currently establish source/package API parity.
+- The separate [Pages artifact run #47465249405](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47465249405) succeeded. This proves the static artifact build, not package compatibility or publication readiness.
+- The current repository branch inventory has five branches, so the Sith exact-two-branch policy check is non-compliant. See [Branch Reconciliation Ledger](BRANCH_RECONCILIATION.md).
 
-Do not resolve this mismatch by reverting the executor to an obsolete API shape or by weakening source-integration checks. Reassess this document after the upstream FSM_API change and a new exact-SHA run that passes both dependency modes.
+Do not solve this by reverting FSM_REST to an obsolete API shape, claiming the source-integration job is a package-consumer proof, or inventing an unpublished dependency version. Coordinate the compatible public contract and version through FSM_API's own release gates, then validate both source and package modes against the same FSM_REST commit.
+
+The FSM lifecycle is also not yet a complete consumer-facing feature: `RestFsmExecutor` keeps its context and handle private and returns only `RestResponse`. The next domain step is tracked in [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23): expose useful per-invocation lifecycle observation while preserving FSM_API as the authoritative state engine, safe cleanup, and transport exception semantics. The existing five focused executor tests do not prove process-wide FSM_API registry thread-safety, lifecycle fault injection, or consumer-visible composition.
+
+FSM_REST remains **not ready for publication**. No NuGet package was published, no Pages deployment was authorized, and no branch was deleted.
