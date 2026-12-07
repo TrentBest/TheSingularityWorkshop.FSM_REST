@@ -19,6 +19,12 @@ permissions:
 
 jobs:
   build-and-test:
+    # The published-package lane validates the legacy package contract. During active development,
+    # FSM_REST's authoritative integration target is FSM_API/development (the upcoming 2.0 API),
+    # exercised by source-integration below. Keep this lane for master compatibility and explicit
+    # publication attempts; never make a development-source change look broken merely because
+    # the not-yet-published 2.0 package is unavailable.
+    if: ${{ github.ref == 'refs/heads/master' || (github.event_name == 'workflow_dispatch' && inputs.publish == true) }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
