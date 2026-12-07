@@ -246,6 +246,24 @@ jobs:
         with:
           path: FSM_REST
 
+      # These contract checks belong in the active development lane too; package-mode
+      # compilation is intentionally held for the legacy package/release boundary.
+      - name: Check documentation contract
+        working-directory: FSM_REST
+        run: python3 scripts/check_documentation.py
+
+      - name: Check architecture boundaries
+        working-directory: FSM_REST
+        run: python3 scripts/check_architecture.py
+
+      - name: Check REST contract diagram anchors
+        working-directory: FSM_REST
+        run: python3 scripts/generate_rest_contract_diagram.py --check
+
+      - name: Check UML links and image paths
+        working-directory: FSM_REST
+        run: python3 scripts/check_uml_links.py
+
       - name: Checkout MicroBundleDomain source
         uses: actions/checkout@v7
         with:
