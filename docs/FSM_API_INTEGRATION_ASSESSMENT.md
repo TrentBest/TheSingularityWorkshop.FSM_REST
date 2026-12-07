@@ -1,7 +1,7 @@
 # FSM_API Integration Assessment
 
 **Owner / Workshop moniker:** @TrentBest  
-**Scope:** FSM_REST development source and the FSM_API 1.0.13 package contract  
+**Scope:** FSM_REST development source against `FSM_API/development` (the upcoming 2.0 API); published 1.0.13 is retained only as a legacy compatibility checkpoint  
 **Status:** Evidence-based design assessment; proposed consumer-facing improvements are not yet implemented.
 
 ## Executive finding
@@ -14,9 +14,9 @@ The current integration is nevertheless narrow. It uses FSM_API to record intern
 
 ## What FSM_API already offers
 
-The reviewed FSM_API 1.0.13 source/package surface provides:
+The active integration target is the `development` branch of FSM_API, whose current source contract is the upcoming 2.0 API. The published 1.0.13 package is not the target for new FSM_REST development. The integration currently relies on these FSM_API capabilities:
 
-- `FSM_API.Create.CreateFiniteStateMachine` and `FSMBuilder` for named reusable definitions, states, transitions, guards, and state actions.
+- `FsmApi.Create.CreateFiniteStateMachine` and `FSMBuilder` for named reusable definitions, states, transitions, guards, and state actions.
 - `IStateContext` for per-instance state data and validity.
 - `FSMHandle` for current-state inspection, explicit stepping, forced transitions, reset, and instance identity.
 - Processing groups and process-rate control for grouping and scheduling FSM instances.
@@ -125,3 +125,29 @@ Do not solve this by reverting FSM_REST to an obsolete API shape, claiming the s
 The FSM lifecycle is also not yet a complete consumer-facing feature: `RestFsmExecutor` keeps its context and handle private and returns only `RestResponse`. The next domain step is tracked in [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23): expose useful per-invocation lifecycle observation while preserving FSM_API as the authoritative state engine, safe cleanup, and transport exception semantics. The current source integration passes its tests, but those tests do not prove process-wide FSM_API registry thread-safety, lifecycle fault injection, or consumer-visible composition.
 
 FSM_REST remains **not ready for publication**. No NuGet package was published, no Pages deployment was authorized, and no branch was deleted.
+
+
+## Active development target (2026-12-07)
+
+**Authoritative upstream:** [FSM_API `development`](https://github.com/TrentBest/FSM_API/tree/development), observed at `83ce7ac1109bfd9f4c655820aac1aec7c414f218` during this assessment. This is the upcoming FSM_API 2.0 development contract. FSM_REST's source-integration workflow explicitly checks out this branch; it must remain the default integration lane while both repositories are actively developing.
+
+The distinction is intentional:
+
+- **Development source lane:** compile and test FSM_REST against the current FSM_API `development` source. This is the authoritative signal for ongoing implementation work.
+- **Published-package lane:** validate the currently published FSM_API 1.0.13 package only as a legacy compatibility checkpoint. Its old `TheSingularityWorkshop.FSM_API.FSM_API` surface does not satisfy the `FsmApi` references used by FSM_REST's current integration.
+- **Release boundary:** do not invent a package version, downgrade FSM_REST to the legacy facade, or publish either repository to make the lanes appear green. Package compatibility must be re-established against an explicitly authorized FSM_API 2.0 release candidate and the corresponding versioned package.
+
+### Latest exact-head evidence
+
+FSM_REST development commit `0af41da4172f956b6a2c4658c0078dde42a3ff5e` was validated by [Package FSM REST run #47727559896](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47727559896):
+
+- `source-integration` checked out FSM_API `development`, built successfully, and passed **153 tests, 0 failed**.
+- The legacy package-mode build failed with four CS0234 errors because the published 1.0.13 package does not contain the 2.0 `FsmApi` namespace.
+- The failure is a package/source compatibility gap, not evidence that the current source integration failed.
+- The same exact-head [Pages artifact build #47727560102](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47727560102) passed its static assembly, validation, and artifact upload. Deployment remained skipped by its manual gate.
+- [CiAi evidence #47727559868](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47727559868) correctly failed closed because its required legacy package workflow failed; the observer artifact was still uploaded.
+- [Sith policy #47727559921](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47727559921) still reports the five-branch inventory. The three non-policy branches remain maintainer cleanup candidates; no branch was deleted.
+
+The build workflow is being adjusted so routine `development` pushes use the source-integration lane as the active build/test contract, while the legacy package-validation lane remains available on `master` and for explicit publication attempts. This prevents a known-unpublished 2.0 package from being treated as a prerequisite for ordinary development without weakening the publication gate.
+
+The next implementation milestone remains the consumer-visible lifecycle contract tracked in [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23), gated by FSM_API's registry safety and lifecycle guarantees. Do not duplicate the FSM engine or lifecycle state in FSM_REST.
