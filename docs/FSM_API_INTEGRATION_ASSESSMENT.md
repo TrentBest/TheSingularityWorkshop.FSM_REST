@@ -151,3 +151,18 @@ FSM_REST development commit `0af41da4172f956b6a2c4658c0078dde42a3ff5e` was valid
 The build workflow is being adjusted so routine `development` pushes use the source-integration lane as the active build/test contract, while the legacy package-validation lane remains available on `master` and for explicit publication attempts. This prevents a known-unpublished 2.0 package from being treated as a prerequisite for ordinary development without weakening the publication gate.
 
 The next implementation milestone remains the consumer-visible lifecycle contract tracked in [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23), gated by FSM_API's registry safety and lifecycle guarantees. Do not duplicate the FSM engine or lifecycle state in FSM_REST.
+
+
+## Latest exact-head validation (2026-12-07)
+
+FSM_REST development commit `7d4735047a882713e6fdddf0309b3f16bd3b1c97` has a completed exact-head validation cycle:
+
+- [Package FSM REST #47755422551](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422551): `source-integration` checked out FSM_API `development`, built successfully, and passed **153 tests, 0 failed**. The legacy package-mode `build-and-test` job was skipped by design on `development`; no package compatibility pass is claimed.
+- The same workflow skipped its publication and pre-publication policy jobs. No NuGet package was packed or published.
+- [Pages build #47755422918](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422918) passed static site assembly, local link/fragment validation, exchange-console control validation, and artifact upload. Its deploy job was skipped; no live Pages deployment occurred.
+- [CiAi #47755422599](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422599) built the pinned observer, resolved the exact successful source-integration workflow run/attempt, and uploaded its JSON/Markdown evidence artifact. Observer success is not a release or deployment approval.
+- [Sith #47755422614](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422614) failed closed because five live branches remain instead of exactly `development` and `master`. The three extra branches are listed in the branch reconciliation ledger and remain untouched.
+
+The earlier package-mode failure against published FSM_API 1.0.13 remains valid historical evidence of source/package API drift. The current development workflow intentionally does not rerun that legacy package lane on each development push. The next technical gate is still FSM_API registry/lifecycle safety before FSM_REST exposes a consumer-visible invocation lifecycle; see [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
+
+No merge, release, package publication, Pages deployment, or branch deletion was initiated.
