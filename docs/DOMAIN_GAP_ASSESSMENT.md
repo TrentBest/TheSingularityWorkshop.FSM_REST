@@ -1,7 +1,7 @@
 # FSM_REST Domain Gap Assessment
 
 **Owner / Workshop moniker:** @TrentBest  
-**Assessment scope:** FSM_REST development source baseline at `dcde9887444e7a254f0d6ade19b46d1b59246967` (2026-12-06 exact-head validation).  
+**Assessment scope:** FSM_REST development source baseline at `15994fdb960d0689d036a1607db2ef16f8300796` (2026-12-07; workflow and integration-assessment updates; runtime implementation unchanged from the validated source baseline).  
 **Purpose:** distinguish implemented behavior from missing or unverified domain capability. This is an evidence-based working audit, not a claim of full REST/OpenAPI conformance.
 
 ## Executive finding
@@ -11,6 +11,10 @@ FSM_REST now contains a neutral REST capability core, direct FSM_API lifecycle i
 Passing CI proves the current tested behavior, not comprehensive protocol support. The previous **20/20** figure referred to production C# files with companion Markdown pages, not a unit-test count. Documentation coverage and test count are not proxies for domain completeness.
 
 Track implementation work in [issue #15 — Domain completeness backlog](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/15). The existing [issue #13](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/13) remains the focused decision thread for Workshop HTTP ownership and streaming/binary semantics.
+
+## Upstream FSM_API development contract
+
+FSM_REST development targets [FSM_API/development](https://github.com/TrentBest/FSM_API/tree/development), the active source contract for the upcoming FSM_API 2.0 release. The upstream head observed during this assessment was `83ce7ac1109bfd9f4c655820aac1aec7c414f218`. The published FSM_API 1.0.13 package is a legacy compatibility checkpoint, not the target for ongoing FSM_REST implementation. Source integration against the upstream development branch passed 153/153 tests on FSM_REST commit `0af41da4172f956b6a2c4658c0078dde42a3ff5e`; package-mode compilation failed because 1.0.13 does not expose the `FsmApi` entry point. The build workflow now gates routine development around source integration and retains the package lane for master compatibility and explicit publication attempts. See [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md) for exact workflow evidence and release boundaries.
 
 ## Current implementation inventory
 
