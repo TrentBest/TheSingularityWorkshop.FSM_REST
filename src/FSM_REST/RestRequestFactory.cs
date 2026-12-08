@@ -289,20 +289,42 @@ public static class RestRequestFactory
         if (descriptor is null || descriptor.MediaTypes.Count == 0)
             return;
 
+        var actualType = actualMediaType.MediaType;
+        if (string.IsNullOrWhiteSpace(actualType))
+            throw new ArgumentException(
+                "The request content type must include a media type.",
+                nameof(contentType));
+
         var accepted = descriptor.MediaTypes.Any(value =>
-            System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(value, out var acceptedMediaType) &&
-            acceptedMediaType is not null &&
-            (acceptedMediaType.MediaType == "*/*" ||
-             string.Equals(acceptedMediaType.MediaType, actualMediaType.MediaType, StringComparison.OrdinalIgnoreCase) ||
-             (acceptedMediaType.MediaType.EndsWith("/*", StringComparison.Ordinal) &&
-              actualMediaType.MediaType.StartsWith(
-                  acceptedMediaType.MediaType[..(acceptedMediaType.MediaType.IndexOf('/') + 1)],
-                  StringComparison.OrdinalIgnoreCase))));
+            IsAcceptedMediaType(value, actualType));
 
         if (!accepted)
             throw new ArgumentException(
                 $"Request content type '{effectiveContentType}' is not accepted by the REST operation.",
                 nameof(contentType));
+    }
+
+    private static bool IsAcceptedMediaType(string accepted, string actual)
+    {
+        if (!System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
+                accepted, out var acceptedMediaType) ||
+            acceptedMediaType is null)
+            return false;
+
+        var acceptedType = acceptedMediaType.MediaType;
+        if (string.IsNullOrWhiteSpace(acceptedType))
+            return false;
+
+        if (acceptedType == "*/*" ||
+            string.Equals(acceptedType, actual, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var separator = acceptedType.IndexOf('/');
+        return separator > 0 &&
+               acceptedType[(separator + 1)..] == "*" &&
+               actual.StartsWith(
+                   acceptedType[..(separator + 1)],
+                   StringComparison.OrdinalIgnoreCase);
     }
 
     private static void ValidateParameterDescriptors(IReadOnlyList<RestParameterDescriptor> parameters)
