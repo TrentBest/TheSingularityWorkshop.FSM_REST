@@ -287,11 +287,12 @@ public static class RestRequestFactory
 
         var accepted = descriptor.MediaTypes.Any(value =>
             System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(value, out var acceptedMediaType) &&
+            acceptedMediaType is not null &&
             (acceptedMediaType.MediaType == "*/*" ||
              string.Equals(acceptedMediaType.MediaType, actualMediaType.MediaType, StringComparison.OrdinalIgnoreCase) ||
              (acceptedMediaType.MediaType.EndsWith("/*", StringComparison.Ordinal) &&
               actualMediaType.MediaType.StartsWith(
-                  acceptedMediaType.MediaType[..acceptedMediaType.MediaType.IndexOf('/') + 1],
+                  acceptedMediaType.MediaType[..(acceptedMediaType.MediaType.IndexOf('/') + 1)],
                   StringComparison.OrdinalIgnoreCase))));
 
         if (!accepted)
