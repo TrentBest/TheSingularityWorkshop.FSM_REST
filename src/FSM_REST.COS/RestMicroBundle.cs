@@ -39,10 +39,19 @@ public sealed class RestMicroBundle : IMicroBundle
     /// <inheritdoc />
     public MicroBundleDescriptor Descriptor { get; }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Projects declared dependencies into composition requests without discarding
+    /// an exact artifact-version pin. Legacy unpinned declarations remain explicitly
+    /// unresolved and are not made publishable by this adapter.
+    /// </summary>
     public IReadOnlyList<MicroBundleDependencyRequest> Dependencies =>
         Descriptor.Dependencies
-            .Select(dependency => MicroBundleDependencyRequest.Unconfigured(dependency.BundleId))
+            .Select(dependency => new MicroBundleDependencyRequest(
+                dependency.BundleId,
+                ReadOnlyMemory<byte>.Empty)
+            {
+                Version = dependency.Version
+            })
             .ToArray();
 
     /// <inheritdoc />
