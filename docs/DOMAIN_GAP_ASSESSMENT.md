@@ -107,3 +107,19 @@ The exact-head [Pages build #47954577031](https://github.com/TrentBest/TheSingul
 The new REST-to-MicroBundle adapter tests prove that exact dependency versions are preserved and legacy unpinned declarations remain unpinned rather than receiving an invented version. This does not imply that an unpinned dependency can be published in an immutable dependency closure.
 
 The legacy package-mode lane remains skipped by design on `development`; the historical published FSM_API 1.0.13 API mismatch remains a release-boundary concern. No merge, release, package publication, Pages deployment, tag, or branch deletion was performed.
+
+
+## Latest exact-head validation — request-body contract (2026-12-08)
+
+At FSM_REST development commit `b49d8f5a397dbabb6d0a4535bc08c41d09d32ded`, the core request factory now enforces declared request-body requiredness and media-type compatibility. Null is absence; an empty string is an explicitly supplied body. A declared media-type list is checked against the effective content type, using `application/json` when the caller omits it to match the built-in HTTP transport. Exact media types and `type/*` / `*/*` wildcards are supported. Explicit content types are syntax-checked even when no allowlist is declared. Operations without a body descriptor retain opaque-body compatibility; schema validation and serialization are not implied.
+
+The new `RestRequestBodyContractTests` cover required-body rejection, explicit empty bodies, JSON default behavior, case-insensitive media types with parameters, wildcards, unsupported/malformed media types, content type without body, and compatibility for operations without a body descriptor.
+
+Exact-head evidence:
+- [Source-integrated build and tests #47970547455](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970547455): build succeeded; 165 passed, 0 failed, 0 skipped.
+- Documentation contract checked 24 source companions and 25 UML target pages; architecture boundaries passed; 187 relative Markdown links and image paths passed.
+- [Pages artifact #47970547890](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970547890): static assembly, validation, and upload passed; deploy skipped.
+- [CiAi #47970547463](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970547463): exact-run observer passed and uploaded JSON/Markdown evidence.
+- The only remaining build warnings are two CS1591 constructor comments in the separately checked-out MicroBundleDomain source. FSM_REST's own nullable warnings were removed in the final code checkpoint.
+
+This closes the request-body construction gap only. Streaming/binary payloads, schema validation/serialization, full OpenAPI fidelity, and consumer-visible FSM lifecycle remain open work. Sith remains fail-closed because five live branches exist rather than exactly `development` and `master`; no branch was deleted. No merge, publication, tag, or deployment occurred.
