@@ -8,7 +8,7 @@
     <Version>0.1.0-alpha.5</Version>
     <Authors>Trent Best</Authors>
     <Company>The Singularity Workshop</Company>
-    <Description>Framework-agnostic REST capability descriptors and transport boundary for the FSM ecosystem.</Description>
+    <Description>REST capability descriptors and transport boundary with opt-in FSM_API-governed execution lifecycle.</Description>
     <PackageTags>REST;API;reflection;transport;FSM;TheSingularityWorkshop</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
