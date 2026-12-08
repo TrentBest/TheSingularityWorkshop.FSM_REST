@@ -83,7 +83,7 @@ FSM_REST development targets [FSM_API/development](https://github.com/TrentBest/
 
 For each capability, record (1) the public contract and invariants, (2) positive/negative/boundary/adversarial tests, (3) deterministic fake versus external-service evidence, (4) known unsupported semantics, and (5) exact commit and CI run. A checkbox is complete only when evidence supports it.
 
-## Latest exact-head validation (2026-12-07)
+## Previous exact-head validation (2026-12-07)
 
 At FSM_REST development commit `7d4735047a882713e6fdddf0309b3f16bd3b1c97`, the authoritative source-integration job in [Package FSM REST run #47755422551](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422551) checked out FSM_API `development`, built successfully, and passed **153 tests, 0 failed**. The legacy `build-and-test` package lane was **skipped by design** on development; the publication, pack, and Sith pre-publication jobs were also skipped. This is not package-consumer validation and does not erase the previously observed published 1.0.13 API mismatch.
 
@@ -96,3 +96,14 @@ The same exact-head [Pages build #47755422918](https://github.com/TrentBest/TheS
 The next runtime milestone remains the consumer-visible FSM lifecycle in [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23), gated by FSM_API's registry and lifecycle safety contract. Do not add a duplicate FSM engine or claim consumer-visible lifecycle support before that contract is implemented and tested.
 
 No package publication, Pages deployment, merge, tag, or branch deletion is authorized.
+
+
+## Latest exact-head validation (2026-12-08)
+
+At FSM_REST development commit `f28604af7a4e837543be431d8bde7c0261a2e68b`, source integration passed in [Package FSM REST #47954576285](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576285): build succeeded with zero errors and **155 tests passed, 0 failed, 0 skipped**. Documentation contract validation checked 24 source companions and 25 UML target pages; architecture boundaries passed; REST contract diagram anchors passed; UML validation checked 187 relative Markdown links and image paths. Two non-blocking CS1591 warnings remain in the separately checked-out MicroBundleDomain source for public constructor XML comments. FSM_REST's obsolete unpinned-request factory warning was removed by preserving dependency version pins in RestMicroBundle.
+
+The exact-head [Pages build #47954577031](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577031) passed static assembly, link/fragment/control validation, and artifact upload. Deployment was skipped; no live Pages deployment occurred. [CiAi #47954577136](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577136) passed its exact-run observation and uploaded JSON/Markdown evidence. [Sith #47954576294](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576294) remains non-compliant because five live branches exist. The extra branches remain owner-controlled manual cleanup candidates and were not deleted.
+
+The new REST-to-MicroBundle adapter tests prove that exact dependency versions are preserved and legacy unpinned declarations remain unpinned rather than receiving an invented version. This does not imply that an unpinned dependency can be published in an immutable dependency closure.
+
+The legacy package-mode lane remains skipped by design on `development`; the historical published FSM_API 1.0.13 API mismatch remains a release-boundary concern. No merge, release, package publication, Pages deployment, tag, or branch deletion was performed.
