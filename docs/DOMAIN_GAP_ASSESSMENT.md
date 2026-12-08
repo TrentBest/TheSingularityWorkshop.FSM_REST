@@ -123,3 +123,8 @@ Exact-head evidence:
 - The only remaining build warnings are two CS1591 constructor comments in the separately checked-out MicroBundleDomain source. FSM_REST's own nullable warnings were removed in the final code checkpoint.
 
 This closes the request-body construction gap only. Streaming/binary payloads, schema validation/serialization, full OpenAPI fidelity, and consumer-visible FSM lifecycle remain open work. Sith remains fail-closed because five live branches exist rather than exactly `development` and `master`; no branch was deleted. No merge, publication, tag, or deployment occurred.
+
+
+## Documentation and visitor evidence reconciliation (2026-12-08)
+
+The request-body implementation checkpoint `b49d8f5a397dbabb6d0a4535bc08c41d09d32ded` is included in final development head `08088bd714a2aaeef750220157266c2ddf139b76`. The exact-head source-integration run [#47970977504](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970977504) passed 165 tests; the Pages artifact [#47970977547](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970977547) and CiAi observer [#47970977557](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970977557) passed. Sith [#47970977489](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47970977489) remains fail-closed on five branches. The visitor-facing Evidence Bench and Factory companion now distinguish the implementation checkpoint from the final docs/site head and point to the latest exact-head evidence. Pages deployment remains skipped; no package publication or branch cleanup occurred.
