@@ -1,5 +1,6 @@
 using TheSingularityWorkshop.FSM_REST;
 using TheSingularityWorkshop.FSM_REST.COS;
+using TheSingularityWorkshop.MicroBundleDomain;
 using Xunit;
 
 namespace TheSingularityWorkshop.FSM_REST.Tests;
@@ -141,6 +142,39 @@ public sealed class RestDescriptorTests
         Assert.Same(api, bundle.Api);
         Assert.Contains(bundle.Descriptor.Providers, provider => provider.Id == "rest:Store Catalog");
         Assert.Empty(bundle.Dependencies);
+    }
+
+    [Fact]
+    public void RestMicroBundlePreservesExactDependencyVersionPins()
+    {
+        var api = new RestApiDescriptor("Store Catalog", "1.0", Array.Empty<RestOperationDescriptor>());
+        var bundle = new RestMicroBundle(
+            0x2001UL,
+            api,
+            dependencies: [MicroBundleDependency.Pinned(0x2002UL, "3.4.5")]);
+
+        var request = Assert.Single(bundle.Dependencies);
+
+        Assert.Equal(0x2002UL, request.BundleId);
+        Assert.Equal("3.4.5", request.Version);
+        Assert.True(request.IsPinned);
+        Assert.True(request.Configuration.IsEmpty);
+    }
+
+    [Fact]
+    public void RestMicroBundleDoesNotInventVersionForLegacyDependency()
+    {
+        var api = new RestApiDescriptor("Store Catalog", "1.0", Array.Empty<RestOperationDescriptor>());
+        var bundle = new RestMicroBundle(
+            0x2001UL,
+            api,
+            dependencies: [new MicroBundleDependency(0x2002UL)]);
+
+        var request = Assert.Single(bundle.Dependencies);
+
+        Assert.Equal(0x2002UL, request.BundleId);
+        Assert.Null(request.Version);
+        Assert.False(request.IsPinned);
     }
 
     [Fact]
