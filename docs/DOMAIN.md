@@ -27,6 +27,7 @@ For the implementation inventory and prioritized missing work, see the [Domain G
 | Transport contract | Asynchronous send boundary with cancellation | `IRestTransport` |
 | HTTP adapter | Maps the neutral request/response contract to `HttpClient` | `HttpClientRestTransport` |
 | Response | Observed status, headers and body returned by transport | `RestResponse` |
+| FSM_API lifecycle adapter | Opt-in FSM-governed transport lifecycle; context and handle remain internal today | `RestFsmExecutor` |
 | FSM_COS integration | Carries a REST API descriptor as an ecosystem MicroBundle | `src/FSM_REST.COS/RestMicroBundle.cs` |
 | OpenAPI provider extension | Imports a supported OpenAPI 3.x JSON subset; deliberately outside core | `src/FSM_REST.OpenApi/` |
 
@@ -39,6 +40,7 @@ For the implementation inventory and prioritized missing work, see the [Domain G
 - Request construction from an absolute base URI and runtime inputs.
 - A transport abstraction and an `HttpClient` adapter.
 - A response envelope that does not interpret domain payloads.
+- The opt-in mapping of REST transport lifecycle into FSM_API.
 
 ### Explicitly outside the domain
 
@@ -49,6 +51,7 @@ For the implementation inventory and prioritized missing work, see the [Domain G
 - Interpreting response bodies into domain objects.
 - Rendering controls or choosing GUI, workflow, or experience semantics.
 - Hosting an API server. The root host project is a non-packable experimental harness, not the published library.
+- Owning state-machine mechanics or higher-level workflow sequencing; those remain with FSM_API and FSM_Execution/the consuming host respectively.
 
 These exclusions are architectural boundaries, not claims that those concerns are unimportant. They belong in adapters, domain MicroBundles, or host policy so the substrate stays composable.
 
@@ -73,7 +76,8 @@ Request-body and response schema fields are descriptive metadata only. The core 
 3. A transport sends a request and reports a response; it does not decide what the payload means.
 4. HTTP is an adapter behind `IRestTransport`, not the definition of the abstraction.
 5. Description-format-specific semantics remain with the provider/adapter that translates them.
-6. GUI, FSM, serialization, and experience layers consume the capability; they are not dependencies of the core REST model.
+6. FSM_API is a direct core dependency for the opt-in REST lifecycle; FSM_REST does not duplicate the FSM engine.
+7. FSM_COS, GUI, OpenAPI, serialization, and experience concerns remain outside the core REST model and are not core dependencies.
 
 ## Typical flow
 
