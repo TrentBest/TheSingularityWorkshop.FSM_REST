@@ -128,3 +128,22 @@ This closes the request-body construction gap only. Streaming/binary payloads, s
 ## Documentation and visitor evidence reconciliation (2026-12-08)
 
 The request-body implementation checkpoint `b49d8f5a397dbabb6d0a4535bc08c41d09d32ded` is included in the current development revision; the exact revision is recorded in the Pages build-info artifact. The exact-head source-integration run [#47981518813](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518813) passed 165 tests; the Pages artifact [#47981519014](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981519014) and CiAi observer [#47981518720](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518720) passed. Sith [#47981518945](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518945) remains fail-closed on five branches. The visitor-facing Evidence Bench and Factory companion now distinguish the implementation checkpoint from the final docs/site head and point to the latest exact-head evidence. Pages deployment remains skipped; no package publication or branch cleanup occurred.
+
+
+## Exact-head domain and package metadata reconciliation — 2026-12-08
+
+At development revision `0523c85a8b665d553aa354dcb032cfd1094e4e79`, the domain contract now explicitly records FSM_API as a direct core dependency for the opt-in REST lifecycle and distinguishes FSM_API engine ownership from FSM_REST lifecycle mapping. The core package description was also corrected to describe the implemented FSM_API-governed execution path rather than call the entire package framework-agnostic. These are documentation/metadata alignment changes; they do not claim a new runtime lifecycle capability.
+
+Exact-head evidence for that revision:
+- [Source integration — Package FSM REST #48007551073](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007551073): build succeeded; **165 passed, 0 failed, 0 skipped**. The only warnings are two CS1591 constructor-comment warnings in the separately checked-out MicroBundleDomain dependency.
+- [Pages artifact #48007551715](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007551715): static exhibit assembled, validated, and uploaded; deployment skipped.
+- [CiAi exact-run observer #48007550931](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007550931): observer completed successfully and uploaded JSON/Markdown provenance.
+- [Sith Policy #48007551014](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007551014): failed closed because five branches remain instead of exactly `development` and `master`.
+
+### Lifecycle safety finding — upstream contract required
+
+A closer review of `RestFsmExecutor.SendAsync` shows that it creates an FSM_API handle, awaits transport with `ConfigureAwait(false)`, and then calls `handle.Update` and `DestroyInstance` from the asynchronous continuation. FSM_API's current documented registry contract confines registry operations to its designated update thread; its deferred structural queue is not a cross-thread dispatcher, and `DestroyInstance` mutates the instance list synchronously. Therefore, the current async executor has not demonstrated that its post-await FSM_API operations run on the required owner thread. This is now explicitly tracked in [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23) and cross-linked in [FSM_API issue #29](https://github.com/TrentBest/FSM_API/issues/29).
+
+Do not expose a consumer-visible lifecycle handle/observer or claim arbitrary asynchronous lifecycle safety until FSM_API defines and tests a supported owner-thread dispatch/step/destroy contract and FSM_REST validates success, failure, cancellation, and cleanup against it. Do not mask the issue with a local lock, suppress cleanup failures, or introduce a second state machine. No upstream FSM_API runtime change is claimed.
+
+The static Capability Exchange may continue to illustrate the intended lifecycle progression, but it must label that progression as a teaching model rather than a captured runtime trace. Package-mode compatibility remains a separate gate: the development workflow skips the legacy package lane, and published FSM_API 1.0.13 is not claimed compatible with the development FsmApi surface. No package publication, deployment, merge, tag, or branch deletion occurred.
