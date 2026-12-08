@@ -143,6 +143,9 @@ public static class RestRequestFactory
             ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             : new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase);
 
+        ValidateRequestBody(operation.RequestBody, body, contentType);
+
+
         foreach (var header in requestHeaders)
         {
             if (!IsHttpToken(header.Key))
@@ -249,6 +252,52 @@ public static class RestRequestFactory
             requestHeaders,
             body,
             contentType);
+    }
+
+
+    private static void ValidateRequestBody(
+        RestRequestBodyDescriptor? descriptor,
+        string? body,
+        string? contentType)
+    {
+        if (body is null)
+        {
+            if (descriptor?.Required == true)
+                throw new ArgumentException(
+                    "The REST operation requires a request body.",
+                    nameof(body));
+
+            if (contentType is not null)
+                throw new ArgumentException(
+                    "A content type cannot be supplied without a request body.",
+                    nameof(contentType));
+
+            return;
+        }
+
+        if (descriptor is null || descriptor.MediaTypes.Count == 0)
+            return;
+
+        var effectiveContentType = contentType ?? "application/json";
+        if (!System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
+                effectiveContentType, out var actualMediaType))
+            throw new ArgumentException(
+                "The request content type must be a valid media type.",
+                nameof(contentType));
+
+        var accepted = descriptor.MediaTypes.Any(value =>
+            System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(value, out var acceptedMediaType) &&
+            (acceptedMediaType.MediaType == "*/*" ||
+             string.Equals(acceptedMediaType.MediaType, actualMediaType.MediaType, StringComparison.OrdinalIgnoreCase) ||
+             (acceptedMediaType.MediaType.EndsWith("/*", StringComparison.Ordinal) &&
+              actualMediaType.MediaType.StartsWith(
+                  acceptedMediaType.MediaType[..acceptedMediaType.MediaType.IndexOf('/') + 1],
+                  StringComparison.OrdinalIgnoreCase))));
+
+        if (!accepted)
+            throw new ArgumentException(
+                $"Request content type '{effectiveContentType}' is not accepted by the REST operation.",
+                nameof(contentType));
     }
 
     private static void ValidateParameterDescriptors(IReadOnlyList<RestParameterDescriptor> parameters)
