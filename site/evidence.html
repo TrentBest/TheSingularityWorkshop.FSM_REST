@@ -44,21 +44,21 @@
         <p class="lede">This bench separates source identity, build evidence, package compatibility, branch policy, and publication. A green artifact is not a release verdict. A completed transport is not a domain success. Follow each claim to the exact source or workflow that supports it.</p>
 
         <div class="snapshot" aria-label="Last inspected gate snapshot">
-          <div><strong>7d473504</strong><span>Latest inspected development checkpoint</span></div>
+          <div><strong>f28604af</strong><span>Latest inspected development checkpoint</span></div>
           <div><strong>2 / 5</strong><span>Required / live branches</span></div>
           <div><strong>1.0.13</strong><span>Legacy FSM_API compatibility checkpoint</span></div>
           <div><strong>0</strong><span>Deployments authorized here</span></div>
         </div>
 
-        <div class="warning">Readiness: at exact development SHA `7d4735047a882713e6fdddf0309b3f16bd3b1c97`, source integration against FSM_API/development built and passed 153 tests. The legacy package-mode job was skipped by design on development; published 1.0.13 remains a known compatibility gap, not a current passing package proof. Pages assembly, local links/fragments, console controls, and artifact upload passed; deployment was skipped. CiAi successfully observed the exact source-integration run and uploaded evidence. Sith remains non-compliant with five live branches. No NuGet package was published and no Pages deployment was authorized.</div>
+        <div class="warning">Readiness: at exact development SHA `f28604af7a4e837543be431d8bde7c0261a2e68b`, source integration against FSM_API/development built and passed 155 tests. The legacy package-mode job was skipped by design on development; published 1.0.13 remains a known compatibility gap, not a current passing package proof. Pages assembly, local links/fragments, console controls, and artifact upload passed; deployment was skipped. CiAi successfully observed the exact source-integration run and uploaded evidence. Sith remains non-compliant with five live branches. No NuGet package was published and no Pages deployment was authorized.</div>
 
         <div class="evidence-grid">
           <article class="evidence-card">
             <div class="state">Source identity · verified</div>
             <h3>One exact development revision</h3>
-            <p>This inspected validation checkpoint is <strong>7d4735047a882713e6fdddf0309b3f16bd3b1c97</strong>. The Pages artifact generated from a later documentation refresh carries its own exact source SHA in build-info.json. The Pages artifact's own source identity and workflow provenance are recorded separately in build-info.json.</p>
+            <p>This inspected validation checkpoint is <strong>f28604af7a4e837543be431d8bde7c0261a2e68b</strong>. The current Pages artifact and source-integration run both target this exact development revision; build-info.json records the Pages artifact's source identity and workflow provenance.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/7d4735047a882713e6fdddf0309b3f16bd3b1c97">Inspect source commit ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/f28604af7a4e837543be431d8bde7c0261a2e68b">Inspect source commit ↗</a>
               <a href="build-info.json">Inspect this Pages artifact's build record ↗</a>
             </div>
           </article>
@@ -68,7 +68,7 @@
             <h3>Experience assembled and validated</h3>
             <p>The repository-owned Pages build at this exact SHA assembled the static exhibit, validated its local links and controls, and uploaded an artifact. Its deploy job was skipped because this was not an explicitly authorized manual deployment.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422918">Exact Pages build #47755422918 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577031">Exact Pages build #47954577031 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/.github/workflows/pages.yml">Publication workflow ↗</a>
             </div>
           </article>
@@ -76,7 +76,7 @@
           <article class="evidence-card">
             <div class="state blocked">Package compatibility · blocked</div>
             <h3>Published API surface does not match development</h3>
-            <p>FSM_REST's optional executor uses the <strong>FsmApi</strong> facade from the upcoming FSM_API 2.0 development contract. The source-integration lane checks out FSM_API <strong>development</strong>. Published FSM_API <strong>1.0.13</strong> remains a legacy compatibility checkpoint and does not expose the 2.0 facade. The current development workflow deliberately skips this package lane; historical package-mode failure remains recorded in the linked earlier run.</p>
+            <p>FSM_REST's optional executor uses the <strong>FsmApi</strong> facade from the upcoming FSM_API 2.0 development contract. The source-integration lane checks out FSM_API <strong>development</strong>. Published FSM_API <strong>1.0.13</strong> remains a legacy compatibility checkpoint and does not expose the 2.0 facade. The current development workflow deliberately skips this package lane; historical package-mode failure remains recorded in the linked earlier run. The exact-head source build now passes 155 tests; this is not a package-parity claim.</p>
             <ul>
               <li>Consumer source: RestFsmExecutor.cs</li>
               <li>Package reference: FSM_REST.csproj</li>
@@ -87,7 +87,7 @@
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/src/FSM_REST/FSM_REST.csproj">Package reference ↗</a>
               <a href="https://github.com/TrentBest/FSM_API/issues/50">FSM_API compatibility issue ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23">FSM-backed REST lifecycle issue #23 ↗</a>
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422551">Current source-integration validation #47755422551 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576285">Current source-integration validation #47954576285 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47727559896">Historical published-package mismatch #47727559896 ↗</a>
             </div>
           </article>
@@ -97,7 +97,7 @@
             <h3>Five branches remain</h3>
             <p>The repository policy requires exactly <strong>development</strong> and <strong>master</strong>. The live inventory also contains chore/net10-dependency-alignment, docs/rest-textbook-theory, and release-prep/fsm-rest-1.0.0. No branch was deleted by this work.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422614">Exact Sith Policy run #47755422614 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576294">Exact Sith Policy run #47954576294 ↗</a>
               <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/BRANCH_RECONCILIATION.md">Branch reconciliation ledger ↗</a>
             </div>
           </article>
@@ -105,10 +105,10 @@
           <article class="evidence-card">
             <div class="state blocked">CiAi evidence · observer passed</div>
             <h3>Observer collected evidence; policy did not certify readiness</h3>
-            <p>The pinned observer restored and built successfully, resolved the exact authoritative package workflow run/attempt, and uploaded its JSON/Markdown report. The observer resolved the exact successful source-integration workflow run and uploaded its evidence. Observer success is not a release approval.</p>
+            <p>The pinned observer restored and built successfully, resolved the exact authoritative source-integration workflow run/attempt, and uploaded its JSON/Markdown report for this exact head. Observer success is not a release approval.</p>
             <div class="evidence-links">
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422599">Exact CiAi evidence run #47755422599 ↗</a>
-              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47755422599">Evidence artifact and provenance ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577136">Exact CiAi evidence run #47954577136 ↗</a>
+              <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577136">Evidence artifact and provenance ↗</a>
             </div>
           </article>
 
