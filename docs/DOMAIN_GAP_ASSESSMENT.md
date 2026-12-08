@@ -147,3 +147,24 @@ A closer review of `RestFsmExecutor.SendAsync` shows that it creates an FSM_API 
 Do not expose a consumer-visible lifecycle handle/observer or claim arbitrary asynchronous lifecycle safety until FSM_API defines and tests a supported owner-thread dispatch/step/destroy contract and FSM_REST validates success, failure, cancellation, and cleanup against it. Do not mask the issue with a local lock, suppress cleanup failures, or introduce a second state machine. No upstream FSM_API runtime change is claimed.
 
 The static Capability Exchange may continue to illustrate the intended lifecycle progression, but it must label that progression as a teaching model rather than a captured runtime trace. Package-mode compatibility remains a separate gate: the development workflow skips the legacy package lane, and published FSM_API 1.0.13 is not claimed compatible with the development FsmApi surface. No package publication, deployment, merge, tag, or branch deletion occurred.
+
+
+## Latest exact-head validation — 2026-12-08 (FSM_REST `b1ca3f54ec4b1e7603299f07441fb4364faa6919`)
+
+This section supersedes earlier workflow-status snapshots above for the current development head. It does not change the runtime capability inventory or imply package readiness.
+
+- [Source integration — Package FSM REST #48007845014](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007845014): completed successfully; **165 passed, 0 failed, 0 skipped**. This is the source-integrated development lane against FSM_API/development, not a published-package consumer build.
+- [Pages artifact #48007846267](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007846267): completed successfully; static experience assembly and validation passed and the artifact was uploaded. Deployment was skipped; this is not a live Pages deployment.
+- [CiAi exact-run observer #48007845044](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007845044): completed successfully and uploaded exact-run evidence.
+- [Sith Policy #48007844986](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48007844986): failed closed because the repository still has five branches rather than exactly `development` and `master`: `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0` remain alongside the two policy branches. These are owner-controlled reconciliation/deletion candidates; none were deleted.
+- The package workflow's successful overall conclusion must not be read as package-mode success: on `development`, package-mode build/publication jobs are skipped by design. Published FSM_API `1.0.13` compatibility with the development `FsmApi` API remains unproven and is not claimed.
+
+### Upstream lifecycle gate remains open
+
+The latest available FSM_API #29 audit comment is still the 2026-12-08 owner-thread contract assessment. It establishes that the registry is confined to the designated update thread, `MoveInstance` defers structural mutation, `DestroyInstance` mutates synchronously, and the deferred queue is not a cross-thread dispatcher. The issue does not yet document a supported asynchronous owner-thread dispatch/step/destroy API or a completed deterministic regression fix.
+
+FSM_REST therefore continues to keep its FSM lifecycle executor private and opt-in. Do not expose a consumer-visible lifecycle observer, claim arbitrary asynchronous caller safety, or represent the static Evidence Bench progression as a captured runtime trace until the upstream contract is implemented and consumer tests prove it. FSM_API owns registry/threading semantics; FSM_REST owns REST-specific lifecycle mapping. No local lock, swallowed cleanup exception, or duplicate FSM engine is an acceptable substitute.
+
+The StoryBuilder roster was refreshed to the same FSM_REST head and exact evidence in its current development source. Its latest Pages and .NET workflows are still running/queued at the time of this assessment; the StoryBuilder Sith check has failed closed on its own branch inventory. The FSM_REST visitor route remains the Capability Exchange → Operation Instrument → Exchange Cycle → Provider Hall → Evidence Bench → StoryBuilder handoff. This is a static, offline teaching experience; no live service call, public Pages deployment, or runtime FSM telemetry is implied.
+
+No merge, package publication, release/tag, Pages deployment, or branch deletion was performed.
