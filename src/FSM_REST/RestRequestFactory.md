@@ -12,6 +12,9 @@
 - Preserve explicit empty query/header/cookie values, while rejecting empty path values.
 - Reject unsupported locations, invalid names, duplicate/ambiguous parameter names, and runtime values whose keys are not declared by the operation.
 - Percent-encode query plus signs as `%2B`; the current model does not support array or repeated parameter values.
+- Enforce a declared request body's requiredness: `null` is absent; an empty string is an explicitly supplied body.
+- When a body is present, validate its effective content type against the descriptor's media types. If omitted, the built-in HTTP transport's `application/json` default is used for validation; exact media types, `type/*`, and `*/*` are supported.
+- Reject malformed explicit content types and content types supplied without a body. An absent descriptor or empty media-type list leaves the body media type unconstrained.
 - Produce a request without performing network I/O.
 
 ## Boundaries
@@ -22,5 +25,5 @@ This factory does not send requests, authenticate, cache responses, retry, or in
 - Binding: [RestOperationBinding](RestOperationBinding.md)
 - Output: [RestRequest](RestRequest.md)
 - UML: [core architecture](../../docs/UML/FSM_REST.Core.UML.md), [request execution](../../docs/UML/RestRequestExecution.UML.md)
-- Tests: [FSM_REST tests](../../tests/FSM_REST.Tests/), including undeclared-runtime-parameter rejection.
+- Tests: [FSM_REST tests](../../tests/FSM_REST.Tests/), including undeclared-runtime-parameter rejection and request-body requiredness/media-type boundaries.
 - Provenance: manually authored companion.
