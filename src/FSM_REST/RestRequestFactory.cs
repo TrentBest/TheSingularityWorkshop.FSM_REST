@@ -275,15 +275,19 @@ public static class RestRequestFactory
             return;
         }
 
-        if (descriptor is null || descriptor.MediaTypes.Count == 0)
+        if (body is null)
             return;
 
         var effectiveContentType = contentType ?? "application/json";
         if (!System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(
-                effectiveContentType, out var actualMediaType))
+                effectiveContentType, out var actualMediaType) ||
+            actualMediaType is null)
             throw new ArgumentException(
                 "The request content type must be a valid media type.",
                 nameof(contentType));
+
+        if (descriptor is null || descriptor.MediaTypes.Count == 0)
+            return;
 
         var accepted = descriptor.MediaTypes.Any(value =>
             System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(value, out var acceptedMediaType) &&
