@@ -153,7 +153,7 @@ The build workflow is being adjusted so routine `development` pushes use the sou
 The next implementation milestone remains the consumer-visible lifecycle contract tracked in [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23), gated by FSM_API's registry safety and lifecycle guarantees. Do not duplicate the FSM engine or lifecycle state in FSM_REST.
 
 
-## Latest exact-head validation (2026-12-07)
+## Previous exact-head validation (2026-12-07)
 
 FSM_REST development commit `7d4735047a882713e6fdddf0309b3f16bd3b1c97` has a completed exact-head validation cycle:
 
@@ -166,3 +166,12 @@ FSM_REST development commit `7d4735047a882713e6fdddf0309b3f16bd3b1c97` has a com
 The earlier package-mode failure against published FSM_API 1.0.13 remains valid historical evidence of source/package API drift. The current development workflow intentionally does not rerun that legacy package lane on each development push. The next technical gate is still FSM_API registry/lifecycle safety before FSM_REST exposes a consumer-visible invocation lifecycle; see [FSM_REST issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
 
 No merge, release, package publication, Pages deployment, or branch deletion was initiated.
+
+
+## Latest exact-head validation (2026-12-08)
+
+FSM_REST development commit `f28604af7a4e837543be431d8bde7c0261a2e68b` passed source integration in [run #47954576285](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576285), building against FSM_API `development` and MicroBundleDomain `development`. The run completed with zero build errors and **155/155 tests passing**. Documentation, architecture, REST diagram anchors, and UML links also passed. Two remaining XML-documentation warnings originate in the MicroBundleDomain source checkout; the FSM_REST warning for obsolete unpinned dependency construction is resolved.
+
+The [Pages artifact build #47954577031](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577031) and [CiAi exact-run observer #47954577136](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954577136) both passed. Pages deployment remains skipped. [Sith #47954576294](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47954576294) remains fail-closed because the live repository has five branches rather than exactly `development` and `master`.
+
+The source/package distinction is unchanged: development validates against FSM_API source; published 1.0.13 remains a historical legacy API surface and is not represented as compatible with the upcoming 2.0 facade. No package was packed or published by this development run.
