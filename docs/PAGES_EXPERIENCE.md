@@ -15,7 +15,7 @@ StoryBuilder coordinates the Workshop visitor journey and authored narrative con
 
 ## Canonical StoryBuilder destination
 
-The shared destination register assigns this Pages experience the stable identity **`capability-exchange`** (*FSM_REST Capability Exchange*). The inspected register revision is [`1bb413b1a339f6102b83b6e623ae1ee2df36ad4f`](https://github.com/TrentBest/StoryBuilder/blob/1bb413b1a339f6102b83b6e623ae1ee2df36ad4f/site/destinations.json). Its narrative role is the remote-operation boundary for describing REST operations, request bindings, transport, and responses. The register records the Pages URL as the canonical route and marks readiness **partial**; that route field is not independent proof of a current deployment or live-route health.
+The shared destination register assigns this Pages experience the stable identity **`capability-exchange`** (*FSM_REST Capability Exchange*). The inspected register revision is [`ac02c83186e6e02c8e700bcfb6f489096e38d876`](https://github.com/TrentBest/StoryBuilder/blob/ac02c83186e6e02c8e700bcfb6f489096e38d876/site/destinations.json). Its narrative role is the remote-operation boundary for describing REST operations, request bindings, transport, and responses. The register records the Pages URL as the canonical route and marks readiness **partial**; that route field is not independent proof of a current deployment or live-route health.
 
 FSM_REST accepts StoryBuilder's existing identity and does not maintain a duplicate destination ID or narrative record. StoryBuilder owns the shared placement, continuity, and authored canon; this repository owns the technical meaning and implementation evidence.
 
