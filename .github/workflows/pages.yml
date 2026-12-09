@@ -53,6 +53,8 @@ jobs:
           test -s site/evidence.html
           test -s site/storybuilder.html
           test -s site/stations.css
+          test -s site/arrival.js
+          node --check site/arrival.js
           mkdir -p site/assets/reference
           cp docs/assets/*.svg site/assets/reference/
 
@@ -121,7 +123,22 @@ jobs:
           missing = required_console_ids - console.ids
           if missing:
               raise SystemExit(f"Exchange console missing required controls: {sorted(missing)}")
-          print("Validated local Pages links, fragments, and exchange-console controls.")
+
+          arrival = Document()
+          arrival.feed(Path("site/index.html").read_text(encoding="utf-8"))
+          required_arrival_ids = {"arrival-film", "arrival-skip", "arrival-pause", "arrival-back", "arrival-next", "arrival-film-caption", "arrival-replay", "begin-exchange"}
+          missing = required_arrival_ids - arrival.ids
+          if missing:
+              raise SystemExit(f"Capability arrival is missing required controls: {sorted(missing)}")
+          arrival_html = Path("site/index.html").read_text(encoding="utf-8")
+          arrival_script = Path("site/arrival.js").read_text(encoding="utf-8")
+          if 'aria-live="polite"' not in arrival_html or "prefers-reduced-motion:reduce" not in arrival_html:
+              raise SystemExit("Capability arrival must expose live captions and reduced-motion styling.")
+          if "prefers-reduced-motion" not in arrival_script or "sessionStorage" not in arrival_script:
+              raise SystemExit("Capability arrival must honor reduced motion and remember a completed first-visit sequence.")
+          if "<audio" in arrival_html.lower() and "autoplay" in arrival_html.lower():
+              raise SystemExit("Capability arrival must not autoplay audio.")
+          print("Validated local Pages links, fragments, exchange-console controls, and accessible arrival contract.")
           PY
 
           ! grep -R -E '__SOURCE_SHA__|__BUILD_RUN_URL__' site/*.html
