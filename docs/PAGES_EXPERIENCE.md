@@ -23,6 +23,8 @@ The root Capability Exchange now opens with a five-beat, silent arrival sequence
 
 A further exact-head build at [`c1b8d7c380dd28daefa77bf0dfd3fd5d8b53044a`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/c1b8d7c380dd28daefa77bf0dfd3fd5d8b53044a) passed in [Pages run #48263141188](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263141188). The 29,517-byte artifact digest is `sha256:5e8966bffb731bf71214aaad8c027329fbe36380540f5a2e0155812f1433851e`. The deploy job was skipped.
 
+The same Pages pipeline passed again at exact source revision [`169a357f42af044aac1f712027a83c276af660a8`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/169a357f42af044aac1f712027a83c276af660a8) in [run #48263567827](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263567827). The artifact was 29,526 bytes with SHA-256 `76359587b6331206cef0077b5d84647950a52b0075678bbc19f052a6a81b2a83`; deployment was skipped.
+
 ## Visitor route
 
 1. **Capability Exchange entrance** — identify the reusable remote-capability boundary and choose a technical station.
