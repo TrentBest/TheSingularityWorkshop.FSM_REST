@@ -1,7 +1,7 @@
 # FSM_REST Domain Gap Assessment
 
 **Owner / Workshop moniker:** @TrentBest  
-**Assessment scope:** documentation/evidence ledger updated at `918fb9529596ba2c828a55bca811c68a50efa34e` (2026-12-08); runtime implementation validated at `b1ca3f54ec4b1e7603299f07441fb4364faa6919`.  
+**Assessment scope:** documentation/evidence ledger updated at `373e7f30a77a526de4733e70e245438633bcfe3e` (2026-12-08); runtime implementation validated at `b1ca3f54ec4b1e7603299f07441fb4364faa6919`.  
 **Purpose:** distinguish implemented behavior from missing or unverified domain capability. This is an evidence-based working audit, not a claim of full REST/OpenAPI conformance.
 
 ## Executive finding
