@@ -110,21 +110,5 @@
       <span>Source <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/__SOURCE_SHA__">__SOURCE_SHA__</a> · <a href="__BUILD_RUN_URL__">Artifact build ↗</a> · <a href="build-info.json">Build record ↗</a></span>
     </footer>
   </div>
-<script>
-(()=>{const d=document.getElementById("arrival-film");if(!d||typeof d.showModal!=="function")return;
-const begin=document.getElementById("begin-exchange"),replay=document.getElementById("arrival-replay"),skip=document.getElementById("arrival-skip"),back=document.getElementById("arrival-back"),next=document.getElementById("arrival-next"),pause=document.getElementById("arrival-pause"),count=document.getElementById("arrival-film-count"),title=document.getElementById("arrival-film-title"),caption=document.getElementById("arrival-film-caption"),progress=[...d.querySelectorAll(".film-progress span")],reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-const beats=[["THRESHOLD","A way beyond the boundary.","An Experience needs to reach a remote capability without taking ownership of the remote application's meaning."],["REVEAL","Describe the capability.","The reusable operation descriptor records method, path, parameters, and response metadata. It is the recipe—not the remote data."],["BIND","Make one invocation.","A binding supplies runtime values for one call. The descriptor remains reusable while the invocation becomes concrete."],["DEMONSTRATE","Construct. Then transport.","Request construction is separate from communication. IRestTransport is the replaceable boundary; this illustration sends nothing."],["INVITATION","Observe. Interpret. Compose.","A response is an observation, not a domain verdict. Even HTTP 404 can be a completed transport exchange; the consuming domain decides what it means."]];
-let i=0,timer=null,paused=reduced.matches,opener=begin;
-function stop(){if(timer!==null)clearTimeout(timer);timer=null}
-function close(){stop();if(d.open)d.close()}
-function render(){const b=beats[i];d.dataset.beat=String(i);count.textContent=String(i+1).padStart(2,"0")+" / 05 · "+b[0];title.textContent=b[1];caption.textContent=b[2];progress.forEach((p,n)=>n===i?p.setAttribute("aria-current","step"):p.removeAttribute("aria-current"));back.disabled=i===0;next.textContent=i===4?"Enter the Exchange":"Continue";pause.textContent=paused?"Resume sequence":"Pause sequence";pause.setAttribute("aria-pressed",String(paused))}
-function schedule(){stop();if(d.open&&!paused&&i<4)timer=setTimeout(()=>{i++;render();schedule()},4600)}
-function open(source){opener=source||begin;i=0;paused=reduced.matches;render();if(!d.open)d.showModal();schedule()}
-function advance(){if(i===4){close();return}i++;render();schedule()}
-next.addEventListener("click",advance);back.addEventListener("click",()=>{if(i>0)i--;render();schedule()});skip.addEventListener("click",close);pause.addEventListener("click",()=>{paused=!paused;render();schedule()});replay.addEventListener("click",()=>open(replay));
-d.addEventListener("close",()=>{stop();try{sessionStorage.setItem("fsm-rest-arrival-seen","1")}catch(e){}if(opener&&opener.focus)opener.focus()});
-if(reduced.addEventListener)reduced.addEventListener("change",e=>{if(e.matches)paused=true;render();schedule()});
-let seen=false;try{seen=sessionStorage.getItem("fsm-rest-arrival-seen")==="1"}catch(e){}if(!seen)open(begin);
-})();
-</script></body>
+<script src="arrival.js" defer></script></body>
 </html>
