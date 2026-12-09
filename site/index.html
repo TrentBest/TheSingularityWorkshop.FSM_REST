@@ -6,8 +6,38 @@
   <meta name="description" content="Enter the FSM_REST Capability Exchange: reusable REST operation contracts, request binding, replaceable transport, and inspectable responses.">
   <title>FSM_REST — Capability Exchange</title>
   <link rel="stylesheet" href="stations.css">
-</head>
+<style>
+.arrival-film{width:min(1080px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:0;border:1px solid #426574;border-radius:8px;color:var(--ink);background:#07131c;box-shadow:0 28px 100px #000b}
+.arrival-film::backdrop{background:#02080de8;backdrop-filter:blur(12px)}
+.film-shell{display:grid;grid-template-rows:auto 1fr auto;min-height:min(620px,calc(100dvh - 30px));padding:clamp(16px,3vw,32px);gap:18px;background:radial-gradient(ellipse at 42% 50%,#173744 0,transparent 58%),linear-gradient(145deg,#07131c,#10242e 55%,#07131c)}
+.film-top,.film-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.film-kicker{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);font-weight:850}.film-tag{font-size:.68rem;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px}
+.film-stage{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(16px,4vw,46px);align-items:center}.film-visual svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 30px #5bcab02a)}
+.film-copy{display:grid;gap:14px}.film-count{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:850}.film-copy h2{font-size:clamp(2rem,4.4vw,4rem);line-height:.98;letter-spacing:-.05em}.film-copy p{color:#c5d1d7;font-size:clamp(.98rem,1.6vw,1.12rem)}.film-footnote{font-size:.72rem!important;color:var(--muted)!important}
+.film-progress{display:flex;gap:6px}.film-progress span{width:26px;height:3px;background:#36505c;border-radius:9px}.film-progress span[aria-current=step]{background:var(--mint);box-shadow:0 0 12px #80e0c588}
+.film-button{appearance:none;border:1px solid var(--line);background:#102631;color:var(--ink);padding:10px 14px;border-radius:3px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.film-button.primary{background:var(--mint);border-color:var(--mint);color:#071b19}.film-button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.film-node{fill:#0b1c25;stroke:#50717e;stroke-width:2}.film-route{fill:none;stroke:#42616d;stroke-width:3;stroke-dasharray:8 12}.film-packet{fill:var(--mint);filter:drop-shadow(0 0 10px #80e0c5);animation:packet-flight 5s linear infinite}.film-orbit{fill:none;stroke:#47717a;stroke-width:1.5;stroke-dasharray:3 10;transform-origin:300px 210px;animation:film-orbit 24s linear infinite}
+@keyframes packet-flight{from{transform:translateX(0)}to{transform:translateX(390px)}}@keyframes film-orbit{to{transform:rotate(360deg)}}
+#arrival-film[data-beat="0"] .film-node[data-node="0"],#arrival-film[data-beat="1"] .film-node[data-node="1"],#arrival-film[data-beat="2"] .film-node[data-node="2"],#arrival-film[data-beat="3"] .film-node[data-node="3"],#arrival-film[data-beat="4"] .film-node[data-node="4"]{fill:#1b594f;stroke:#9af4dc;filter:drop-shadow(0 0 12px #80e0c5)}
+@media(max-width:720px){.film-shell{min-height:0}.film-stage{grid-template-columns:1fr;gap:6px}.film-visual{max-height:220px;overflow:hidden}.film-visual svg{max-height:220px}.film-copy h2{font-size:2rem}.film-bottom{flex-wrap:wrap}.film-progress{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){.film-orbit,.film-packet{animation:none!important}}
+</style></head>
 <body>
+<dialog class="arrival-film" id="arrival-film" aria-labelledby="arrival-film-title" aria-describedby="arrival-film-caption">
+<div class="film-shell">
+<header class="film-top"><div><div class="film-kicker">The Singularity Workshop · capability-exchange</div><div class="film-tag">Silent arrival · illustrative system model</div></div><button class="film-button" id="arrival-skip" type="button" autofocus>Skip / Explore now</button></header>
+<div class="film-stage">
+<div class="film-visual" aria-hidden="true"><svg viewBox="0 0 600 420" role="presentation">
+<defs><linearGradient id="film-line" x1="0" x2="1"><stop offset="0" stop-color="#80e0c5" stop-opacity=".15"/><stop offset=".5" stop-color="#80e0c5"/><stop offset="1" stop-color="#87bce7" stop-opacity=".2"/></linearGradient><radialGradient id="film-core"><stop offset="0" stop-color="#80e0c5" stop-opacity=".35"/><stop offset="1" stop-color="#80e0c5" stop-opacity="0"/></radialGradient></defs>
+<circle cx="300" cy="210" r="185" fill="url(#film-core)"/><ellipse class="film-orbit" cx="300" cy="210" rx="250" ry="130"/><path class="film-route" d="M64 210 H536"/><path d="M64 210 H536" fill="none" stroke="url(#film-line)" stroke-width="2"/>
+<circle class="film-node" data-node="0" cx="64" cy="210" r="27"/><circle class="film-node" data-node="1" cx="182" cy="210" r="27"/><circle class="film-node" data-node="2" cx="300" cy="210" r="27"/><circle class="film-node" data-node="3" cx="418" cy="210" r="27"/><circle class="film-node" data-node="4" cx="536" cy="210" r="27"/><circle class="film-packet" cx="64" cy="210" r="5"/>
+<g fill="#9eb5c0" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle"><text x="64" y="265">DESCRIBE</text><text x="182" y="265">BIND</text><text x="300" y="265">BUILD</text><text x="418" y="265">SEND</text><text x="536" y="265">OBSERVE</text></g>
+<g fill="none" stroke="#6b9a9e" stroke-width="1.2" opacity=".7"><path d="M64 160V116H182V160M182 160V91H300V160M300 160V116H418V160M418 160V91H536V160"/></g>
+<text x="300" y="365" fill="#a8b8c2" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">A CAPABILITY RECIPE · NOT THE REMOTE SERVICE</text></svg></div>
+<div class="film-copy"><div class="film-count" id="arrival-film-count">01 / 05 · THRESHOLD</div><h2 id="arrival-film-title">A way beyond the boundary.</h2><p id="arrival-film-caption" aria-live="polite">An Experience needs to reach a remote capability without taking ownership of the remote application's meaning.</p><p class="film-footnote">This conceptual arrival sends no request and does not execute the .NET package.</p></div>
+</div>
+<footer class="film-bottom"><button class="film-button" id="arrival-pause" type="button" aria-pressed="false">Pause sequence</button><div class="film-progress" aria-label="Arrival progress"><span aria-current="step"></span><span></span><span></span><span></span><span></span></div><div class="actions"><button class="film-button" id="arrival-back" type="button" disabled>Back</button><button class="film-button primary" id="arrival-next" type="button">Continue</button></div></footer>
+</div></dialog>
   <div class="shell">
     <header class="topbar">
       <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ CAPABILITY EXCHANGE</span></a>
@@ -25,7 +55,7 @@
       <section class="station" id="arrival" aria-labelledby="arrival-title">
         <div class="kicker">Workshop destination · remote capability exchange</div>
         <h1 id="arrival-title">Give an Experience a way to <em>reach beyond itself.</em></h1>
-        <p class="lede">FSM_REST turns remote REST operations into reusable capabilities. Its `FSM_` identity declares a direct FSM_API dependency: an opt-in state machine can track each exchange from Ready through Sending to its transport outcome. Active development targets FSM_API's `development` branch and its upcoming 2.0 `FsmApi` contract; the published 1.0.13 package remains a legacy compatibility checkpoint. Describe what can be called, bind one invocation, construct a request, cross a replaceable transport boundary, and inspect the response—without taking ownership of the remote application's meaning.</p>
+        <p class="lede">FSM_REST turns remote REST operations into reusable capabilities. Its FSM_ identity declares a direct FSM_API dependency. An opt-in internal lifecycle recorder models Ready → Sending → Completed / Failed / Cancelled, but post-await FSM_API stepping and destruction are not yet proven safe for arbitrary asynchronous callers; the consumer-visible lifecycle remains gated by <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23">issue #23</a>. Active development targets FSM_API development and its upcoming 2.0 FsmApi contract; published 1.0.13 remains a legacy compatibility checkpoint. Describe what can be called, bind one invocation, construct a request, cross a replaceable transport boundary, and inspect the response—without taking ownership of the remote application's meaning.</p>
         <div class="flow">
           <div><b>Describe</b><span>Reusable operation contract</span></div>
           <div><b>Bind</b><span>Invocation values</span></div>
@@ -34,29 +64,30 @@
           <div><b>Interpret</b><span>Consumer-owned meaning</span></div>
         </div>
         <div class="signal-grid" aria-label="Source-linked verification signals">
-          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981519014">
+          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48256118345">
             <span class="signal-state">Passed · Pages artifact</span>
             <strong>Experience assembled</strong>
-            <small>Run #47981519014 · validated source revision recorded in build-info.json</small>
+            <small>Run #48256118345 · validated source revision recorded in build-info.json</small>
           </a>
-          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518813">
+          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48256884508">
             <span class="signal-state">Passed · 165 tests</span>
             <strong>Source-integrated suite</strong>
-            <small>0 failed · run #47981518813 · FSM_API development · exact head 08088bd7</small>
+            <small>0 failed · run #48256884508 · FSM_API development · exact head 08088bd7</small>
           </a>
-          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518813">
+          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48256884508">
             <span class="signal-state blocked">Skipped · legacy package lane</span>
             <strong>Legacy package gate held</strong>
             <small>Development uses FSM_API source; package parity remains a release gate</small>
           </a>
-          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/47981518945">
+          <a class="signal-card" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48256884453">
             <span class="signal-state failed">Failed · Sith policy</span>
             <strong>Five live branches</strong>
-            <small>Run #47981518945 · exact-two required</small>
+            <small>Run #48256884453 · exact-two required</small>
           </a>
         </div>
         <div class="actions">
-          <a class="action" href="exchange-console.html">Operate the interactive exchange console →</a>
+          <a class="action" id="begin-exchange" href="exchange-console.html">Operate the interactive exchange console →</a>
+          <button class="action secondary" type="button" id="arrival-replay">Replay arrival</button>
           <a class="action secondary" href="operation.html">Read the source-grounded C# walkthrough</a>
           <a class="action secondary" href="evidence.html">Inspect the Evidence Bench</a>
         </div>
@@ -79,5 +110,21 @@
       <span>Source <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/__SOURCE_SHA__">__SOURCE_SHA__</a> · <a href="__BUILD_RUN_URL__">Artifact build ↗</a> · <a href="build-info.json">Build record ↗</a></span>
     </footer>
   </div>
-</body>
+<script>
+(()=>{const d=document.getElementById("arrival-film");if(!d||typeof d.showModal!=="function")return;
+const begin=document.getElementById("begin-exchange"),replay=document.getElementById("arrival-replay"),skip=document.getElementById("arrival-skip"),back=document.getElementById("arrival-back"),next=document.getElementById("arrival-next"),pause=document.getElementById("arrival-pause"),count=document.getElementById("arrival-film-count"),title=document.getElementById("arrival-film-title"),caption=document.getElementById("arrival-film-caption"),progress=[...d.querySelectorAll(".film-progress span")],reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+const beats=[["THRESHOLD","A way beyond the boundary.","An Experience needs to reach a remote capability without taking ownership of the remote application's meaning."],["REVEAL","Describe the capability.","The reusable operation descriptor records method, path, parameters, and response metadata. It is the recipe—not the remote data."],["BIND","Make one invocation.","A binding supplies runtime values for one call. The descriptor remains reusable while the invocation becomes concrete."],["DEMONSTRATE","Construct. Then transport.","Request construction is separate from communication. IRestTransport is the replaceable boundary; this illustration sends nothing."],["INVITATION","Observe. Interpret. Compose.","A response is an observation, not a domain verdict. Even HTTP 404 can be a completed transport exchange; the consuming domain decides what it means."]];
+let i=0,timer=null,paused=reduced.matches,opener=begin;
+function stop(){if(timer!==null)clearTimeout(timer);timer=null}
+function close(){stop();if(d.open)d.close()}
+function render(){const b=beats[i];d.dataset.beat=String(i);count.textContent=String(i+1).padStart(2,"0")+" / 05 · "+b[0];title.textContent=b[1];caption.textContent=b[2];progress.forEach((p,n)=>n===i?p.setAttribute("aria-current","step"):p.removeAttribute("aria-current"));back.disabled=i===0;next.textContent=i===4?"Enter the Exchange":"Continue";pause.textContent=paused?"Resume sequence":"Pause sequence";pause.setAttribute("aria-pressed",String(paused))}
+function schedule(){stop();if(d.open&&!paused&&i<4)timer=setTimeout(()=>{i++;render();schedule()},4600)}
+function open(source){opener=source||begin;i=0;paused=reduced.matches;render();if(!d.open)d.showModal();schedule()}
+function advance(){if(i===4){close();return}i++;render();schedule()}
+next.addEventListener("click",advance);back.addEventListener("click",()=>{if(i>0)i--;render();schedule()});skip.addEventListener("click",close);pause.addEventListener("click",()=>{paused=!paused;render();schedule()});replay.addEventListener("click",()=>open(replay));
+d.addEventListener("close",()=>{stop();try{sessionStorage.setItem("fsm-rest-arrival-seen","1")}catch(e){}if(opener&&opener.focus)opener.focus()});
+if(reduced.addEventListener)reduced.addEventListener("change",e=>{if(e.matches)paused=true;render();schedule()});
+let seen=false;try{seen=sessionStorage.getItem("fsm-rest-arrival-seen")==="1"}catch(e){}if(!seen)open(begin);
+})();
+</script></body>
 </html>
