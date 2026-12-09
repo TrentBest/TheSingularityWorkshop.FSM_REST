@@ -20,6 +20,7 @@
 @keyframes packet-flight{from{transform:translateX(0)}to{transform:translateX(390px)}}@keyframes film-orbit{to{transform:rotate(360deg)}}
 #arrival-film[data-beat="0"] .film-node[data-node="0"],#arrival-film[data-beat="1"] .film-node[data-node="1"],#arrival-film[data-beat="2"] .film-node[data-node="2"],#arrival-film[data-beat="3"] .film-node[data-node="3"],#arrival-film[data-beat="4"] .film-node[data-node="4"]{fill:#1b594f;stroke:#9af4dc;filter:drop-shadow(0 0 12px #80e0c5)}
 @media(max-width:720px){.film-shell{min-height:0}.film-stage{grid-template-columns:1fr;gap:6px}.film-visual{max-height:220px;overflow:hidden}.film-visual svg{max-height:220px}.film-copy h2{font-size:2rem}.film-bottom{flex-wrap:wrap}.film-progress{order:3;width:100%}}
+ #arrival-film[data-paused="true"] .film-orbit,#arrival-film[data-paused="true"] .film-packet{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.film-orbit,.film-packet{animation:none!important}}
 </style></head>
 <body>
