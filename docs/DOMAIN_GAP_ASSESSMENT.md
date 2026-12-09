@@ -168,3 +168,18 @@ FSM_REST therefore continues to keep its FSM lifecycle executor private and opt-
 The StoryBuilder roster was refreshed to the same FSM_REST head and exact evidence in its current development source. Its latest Pages and .NET workflows are still running/queued at the time of this assessment; the StoryBuilder Sith check has failed closed on its own branch inventory. The FSM_REST visitor route remains the Capability Exchange → Operation Instrument → Exchange Cycle → Provider Hall → Evidence Bench → StoryBuilder handoff. This is a static, offline teaching experience; no live service call, public Pages deployment, or runtime FSM telemetry is implied.
 
 No merge, package publication, release/tag, Pages deployment, or branch deletion was performed.
+
+## Upstream FSM_API owner-thread recheck — 2026-12-08
+
+Rechecked the live FSM_API `development` source after the previous assessment. The upstream readiness-ledger head observed remains `deda57c20bf747ea7647a6f8a4e2ad0841729c1f`; the current `FSM_API/FSM_API.Internal.cs` content is blob `9e2ef80c39d889cc33b8fb021ca785c9648d5f02`. This source recheck confirms the lifecycle gate is still unresolved:
+
+- The registry accessor explicitly describes the single-threaded update model and the registry remarks require access to remain on the designated update thread.
+- `DestroyInstance` still removes the handle synchronously through `bucket.Instances.Remove(handle)`; it does not enqueue or marshal destruction to the update thread.
+- The deferred structural queue remains an ordinary `Queue<Action>`, not a documented thread-safe cross-thread dispatcher.
+- No supported asynchronous owner-thread dispatch/step/destroy API or deterministic regression proof was found in the current upstream evidence.
+
+This is an exact source recheck, not a claim that the historical list-removal failure's trigger has been proven. FSM_REST must continue to avoid stepping or destroying the FSM_API handle from an arbitrary post-await continuation. Keep the lifecycle private and opt-in; do not substitute a local lock, duplicate lifecycle engine, or suppressed cleanup exception.
+
+The latest live FSM_REST branch inventory remains exactly five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. The latest Sith evidence refresh is [commit f3761d4](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/f3761d4f3e50cd89220ab5dafea455b420436b4e), which records the non-compliant five-branch result from [run #48094212024](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48094212024). No branch was deleted.
+
+No FSM_REST runtime capability or test result is changed by this source/documentation audit. The 165-test result remains tied to runtime source revision `b1ca3f54ec4b1e7603299f07441fb4364faa6919`; the later Sith evidence commit changes only the policy evidence artifact. No package publication, Pages deployment, merge, tag, or branch deletion occurred.
