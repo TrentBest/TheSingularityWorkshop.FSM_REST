@@ -36,6 +36,12 @@ The current implementation advances the FSM by updating the invocation context's
 - The instance is destroyed in `finally`; the state is an execution lifecycle, not a durable request history or telemetry store.
 - The static FSM definition and processing group are registered by the class initializer. This is source behavior, not a claim about cross-process persistence.
 
+## Thread-affinity and safety gate
+
+The transport call is asynchronous and the implementation awaits it with `ConfigureAwait(false)`. The continuation that resumes afterward is therefore not guaranteed to be the thread that owns the FSM_API registry. The current code then calls `handle.Update(ProcessingGroup)` and, in `finally`, `DestroyInstance(handle)` from that continuation. FSM_API's current registry/instance contract is designated-thread confined; it has not yet supplied a supported cross-thread dispatcher or safe off-owner-thread stepping/destruction contract. The existing overlap test proves response independence for two calls, not safety of shared FSM_API registries.
+
+Consequently, this executor remains an **opt-in internal lifecycle path, not a supported arbitrary-async/concurrent consumer contract**. Direct `IRestTransport.SendAsync` remains the ordinary transport path. Do not add local locks around FSM_API registries, do not claim thread safety based on isolated response tests, and do not expose a public lifecycle observer until the upstream owner-thread contract and deterministic completion, failure, requested/unrequested cancellation, and destruction tests are established. Track the dependency in [FSM_REST #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23), [FSM_API #29](https://github.com/TrentBest/FSM_API/issues/29), and [FSM_API #30](https://github.com/TrentBest/FSM_API/issues/30).
+
 ## Usage
 
 ```csharp
