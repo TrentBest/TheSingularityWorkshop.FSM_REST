@@ -11,11 +11,11 @@
 
 FSM_REST is the framework-neutral REST capability and transport substrate for The Singularity Workshop. It describes operations and constructs requests; it does not claim ownership of a remote API's domain behavior.
 
-The expanded [FSM_REST Capability Exchange](site/index.html) is being assembled on `development`: operate the [interactive Exchange Console](site/exchange-console.html), inspect the [Operation Lab](site/operation.html), [Provider Hall](site/composition.html), and [StoryBuilder handoff](site/storybuilder.html). The current public Pages publication remains unchanged until a separate manual deployment is authorized. See the [Pages Experience contract](docs/PAGES_EXPERIENCE.md) for the build/provenance and publication gates.
+The expanded [FSM_REST Capability Exchange](site/index.html) now includes a silent five-beat arrival and an interactive [Exchange Console](site/exchange-console.html), [Operation Lab](site/operation.html), [Provider Hall](site/composition.html), and [StoryBuilder handoff](site/storybuilder.html). Its Pages artifact has passed exact-revision validation; the current public Pages publication remains unchanged until a separate manual deployment is authorized. See the [Pages Experience contract](docs/PAGES_EXPERIENCE.md) for the build/provenance and publication gates.
 
 > **A reusable REST capability and transport substrate—not a REST API implementation.**
 
-FSM_REST supplies the forms from which REST-facing capabilities can be composed. The `FSM_` prefix declares its direct consumption of FSM_API: FSM_REST provides the FSM aspect of the REST domain through an opt-in, state-machine-governed request lifecycle. Domain-specific MicroBundles still own the behavior and meaning of each capability. The lifecycle is currently internal to `RestFsmExecutor`; a consumer-visible observation contract is tracked in [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
+FSM_REST supplies the forms from which REST-facing capabilities can be composed. The `FSM_` prefix declares its direct consumption of FSM_API. FSM_REST includes an opt-in internal lifecycle recorder, but its post-await stepping/destruction is not yet proven safe under FSM_API's designated-thread registry contract; consumers must not treat it as an arbitrary async-safe public lifecycle. Domain-specific MicroBundles still own the behavior and meaning of each capability. See [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23) for the upstream owner-thread gate.
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,7 @@ Run the [deterministic end-to-end demo](https://github.com/TrentBest/TheSingular
 
 ## 🟪 05 Choose your next step
 
-[Start here: consumer guide](docs/CONSUMING.md) · [REST Systems textbook](docs/REST_TEXTBOOK.md) · [Architecture contract](docs/ARCHITECTURE.md) · [FSM_API integration assessment](docs/FSM_API_INTEGRATION_ASSESSMENT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Gallery: concepts, examples, visual provenance, and verification](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) · [Capability recipe](#the-capability-recipe) · [Development](#development) · [License](#license)
+[Start here: consumer guide](docs/CONSUMING.md) · [REST Systems textbook](docs/REST_TEXTBOOK.md) · [Architecture contract](docs/ARCHITECTURE.md) · [HTTP ownership and transport boundaries](docs/HTTP_OWNERSHIP.md) · [FSM_API integration assessment](docs/FSM_API_INTEGRATION_ASSESSMENT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Gallery: concepts, examples, visual provenance, and verification](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) · [Capability recipe](#the-capability-recipe) · [Development](#development) · [License](#license)
 
 ---
 
