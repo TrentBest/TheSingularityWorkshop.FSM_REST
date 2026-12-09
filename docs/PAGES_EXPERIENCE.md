@@ -34,6 +34,8 @@ The explanatory station pages use ordinary links and fragment navigation and rem
 
 ## Evidence labels and truth boundaries
 
+The latest validated arrival/Pages artifact was assembled at source revision [`72207ad6041a00bd577066bf237f804faa696c58`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/72207ad6041a00bd577066bf237f804faa696c58) by [Pages run #48260687443](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48260687443). The workflow passed JavaScript syntax validation, local links/fragments, console controls, and the accessible-arrival contract checks; it uploaded a 29,587-byte artifact with SHA-256 `6e59a5c927d0042455c9dea184637cac674d2729095b50e026b4a4f115bbd3a9`. Deployment was skipped, so this is artifact evidence—not a new public deployment or browser/device acceptance.
+
 - The Exchange Console is an **offline browser-side teaching model**. It performs no network request and does not execute the .NET package. Its normal handler branch mirrors the checked-in deterministic sample rule (exact GET URI ending in `/items/42` returns the fixed 200 JSON response; other method/URI combinations return 404). Its exception and cancellation branches illustrate the documented FSM lifecycle and are not captured .NET traces.
 - The Operation Lab is a **source-checked illustrative walkthrough** of `samples/RestCapabilityDemo/Program.cs`. Its fixed request and response values are derived from the checked-in controlled handler. It is not a captured production trace, a live .NET process, or a third-party API call.
 - The Provider Hall package map reflects the current project files and [architecture contract](ARCHITECTURE.md). Four projects are packable NuGet artifacts; the GUI adapter is a non-packable project.
