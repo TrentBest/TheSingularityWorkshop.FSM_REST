@@ -13,6 +13,14 @@ The Pages site is an explorable technical introduction to FSM_REST, not a replac
 
 StoryBuilder coordinates the Workshop visitor journey and authored narrative context. FSM_REST remains authoritative for REST descriptors, request construction, transport, response semantics, adapters, tests, package boundaries, and implementation limitations.
 
+## Canonical StoryBuilder destination
+
+The shared destination register assigns this Pages experience the stable identity **`capability-exchange`** (*FSM_REST Capability Exchange*). The inspected register revision is [`1bb413b1a339f6102b83b6e623ae1ee2df36ad4f`](https://github.com/TrentBest/StoryBuilder/blob/1bb413b1a339f6102b83b6e623ae1ee2df36ad4f/site/destinations.json). Its narrative role is the remote-operation boundary for describing REST operations, request bindings, transport, and responses. The register records the Pages URL as the canonical route and marks readiness **partial**; that route field is not independent proof of a current deployment or live-route health.
+
+FSM_REST accepts StoryBuilder's existing identity and does not maintain a duplicate destination ID or narrative record. StoryBuilder owns the shared placement, continuity, and authored canon; this repository owns the technical meaning and implementation evidence.
+
+The current Capability Exchange is a static multi-station Pages experience with an offline browser teaching console. It does **not yet implement** the proposed shared repository cinematic contract as a timed, skippable opening. Any future cinematic must use the repository's actual REST capability and explicitly distinguish source-backed behavior from browser illustration; it must add Skip/Explore, replay, reduced-motion, silent-first captions, keyboard/touch alternatives, and a deliberate handoff into the existing stations. See StoryBuilder's [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md).
+
 ## Visitor route
 
 1. **Capability Exchange entrance** — identify the reusable remote-capability boundary and choose a technical station.
