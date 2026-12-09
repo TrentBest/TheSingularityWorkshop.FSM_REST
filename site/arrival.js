@@ -4,8 +4,8 @@ const beats=[["THRESHOLD","A way beyond the boundary.","An Experience needs to r
 let i=0,timer=null,paused=reduced.matches,opener=begin;
 function stop(){if(timer!==null)clearTimeout(timer);timer=null}
 function close(){stop();if(d.open)d.close()}
-function render(){const b=beats[i];d.dataset.beat=String(i);d.dataset.paused=String(paused);count.textContent=String(i+1).padStart(2,"0")+" / 05 · "+b[0];title.textContent=b[1];caption.textContent=b[2];progress.forEach((p,n)=>n===i?p.setAttribute("aria-current","step"):p.removeAttribute("aria-current"));back.disabled=i===0;next.textContent=i===4?"Enter the Exchange":"Continue";pause.textContent=paused?"Resume sequence":"Pause sequence";pause.setAttribute("aria-pressed",String(paused))}
-function schedule(){stop();if(d.open&&!paused&&i<4)timer=setTimeout(()=>{i++;render();schedule()},4600)}
+function render(){const b=beats[i];d.dataset.beat=String(i);d.dataset.paused=String(paused);count.textContent=String(i+1).padStart(2,"0")+" / 05 · "+b[0];title.textContent=b[1];caption.textContent=b[2];progress.forEach((p,n)=>n===i?p.setAttribute("aria-current","step"):p.removeAttribute("aria-current"));back.disabled=i===0;next.textContent=i===4?"Enter the Exchange":"Continue";pause.disabled=reduced.matches;pause.textContent=reduced.matches?"Reduced motion · manual steps":paused?"Resume sequence":"Pause sequence";pause.setAttribute("aria-pressed",String(paused||reduced.matches))}
+function schedule(){stop();if(d.open&&!reduced.matches&&!paused&&i<4)timer=setTimeout(()=>{i++;render();schedule()},4600)}
 function open(source){opener=source||begin;i=0;paused=reduced.matches;render();if(!d.open)d.showModal();schedule()}
 function advance(){if(i===4){close();return}i++;render();schedule()}
 next.addEventListener("click",advance);back.addEventListener("click",()=>{if(i>0)i--;render();schedule()});skip.addEventListener("click",close);pause.addEventListener("click",()=>{paused=!paused;render();schedule()});replay.addEventListener("click",()=>open(replay));
