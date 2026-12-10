@@ -6,6 +6,17 @@
 
 ## Executive finding
 
+## Current exact-head verification — 2026-12-09
+
+At current development revision `c5f91616a0cfa6c1f5c0f796366790dcd6aa3937`:
+
+- [Package FSM REST run #48264014232](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48264014232) completed its **source-integration** job successfully against the checked-out FSM_API and MicroBundleDomain development sources. The exact job log reports **165 passed, 0 failed, 0 skipped**. The separate published-package `build-and-test`, Sith publication gate, and `publish_nuget` jobs were skipped on this development push; this is not published-package compatibility evidence.
+- [Pages run #48264014665](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48264014665) successfully assembled, validated, and uploaded the Pages artifact from this exact source revision. Its deployment job was skipped. Artifact validation is not a live Pages deployment.
+- [CiAi Commit Evidence run #48264014169](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48264014169) completed successfully for the exact push evidence.
+- Sith Policy remains fail-closed because the live branch inventory contains five branches rather than the required `development` + `master` pair. No branch was deleted by this work.
+
+The previous exact-head evidence below remains historical evidence for its named revisions; it must not be mistaken for a run against the current head.
+
 FSM_REST contains a neutral REST capability core, direct FSM_API lifecycle integration, deterministic request construction, a replaceable transport contract, an HttpClient adapter and builder, and separate HttpClientFactory, OpenAPI, FSM_COS, and GUI integration projects. The core and optional package projects target `.NET 10`. At exact development revision `169a357f42af044aac1f712027a83c276af660a8`, source integration against FSM_API `development` and MicroBundleDomain `development` passed **165/165 tests, 0 failed, 0 skipped** in [Package FSM REST #48263567062](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263567062). The exact Pages artifact passed at the same source revision in [Pages #48263567827](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263567827); it uploaded a 29,526-byte artifact (SHA-256 `76359587b6331206cef0077b5d84647950a52b0075678bbc19f052a6a81b2a83`) and skipped deployment. [CiAi exact-run observer #48263567761](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263567761) resolved the authoritative source run and uploaded evidence successfully. Sith failed closed in [#48263567046](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48263567046) because five branches remain. The development workflow intentionally skips the published-package lane, so package-mode compatibility with FSM_API `1.0.13` remains unestablished. See [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md), [HTTP Ownership and REST Transport Boundaries](HTTP_OWNERSHIP.md), and [issue #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/23).
 
 Passing CI proves the current tested behavior, not comprehensive protocol support. The previous **20/20** figure referred to production C# files with companion Markdown pages, not a unit-test count. Documentation coverage and test count are not proxies for domain completeness.
