@@ -20,7 +20,7 @@ public sealed record RestApiDescriptor(
     private string _title = RequireText(Title, nameof(Title));
     private string _version = RequireText(Version, nameof(Version));
     private IReadOnlyList<RestOperationDescriptor> _operations =
-        Snapshot(Operations, nameof(Operations));
+        SnapshotAndValidate(Operations, nameof(Operations));
 
     /// <summary>Gets the non-empty, human-readable API title.</summary>
     public string Title
@@ -40,7 +40,7 @@ public sealed record RestApiDescriptor(
     public IReadOnlyList<RestOperationDescriptor> Operations
     {
         get => _operations;
-        init => _operations = Snapshot(value, nameof(Operations));
+        init => _operations = SnapshotAndValidate(value, nameof(Operations));
     }
 
     /// <summary>Gets the number of operations described by the API.</summary>
