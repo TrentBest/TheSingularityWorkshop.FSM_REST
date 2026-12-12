@@ -129,13 +129,17 @@ FSM_REST remains **not ready for publication**. No NuGet package was published, 
 
 ## Active development target (2026-12-07)
 
-**Authoritative upstream:** [FSM_API `development`](https://github.com/TrentBest/FSM_API/tree/development), observed at `83ce7ac1109bfd9f4c655820aac1aec7c414f218` during this assessment. This is the upcoming FSM_API 2.0 development contract. FSM_REST's source-integration workflow explicitly checks out this branch; it must remain the default integration lane while both repositories are actively developing.
+**Authoritative upstream:** [FSM_API `development`](https://github.com/TrentBest/FSM_API/tree/development), observed at `db8944eac3066079a7e27547ea4b8b99b28eb6d7` during the 2026-12-12 recheck. This is the upcoming FSM_API 2.0 development contract. FSM_REST's source-integration workflow explicitly checks out this branch; it must remain the default integration lane while both repositories are actively developing.
 
 The distinction is intentional:
 
 - **Development source lane:** compile and test FSM_REST against the current FSM_API `development` source. This is the authoritative signal for ongoing implementation work.
 - **Published-package lane:** validate the currently published FSM_API 1.0.13 package only as a legacy compatibility checkpoint. Its old `TheSingularityWorkshop.FSM_API.FSM_API` surface does not satisfy the `FsmApi` references used by FSM_REST's current integration.
 - **Release boundary:** do not invent a package version, downgrade FSM_REST to the legacy facade, or publish either repository to make the lanes appear green. Package compatibility must be re-established against an explicitly authorized FSM_API 2.0 release candidate and the corresponding versioned package.
+
+### FSM_API owner-thread source recheck — 2026-12-12
+
+The latest inspected FSM_API `development` head is [`db8944eac3066079a7e27547ea4b8b99b28eb6d7`](https://github.com/TrentBest/FSM_API/commit/db8944eac3066079a7e27547ea4b8b99b28eb6d7). In this revision, `FSM_API.Internal` still keeps mutable instance lists and an ordinary `Queue<Action>`; explicit destruction still mutates the instance list and invokes teardown synchronously, while `Interaction.Update` ticks and drains deferred work. The inspected blobs are `FSM_API.Internal.cs` (`228410effa5ef785cb7ed05ce91c72ee6e85afa7`) and `FSM_API.Interaction.cs` (`6a934a568dfdcf2516f66a0cff57803f4acd3804`). No cross-thread owner-thread dispatcher/step/destroy contract is established by this recheck. The FSM_REST executor therefore remains private and opt-in; no local lock or duplicate lifecycle engine is introduced.
 
 ### Latest exact-head evidence
 

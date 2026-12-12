@@ -1,7 +1,7 @@
 # FSM_REST Domain Gap Assessment
 
 **Owner / Workshop moniker:** @TrentBest  
-**Assessment scope:** implementation boundaries, exact-head verification, Pages handoff, and lifecycle/payload gaps. Evidence refreshed on `development` (2026-12-12); the current source head is documented separately from this documentation-only refresh.  
+**Assessment scope:** implementation boundaries, exact-head verification, Pages handoff, and lifecycle/payload gaps. Evidence refreshed on `development` (2026-12-12), including source, tests, Pages artifact, CiAi observer, and policy results for the exact current revision.  
 **Purpose:** distinguish implemented behavior from missing or unverified domain capability. This is an evidence-based working audit, not a claim of full REST/OpenAPI conformance.
 
 ## Executive finding
@@ -10,14 +10,16 @@ The core remains a useful and well-tested capability/transport substrate, but th
 
 ## Current exact-head verification — 2026-12-12
 
-At development revision `2c6e7599b95d0f2f692188beb0a2aa3ac2018e82` (documentation and StoryBuilder handoff only; no production C# or tests changed):
+At development revision [`c11761247bb1069e25269150f2cc170f6066a07b`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/c11761247bb1069e25269150f2cc170f6066a07b), the API descriptor now rejects duplicate operation IDs and duplicate exact HTTP method/path pairs, including collection replacement through a record `with` expression. Four regression tests were added; the source-integration suite now reports **169 passed, 0 failed, 0 skipped**.
 
-- [Package FSM REST run #48450763540](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763540) completed its `source-integration` job successfully against FSM_API and MicroBundleDomain development sources. The exact log reports **165 passed, 0 failed, 0 skipped**. The package-mode `build-and-test`, Sith pre-publication gate, and `publish_nuget` jobs were skipped; this is not package-mode compatibility evidence.
-- [Pages run #48450763879](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763879) built and validated the current Pages artifact and uploaded 29,968 bytes (artifact ID `16356921126`). The deployment job was skipped. This is artifact validation, not a live Pages deployment.
-- [CiAi Commit Evidence run #48450763610](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763610) completed successfully for the exact push.
-- [Sith Policy run #48450763569](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763569) failed closed because the live branch inventory remains five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. These remain owner-controlled reconciliation candidates; no branch was deleted.
+- [Package FSM REST run #49023422409](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422409) completed successfully. Its `source-integration` job restored and built the solution against FSM_API and MicroBundleDomain development sources and passed **169/169 tests**. The package-mode `build-and-test`, Sith pre-publication gate, and `publish_nuget` jobs were skipped; this is not published-package compatibility evidence.
+- [Pages run #49023422637](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422637) built and validated the Pages artifact and uploaded **29,785 bytes** (artifact ID `16638175624`). Its deploy job was skipped. This is artifact validation, not a live Pages deployment.
+- [CiAi Commit Evidence run #49023422424](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422424) successfully resolved the exact source-integration run and attempt, built the pinned observer, validated the evidence, and uploaded its JSON/Markdown evidence.
+- [Sith Policy run #49023422498](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422498) failed closed because the live branch inventory remains five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. These remain owner-controlled reconciliation candidates; no branch was deleted.
 
-The preceding 2026-12-09 checkpoint below is historical evidence for its named source revision, not the current head.
+StoryBuilder's latest observed development head is [`98a5d49079980eb6d0968d021d38a010bbe2da65`](https://github.com/TrentBest/StoryBuilder/commit/98a5d49079980eb6d0968d021d38a010bbe2da65); the inspected destination-register file records checked revision [`49a30acd95412720aacb7800211bf449e13284db`](https://github.com/TrentBest/StoryBuilder/blob/49a30acd95412720aacb7800211bf449e13284db/site/destinations.json). The `capability-exchange` destination remains **partial**. The latest exact-head evidence has been handed back through [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21); no live deployment or route health is claimed.
+
+The current source checkpoint is now the evidence anchor. The historical checkpoints below remain historical evidence for their named revisions and must not be mistaken for runs against this head.
 
 ## Historical exact-head verification — 2026-12-09
 
@@ -38,7 +40,7 @@ Track implementation work in [issue #15 — Domain completeness backlog](https:/
 
 ## Upstream FSM_API development contract
 
-FSM_REST development targets [FSM_API/development](https://github.com/TrentBest/FSM_API/tree/development), the active source contract for the upcoming FSM_API 2.0 release. The upstream head observed during this refresh was `deda57c20bf747ea7647a6f8a4e2ad0841729c1f`, a documentation/readiness-ledger update; it does not resolve the registry owner-thread contract. Source integration at FSM_REST `b1ca3f54ec4b1e7603299f07441fb4364faa6919` passed 165/165 tests against the upstream development source. The published FSM_API 1.0.13 package remains a legacy compatibility checkpoint and is not claimed to expose the development `FsmApi` entry point. The build workflow gates routine development around source integration and retains the package lane for compatibility/publication checks under their applicable branch policy. See [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md) for exact workflow evidence and release boundaries.
+FSM_REST development targets [FSM_API/development](https://github.com/TrentBest/FSM_API/tree/development), the active source contract for the upcoming FSM_API 2.0 release. The upstream head observed on 2026-12-12 is `db8944eac3066079a7e27547ea4b8b99b28eb6d7` (commit: reconcile atlas layout implementation status). The current `FSM_API/FSM_API.Internal.cs` blob `228410effa5ef785cb7ed05ce91c72ee6e85afa7` still uses a mutable instance list and ordinary `Queue<Action>` for deferred structural work; `FSM_API/FSM_API.Interaction.cs` blob `6a934a568dfdcf2516f66a0cff57803f4acd3804` still performs `TickAll` and drains deferred work from `Update`, while explicit destruction remains synchronous. No supported asynchronous owner-thread dispatcher/step/destroy contract is established by this source recheck. The published FSM_API 1.0.13 package remains a legacy compatibility checkpoint and is not claimed to expose the development `FsmApi` entry point. See [FSM_API Integration Assessment](FSM_API_INTEGRATION_ASSESSMENT.md) for exact workflow evidence and release boundaries.
 
 ## Current implementation inventory
 
@@ -193,17 +195,18 @@ The StoryBuilder roster was refreshed to the same FSM_REST head and exact eviden
 
 No merge, package publication, release/tag, Pages deployment, or branch deletion was performed.
 
-## Upstream FSM_API owner-thread recheck — 2026-12-08
+## Upstream FSM_API owner-thread recheck — 2026-12-12
 
-Rechecked the live FSM_API `development` source after the previous assessment. The upstream readiness-ledger head observed remains `deda57c20bf747ea7647a6f8a4e2ad0841729c1f`; the current `FSM_API/FSM_API.Internal.cs` content is blob `9e2ef80c39d889cc33b8fb021ca785c9648d5f02`. This source recheck confirms the lifecycle gate is still unresolved:
+Rechecked the live FSM_API `development` source at [`db8944eac3066079a7e27547ea4b8b99b28eb6d7`](https://github.com/TrentBest/FSM_API/commit/db8944eac3066079a7e27547ea4b8b99b28eb6d7). The relevant source blobs are `FSM_API/FSM_API.Internal.cs` (`228410effa5ef785cb7ed05ce91c72ee6e85afa7`) and `FSM_API/FSM_API.Interaction.cs` (`6a934a568dfdcf2516f66a0cff57803f4acd3804`).
 
-- The registry accessor explicitly describes the single-threaded update model and the registry remarks require access to remain on the designated update thread.
-- `DestroyInstance` still removes the handle synchronously through `bucket.Instances.Remove(handle)`; it does not enqueue or marshal destruction to the update thread.
-- The deferred structural queue remains an ordinary `Queue<Action>`, not a documented thread-safe cross-thread dispatcher.
-- No supported asynchronous owner-thread dispatch/step/destroy API or deterministic regression proof was found in the current upstream evidence.
+- The registry still stores live handles in mutable `List<FSMHandle>` collections.
+- `DestroyInstance` removes the handle from the list and calls handle teardown synchronously; it does not marshal destruction to an owner-thread dispatcher.
+- Deferred structural modifications still use an ordinary `Queue<Action>` with direct enqueue/dequeue; no thread-safe cross-thread dispatch contract is documented.
+- `Interaction.Update` still calls `TickAll` and then `ProcessDeferredModifications`; this does not establish that an arbitrary async continuation may safely step or destroy a handle.
+- No supported asynchronous owner-thread dispatch/step/destroy API or deterministic regression proof was found in this exact source review.
 
-This is an exact source recheck, not a claim that the historical list-removal failure's trigger has been proven. FSM_REST must continue to avoid stepping or destroying the FSM_API handle from an arbitrary post-await continuation. Keep the lifecycle private and opt-in; do not substitute a local lock, duplicate lifecycle engine, or suppressed cleanup exception.
+This is a source recheck, not a claim that the historical list-removal failure's trigger has been proven. FSM_REST must continue to avoid stepping or destroying the FSM_API handle from an arbitrary post-await continuation. Keep the lifecycle private and opt-in; do not substitute a local lock, duplicate lifecycle engine, or suppressed cleanup exception.
 
-The latest live FSM_REST branch inventory remains exactly five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. The latest Sith evidence refresh is [commit f3761d4](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/f3761d4f3e50cd89220ab5dafea455b420436b4e), which records the non-compliant five-branch result from [run #48094212024](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48094212024). No branch was deleted.
+The current FSM_REST branch inventory remains exactly five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. [Sith run #49023422498](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422498) confirms the policy remains fail-closed. No branch was deleted.
 
-No FSM_REST runtime capability or test result is changed by this source/documentation audit. The 165-test result remains tied to runtime source revision `b1ca3f54ec4b1e7603299f07441fb4364faa6919`; the later Sith evidence commit changes only the policy evidence artifact. No package publication, Pages deployment, merge, tag, or branch deletion occurred.
+No merge, package publication, release/tag, Pages deployment, or branch deletion was performed.
