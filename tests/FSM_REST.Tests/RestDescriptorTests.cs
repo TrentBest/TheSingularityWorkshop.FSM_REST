@@ -581,4 +581,73 @@ public sealed class RestDescriptorTests
         Assert.Equal("https://example.test/api/files/folder%2Ffile", request.Uri.AbsoluteUri);
     }
 
+    [Fact]
+    public void ApiDescriptorRejectsDuplicateOperationIds()
+    {
+        var operations = new[]
+        {
+            DescriptorOperation("GET", "/users", "users"),
+            DescriptorOperation("POST", "/users", "users")
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new RestApiDescriptor("Users", "1.0", operations));
+
+        Assert.Equal("Operations", exception.ParamName);
+        Assert.Contains("Operation IDs must be unique", exception.Message);
+    }
+
+    [Fact]
+    public void ApiDescriptorRejectsDuplicateMethodAndPathPairs()
+    {
+        var operations = new[]
+        {
+            DescriptorOperation("GET", "/users", "listUsers"),
+            DescriptorOperation("GET", "/users", "getUsersAgain")
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new RestApiDescriptor("Users", "1.0", operations));
+
+        Assert.Equal("Operations", exception.ParamName);
+        Assert.Contains("same method and path", exception.Message);
+    }
+
+    [Fact]
+    public void ApiDescriptorAllowsDifferentMethodsForTheSamePath()
+    {
+        var api = new RestApiDescriptor(
+            "Users",
+            "1.0",
+            [
+                DescriptorOperation("GET", "/users", "listUsers"),
+                DescriptorOperation("POST", "/users", "createUser")
+            ]);
+
+        Assert.Equal(2, api.OperationCount);
+    }
+
+    [Fact]
+    public void ApiDescriptorWithExpressionRevalidatesOperationIdentity()
+    {
+        var api = new RestApiDescriptor(
+            "Users",
+            "1.0",
+            [DescriptorOperation("GET", "/users", "listUsers")]);
+
+        Assert.Throws<ArgumentException>(() => api with
+        {
+            Operations =
+            [
+                DescriptorOperation("GET", "/users", "listUsers"),
+                DescriptorOperation("GET", "/users", "getUsersAgain")
+            ]
+        });
+    }
+
+    private static RestOperationDescriptor DescriptorOperation(
+        string method, string path, string operationId) =>
+        new(method, path, operationId, null, null,
+            Array.Empty<RestParameterDescriptor>(), null);
+
 }
