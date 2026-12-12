@@ -1,12 +1,25 @@
 # FSM_REST Domain Gap Assessment
 
 **Owner / Workshop moniker:** @TrentBest  
-**Assessment scope:** Pages handoff, arrival experience, HTTP ownership, and lifecycle documentation refreshed on `development` (2026-12-09); source integration, Pages validation, and CiAi exact-run observation passed at `169a357f42af044aac1f712027a83c276af660a8`.  
+**Assessment scope:** implementation boundaries, exact-head verification, Pages handoff, and lifecycle/payload gaps. Evidence refreshed on `development` (2026-12-12); the current source head is documented separately from this documentation-only refresh.  
 **Purpose:** distinguish implemented behavior from missing or unverified domain capability. This is an evidence-based working audit, not a claim of full REST/OpenAPI conformance.
 
 ## Executive finding
 
-## Current exact-head verification — 2026-12-09
+The core remains a useful and well-tested capability/transport substrate, but the remaining work is not cosmetic: lifecycle safety depends on the FSM_API owner-thread contract, stream/binary payload semantics need an explicit bounded-memory design, and published-package compatibility is still unproven. The current Pages artifact is build-validated but not deployed. The next source work must target independently testable REST contracts without pretending those upstream gates are solved.
+
+## Current exact-head verification — 2026-12-12
+
+At development revision `2c6e7599b95d0f2f692188beb0a2aa3ac2018e82` (documentation and StoryBuilder handoff only; no production C# or tests changed):
+
+- [Package FSM REST run #48450763540](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763540) completed its `source-integration` job successfully against FSM_API and MicroBundleDomain development sources. The exact log reports **165 passed, 0 failed, 0 skipped**. The package-mode `build-and-test`, Sith pre-publication gate, and `publish_nuget` jobs were skipped; this is not package-mode compatibility evidence.
+- [Pages run #48450763879](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763879) built and validated the current Pages artifact and uploaded 29,968 bytes (artifact ID `16356921126`). The deployment job was skipped. This is artifact validation, not a live Pages deployment.
+- [CiAi Commit Evidence run #48450763610](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763610) completed successfully for the exact push.
+- [Sith Policy run #48450763569](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/48450763569) failed closed because the live branch inventory remains five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. These remain owner-controlled reconciliation candidates; no branch was deleted.
+
+The preceding 2026-12-09 checkpoint below is historical evidence for its named source revision, not the current head.
+
+## Historical exact-head verification — 2026-12-09
 
 At current development revision `c5f91616a0cfa6c1f5c0f796366790dcd6aa3937`:
 
