@@ -6,9 +6,11 @@
 ## Responsibilities
 - Store API title, version, operation list, and optional description.
 - Expose a derived operation count.
+- Enforce API-level identity: operation IDs must be unique, and an exact HTTP method/path pair may appear only once.
+- Revalidate operation identity when callers replace the operations collection through a record `with` expression.
 
 ## Boundaries
-The descriptor is metadata only. It does not discover, execute, authenticate, render, or host the API. Description-format importers translate their source format into this model.
+The descriptor is metadata only. It does not discover, execute, authenticate, render, or host the API. Description-format importers translate their source format into this model. Method and path comparisons preserve their supplied case; the descriptor does not normalize route metadata. Equivalent templated-path collision policy and response-key validation remain separate follow-up work.
 
 ## Source and verification
 - Source: [RestApiDescriptor.cs](RestApiDescriptor.cs)
