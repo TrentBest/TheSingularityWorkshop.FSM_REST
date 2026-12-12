@@ -46,6 +46,35 @@ public sealed record RestApiDescriptor(
     /// <summary>Gets the number of operations described by the API.</summary>
     public int OperationCount => Operations.Count;
 
+    private static IReadOnlyList<RestOperationDescriptor> SnapshotAndValidate(
+        IReadOnlyList<RestOperationDescriptor> values, string paramName)
+    {
+        var snapshot = Snapshot(values, paramName);
+        var operationIds = new HashSet<string>(StringComparer.Ordinal);
+        var methodPaths = new HashSet<(string Method, string Path)>();
+
+        foreach (var operation in snapshot)
+        {
+            if (!operationIds.Add(operation.OperationId))
+            {
+                throw new ArgumentException(
+                    $"Operation IDs must be unique within an API. Duplicate: '{operation.OperationId}'.",
+                    paramName);
+            }
+
+            // HTTP methods and URI paths are case-sensitive identifiers. Keep the
+            // descriptor's exact values; do not silently normalize caller metadata.
+            if (!methodPaths.Add((operation.Method, operation.Path)))
+            {
+                throw new ArgumentException(
+                    $"An API cannot describe the same method and path more than once: '{operation.Method} {operation.Path}'.",
+                    paramName);
+            }
+        }
+
+        return snapshot;
+    }
+
     private static string RequireText(string value, string paramName)
     {
         if (string.IsNullOrWhiteSpace(value))
