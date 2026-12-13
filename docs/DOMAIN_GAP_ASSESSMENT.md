@@ -217,3 +217,15 @@ No merge, package publication, release/tag, Pages deployment, or branch deletion
 The operation-level response collection now rejects duplicate status-code keys using ordinal, case-insensitive comparison. The invariant is applied both during construction and when a record `with` expression replaces `Responses`; distinct keys remain in their original supplied form and order. This prevents ambiguous response lookup metadata without silently normalizing provider-supplied keys.
 
 The invariant deliberately does not claim format-specific response-key grammar validation or runtime response-schema validation. OpenAPI importer fixture coverage, unsupported response constructs, and runtime response-body validation remain separate domain gaps. Exact-head CI evidence is required before treating this implementation slice as verified.
+
+## Exact implementation checkpoint — response identity validation (2026-12-12)
+
+Development commit [`95b974f0d841cb35fd5edd5a8607030545b14deb`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/commit/95b974f0d841cb35fd5edd5a8607030545b14deb) adds operation-level response status-key uniqueness. Duplicate keys are rejected with ordinal, case-insensitive comparison both in the constructor and in a record `with` replacement. Four regression tests cover exact duplicates, case variants, replacement revalidation, and preservation of distinct status keys.
+
+Exact-head workflow evidence:
+- [Package FSM REST #49045640573](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49045640573): source-integration build and tests passed; **174 passed, 0 failed, 0 skipped**. Documentation contract passed (24 source companion documents and 25 UML target pages); architecture boundary check passed; 187 relative UML links/image paths validated.
+- [Pages #49045640747](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49045640747): artifact assembly/validation passed; artifact 16647570043, 29,819 bytes, SHA-256 `188965d9feee5224ba422af9bc0e75bd110b6cb6862be4668f0757d8532b1178`. Deployment was skipped.
+- [Sith #49045640545](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49045640545): failed closed because five branches remain.
+- Package-mode `build-and-test`, the pre-publication gate, and `publish_nuget` were skipped. This does not establish compatibility with published FSM_API 1.0.13.
+
+The change deliberately does not validate format-specific response-key grammar, OpenAPI response-reference fidelity, or runtime bodies against response schemas. These remain separate gaps.
