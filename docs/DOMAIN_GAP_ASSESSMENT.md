@@ -229,3 +229,10 @@ Exact-head workflow evidence:
 - Package-mode `build-and-test`, the pre-publication gate, and `publish_nuget` were skipped. This does not establish compatibility with published FSM_API 1.0.13.
 
 The change deliberately does not validate format-specific response-key grammar, OpenAPI response-reference fidelity, or runtime bodies against response schemas. These remain separate gaps.
+
+
+## OpenAPI response-key boundary — 2026-12-12
+
+The optional OpenAPI JSON importer now validates response-object keys at the format boundary before mapping them into neutral descriptors. It accepts exact three-digit HTTP status codes in the 100-599 range, 1XX-5XX range keys, and lowercase default. Malformed/out-of-range keys are skipped with a fidelity warning. Duplicate keys are also skipped with a warning instead of causing the entire document import to fail. The core RestResponseDescriptor remains format-neutral and retains the operation-level duplicate-key invariant.
+
+Fixture coverage includes valid exact/range/default keys, malformed and out-of-range keys, and duplicate JSON properties. This does not add full OpenAPI validation or schema fidelity; external references, security, composed schemas, and other unsupported constructs remain separate gaps. Exact-head CI evidence is pending.

@@ -235,8 +235,21 @@ public static class OpenApiJsonImporter
             return responses;
         }
 
+        var responseKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var response in responseObject.EnumerateObject())
         {
+            if (!IsSupportedOpenApiResponseKey(response.Name))
+            {
+                warnings.Add($"Response '{response.Name}' for '{context}' was skipped because it is not a supported OpenAPI response key. Expected a three-digit HTTP status code from 100 through 599, a 1XX-5XX range key, or 'default'.");
+                continue;
+            }
+
+            if (!responseKeys.Add(response.Name))
+            {
+                warnings.Add($"Response '{response.Name}' for '{context}' was skipped because its status-code key duplicates another response key (case-insensitive).");
+                continue;
+            }
+
             if (response.Value.ValueKind != JsonValueKind.Object)
             {
                 warnings.Add($"Response '{response.Name}' for '{context}' was skipped because it is not an object.");
@@ -274,6 +287,19 @@ public static class OpenApiJsonImporter
         }
 
         return responses.AsReadOnly();
+    }
+
+    private static bool IsSupportedOpenApiResponseKey(string key)
+    {
+        if (string.Equals(key, "default", StringComparison.Ordinal))
+            return true;
+
+        if (key.Length != 3 || key[0] < '1' || key[0] > '5')
+            return false;
+
+        var numeric = char.IsAsciiDigit(key[1]) && char.IsAsciiDigit(key[2]);
+        var range = key[1] == 'X' && key[2] == 'X';
+        return numeric || range;
     }
 
     private static JsonElement ResolveReference(
