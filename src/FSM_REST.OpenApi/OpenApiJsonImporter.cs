@@ -165,7 +165,7 @@ public static class OpenApiJsonImporter
                 warnings.Add($"Parameter '{name}' in '{context}' uses content-based serialization, which is not represented; FSM_REST currently binds scalar values.");
             }
             schema = ResolveReference(root, schema, $"{context} parameter '{name}' schema", warnings);
-            ReportSchemaReference(schema, $"{context} parameter '{name}'", warnings);
+            ReportSchemaFidelity(schema, $"{context} parameter '{name}'", warnings);
             result.Add(new RestParameterDescriptor(
                 name,
                 location,
@@ -215,7 +215,7 @@ public static class OpenApiJsonImporter
                     media.Value.TryGetProperty("schema", out var schema))
                 {
                     schema = ResolveReference(root, schema, $"{context} request-body schema", warnings);
-                    ReportSchemaReference(schema, $"{context} request body", warnings);
+                    ReportSchemaFidelity(schema, $"{context} request body", warnings);
                     schemaType ??= GetString(schema, "type");
                     schemaFormat ??= GetString(schema, "format");
                 }
@@ -271,7 +271,7 @@ public static class OpenApiJsonImporter
                         media.Value.TryGetProperty("schema", out var schema))
                     {
                         schema = ResolveReference(root, schema, $"{context} response '{response.Name}' schema", warnings);
-                        ReportSchemaReference(schema, $"{context} response '{response.Name}'", warnings);
+                        ReportSchemaFidelity(schema, $"{context} response '{response.Name}'", warnings);
                         schemaType ??= GetString(schema, "type");
                         schemaFormat ??= GetString(schema, "format");
                     }
@@ -342,10 +342,64 @@ public static class OpenApiJsonImporter
         return element;
     }
 
-    private static void ReportSchemaReference(JsonElement schema, string context, List<string> warnings)
+    private static void ReportSchemaFidelity(JsonElement schema, string context, List<string> warnings)
     {
-        if (schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("$ref", out _))
-            warnings.Add($"Schema reference in {context} was not resolved; schema composition and validation are outside this importer.");
+        // FSM_REST descriptors intentionally retain only a scalar type/format hint. Walk nested
+        // schema structures so constraints and references are never silently presented as imported.
+        InspectSchema(schema, context, warnings, new HashSet<JsonElement>());
+    }
+
+    private static void InspectSchema(
+        JsonElement schema,
+        string context,
+        List<string> warnings,
+        HashSet<JsonElement> visited)
+    {
+        if (schema.ValueKind != JsonValueKind.Object || !visited.Add(schema))
+            return;
+
+        var unsupportedKeywords = new[]
+        {
+            "$ref", "allOf", "oneOf", "anyOf", "not", "properties", "patternProperties",
+            "additionalProperties", "items", "prefixItems", "contains", "required", "enum",
+            "const", "nullable", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+            "multipleOf", "minLength", "maxLength", "pattern", "minItems", "maxItems",
+            "uniqueItems", "minProperties", "maxProperties", "dependentSchemas", "discriminator"
+        };
+
+        foreach (var keyword in unsupportedKeywords)
+        {
+            if (schema.TryGetProperty(keyword, out _))
+                warnings.Add($"Schema keyword '{keyword}' in {context} is not represented by the neutral scalar type/format descriptor; schema validation and composition are outside this importer.");
+        }
+
+        foreach (var property in schema.EnumerateObject())
+        {
+            if (property.NameEquals("properties") || property.NameEquals("patternProperties") ||
+                property.NameEquals("dependentSchemas"))
+            {
+                if (property.Value.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (var child in property.Value.EnumerateObject())
+                        InspectSchema(child.Value, $"{context} property '{child.Name}'", warnings, visited);
+                }
+            }
+            else if (property.NameEquals("items") || property.NameEquals("additionalProperties") ||
+                     property.NameEquals("not") || property.NameEquals("contains"))
+            {
+                InspectSchema(property.Value, $"{context} {property.Name}", warnings, visited);
+            }
+            else if (property.NameEquals("allOf") || property.NameEquals("oneOf") ||
+                     property.NameEquals("anyOf") || property.NameEquals("prefixItems"))
+            {
+                if (property.Value.ValueKind == JsonValueKind.Array)
+                {
+                    var index = 0;
+                    foreach (var child in property.Value.EnumerateArray())
+                        InspectSchema(child, $"{context} {property.Name}[{index++}]", warnings, visited);
+                }
+            }
+        }
     }
 
     private static string ParameterKey(RestParameterDescriptor parameter)
