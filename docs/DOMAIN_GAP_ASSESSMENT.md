@@ -210,3 +210,10 @@ This is a source recheck, not a claim that the historical list-removal failure's
 The current FSM_REST branch inventory remains exactly five: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. [Sith run #49023422498](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49023422498) confirms the policy remains fail-closed. No branch was deleted.
 
 No merge, package publication, release/tag, Pages deployment, or branch deletion was performed.
+
+
+## Response descriptor identity invariant — 2026-12-12
+
+The operation-level response collection now rejects duplicate status-code keys using ordinal, case-insensitive comparison. The invariant is applied both during construction and when a record `with` expression replaces `Responses`; distinct keys remain in their original supplied form and order. This prevents ambiguous response lookup metadata without silently normalizing provider-supplied keys.
+
+The invariant deliberately does not claim format-specific response-key grammar validation or runtime response-schema validation. OpenAPI importer fixture coverage, unsupported response constructs, and runtime response-body validation remain separate domain gaps. Exact-head CI evidence is required before treating this implementation slice as verified.

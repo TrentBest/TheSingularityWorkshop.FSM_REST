@@ -8,7 +8,7 @@ namespace TheSingularityWorkshop.FSM_REST;
 /// <param name="Description">Optional detailed description.</param>
 /// <param name="Parameters">Parameters accepted by the operation.</param>
 /// <param name="RequestBody">Optional request-body description.</param>
-/// <param name="Responses">Optional response descriptions.</param>
+/// <param name="Responses">Optional response descriptions, keyed by unique status-code identity.</param>
 public sealed record RestOperationDescriptor(
     string Method,
     string Path,
@@ -25,7 +25,7 @@ public sealed record RestOperationDescriptor(
     private IReadOnlyList<RestParameterDescriptor> _parameters =
         Snapshot(Parameters, nameof(Parameters));
     private IReadOnlyList<RestResponseDescriptor>? _responses =
-        Responses is null ? null : Snapshot(Responses, nameof(Responses));
+        Responses is null ? null : SnapshotAndValidateResponses(Responses, nameof(Responses));
 
     /// <summary>Gets the non-empty HTTP method token.</summary>
     public string Method
@@ -55,11 +55,18 @@ public sealed record RestOperationDescriptor(
         init => _parameters = Snapshot(value, nameof(Parameters));
     }
 
-    /// <summary>Gets a read-only snapshot of response descriptors, if supplied.</summary>
+    /// <summary>
+    /// Gets a read-only snapshot of response descriptors, if supplied.
+    /// Response status-code keys must be unique within the operation; comparison
+    /// is ordinal and case-insensitive so keys such as <c>default</c> and
+    /// <c>2XX</c> cannot be repeated with casing variations.
+    /// </summary>
     public IReadOnlyList<RestResponseDescriptor>? Responses
     {
         get => _responses;
-        init => _responses = value is null ? null : Snapshot(value, nameof(Responses));
+        init => _responses = value is null
+            ? null
+            : SnapshotAndValidateResponses(value, nameof(Responses));
     }
 
     /// <summary>Gets the label a downstream GUI or capability palette can display.</summary>
@@ -70,6 +77,25 @@ public sealed record RestOperationDescriptor(
     /// <summary>Gets response descriptors, or an empty collection when none were supplied.</summary>
     public IReadOnlyList<RestResponseDescriptor> ResponseDescriptors =>
         Responses ?? Array.Empty<RestResponseDescriptor>();
+
+    private static IReadOnlyList<RestResponseDescriptor> SnapshotAndValidateResponses(
+        IReadOnlyList<RestResponseDescriptor> values, string paramName)
+    {
+        var snapshot = Snapshot(values, paramName);
+        var statusCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var response in snapshot)
+        {
+            if (!statusCodes.Add(response.StatusCode))
+            {
+                throw new ArgumentException(
+                    $"Response status-code keys must be unique within an operation. Duplicate: '{response.StatusCode}'.",
+                    paramName);
+            }
+        }
+
+        return snapshot;
+    }
 
     private static string RequireText(string value, string paramName)
     {
