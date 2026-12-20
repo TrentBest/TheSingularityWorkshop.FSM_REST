@@ -53,10 +53,10 @@ The first validated arrival artifact was assembled at source revision [`72207ad6
 
 `.github/workflows/pages.yml` follows the shared CiAi publication boundary:
 
-- Pushes and pull requests targeting `development` assemble, validate, and upload the Pages artifact only.
+- Pushes to `development` assemble and validate the Pages artifact, then automatically deploy that exact artifact. Pull requests targeting `development` assemble and validate only; they never publish.
 - Validation checks required station pages (including the Exchange Console and Evidence Bench), shared styles, local links, local HTML fragments, and the console's key controls/inspection surfaces.
 - The build writes `site/build-info.json` with repository, source ref, exact SHA, workflow, run ID, attempt, and run URL. The entrance also links its displayed source SHA and build run.
-- Actual publication is a separate `workflow_dispatch` on `development` with the required boolean input `deploy=true`.
+- A manual `workflow_dispatch` on `development` remains available with the required boolean input `deploy=true`; it republishes only after the same build validation succeeds.
 - The deploy job calls the pinned CiAi reusable workflow at `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
 
 An ordinary push must never deploy. A successful artifact build and a Pages deployment are separate outcomes. No automatic publication is implied by a green build.
@@ -109,4 +109,4 @@ At development commit [`673f2e75884864b1996b1c8fb71a70a3eab2b4b5`](https://githu
 - [CiAi #49074134803](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49074134803): exact-run observer is still running at the time of this documentation refresh.
 - [Sith #49074134861](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/49074134861): failed closed because five branches remain instead of the required `development` + `master` pair. No branch was deleted.
 
-The Capability Exchange remains a 2D/static teaching destination and does not yet satisfy StoryBuilder's spatial 3D baseline. Readiness remains partial pending the spatial implementation, authorized Pages deployment, and independent live-route verification.
+The Capability Exchange remains a 2D/static teaching destination and does not yet satisfy StoryBuilder's spatial 3D baseline. Readiness remains partial pending the spatial implementation and independent live-route verification. Automated publication is now enabled for validated pushes to `development`; it does not close the spatial-experience gap.
