@@ -52,7 +52,7 @@ public sealed record RestOperationDescriptor(
     public IReadOnlyList<RestParameterDescriptor> Parameters
     {
         get => _parameters;
-        init => _parameters = Snapshot(value, nameof(Parameters));
+        init => _parameters = SnapshotAndValidateParameters(value, nameof(Parameters));
     }
 
     /// <summary>
