@@ -8,6 +8,7 @@
 - Produce a palette label from the summary, falling back to method and path.
 - Expose an empty response collection when response metadata was not supplied.
 - Snapshot parameter and response collections so caller mutation cannot alter the descriptor.
+- Reject duplicate parameter names at descriptor construction because the core binding model is keyed by one parameter name; reject header-name collisions without regard to casing; and require path parameters to be marked required. These invariants are re-applied when a record `with` expression replaces the parameter collection.
 - Reject duplicate response status-code keys within one operation, using ordinal case-insensitive comparison. The same invariant is applied when a record `with` expression replaces the response collection.
 
 ## Boundaries
