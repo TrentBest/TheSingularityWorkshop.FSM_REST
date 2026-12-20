@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace TheSingularityWorkshop.FSM_REST;
 
 /// <summary>Describes a REST API as a protocol-neutral collection of operations.</summary>
@@ -52,6 +54,7 @@ public sealed record RestApiDescriptor(
         var snapshot = Snapshot(values, paramName);
         var operationIds = new HashSet<string>(StringComparer.Ordinal);
         var methodPaths = new HashSet<(string Method, string Path)>();
+        var routeTemplates = new HashSet<(string Method, string Template)>();
 
         foreach (var operation in snapshot)
         {
@@ -68,6 +71,16 @@ public sealed record RestApiDescriptor(
             {
                 throw new ArgumentException(
                     $"An API cannot describe the same method and path more than once: '{operation.Method} {operation.Path}'.",
+                    paramName);
+            }
+
+            // Parameter names identify values, not distinct routes. Treat templates
+            // such as /users/{id} and /users/{userId} as the same route shape.
+            var template = Regex.Replace(operation.Path, @"\{[^{}]+\}", "{}");
+            if (!routeTemplates.Add((operation.Method, template)))
+            {
+                throw new ArgumentException(
+                    $"An API cannot describe an equivalent route template more than once: '{operation.Method} {template}'.",
                     paramName);
             }
         }
