@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TheSingularityWorkshop.FSM_REST;
 using Xunit;
 
@@ -9,13 +10,49 @@ public sealed class RestFsmExecutorTests
         new("GET", new Uri("https://example.test/items"));
 
     [Fact]
+    public async Task SendAsync_LogsEveryEnteredLifecycleState()
+    {
+        var listener = new RecordingTraceListener();
+        Trace.Listeners.Add(listener);
+        try
+        {
+            var success = new DelegateTransport((_, _) => Task.FromResult(
+                new RestResponse(200, "OK", new Dictionary<string, string>(), "ok")));
+            await RestFsmExecutor.SendAsync(Request, success);
+
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            var cancelled = new DelegateTransport((_, token) =>
+                Task.FromCanceled<RestResponse>(token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => RestFsmExecutor.SendAsync(Request, cancelled, cancellation.Token));
+
+            var failed = new DelegateTransport((_, _) =>
+                Task.FromException<RestResponse>(new HttpRequestException("expected failure")));
+            await Assert.ThrowsAsync<HttpRequestException>(
+                () => RestFsmExecutor.SendAsync(Request, failed));
+
+            var entries = listener.Messages.Where(message =>
+                message.Contains("FSM_REST lifecycle entry:", StringComparison.Ordinal)).ToArray();
+
+            Assert.Contains(entries, message => message.Contains("state=Ready", StringComparison.Ordinal));
+            Assert.Contains(entries, message => message.Contains("state=Sending", StringComparison.Ordinal));
+            Assert.Contains(entries, message => message.Contains("state=Completed", StringComparison.Ordinal));
+            Assert.Contains(entries, message => message.Contains("state=Failed", StringComparison.Ordinal));
+            Assert.Contains(entries, message => message.Contains("state=Cancelled", StringComparison.Ordinal));
+            Assert.All(entries, message => Assert.Contains("invocation=", message, StringComparison.Ordinal));
+        }
+        finally
+        {
+            Trace.Listeners.Remove(listener);
+            listener.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task SendAsync_ReturnsNonSuccessHttpResponseAsCompletedTransportResult()
     {
-        var expected = new RestResponse(
-            404,
-            "Not Found",
-            new Dictionary<string, string>(),
-            "missing");
+        var expected = new RestResponse(404, "Not Found", new Dictionary<string, string>(), "missing");
         var transport = new DelegateTransport((_, _) => Task.FromResult(expected));
 
         var actual = await RestFsmExecutor.SendAsync(Request, transport);
@@ -41,8 +78,7 @@ public sealed class RestFsmExecutorTests
     {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var transport = new DelegateTransport((_, token) =>
-            Task.FromCanceled<RestResponse>(token));
+        var transport = new DelegateTransport((_, token) => Task.FromCanceled<RestResponse>(token));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => RestFsmExecutor.SendAsync(Request, transport, cancellation.Token));
@@ -52,8 +88,7 @@ public sealed class RestFsmExecutorTests
     public async Task SendAsync_RethrowsUnrequestedCancellationAsTransportFailure()
     {
         var expected = new OperationCanceledException("transport cancellation without caller cancellation");
-        var transport = new DelegateTransport((_, _) =>
-            Task.FromException<RestResponse>(expected));
+        var transport = new DelegateTransport((_, _) => Task.FromException<RestResponse>(expected));
 
         var actual = await Assert.ThrowsAsync<OperationCanceledException>(
             () => RestFsmExecutor.SendAsync(Request, transport));
@@ -61,20 +96,11 @@ public sealed class RestFsmExecutorTests
         Assert.Same(expected, actual);
     }
 
-
     [Fact]
     public async Task SendAsync_ConcurrentInvocationsKeepTheirResponsesIndependent()
     {
-        var firstResponse = new RestResponse(
-            200,
-            "OK",
-            new Dictionary<string, string>(),
-            "first");
-        var secondResponse = new RestResponse(
-            201,
-            "Created",
-            new Dictionary<string, string>(),
-            "second");
+        var firstResponse = new RestResponse(200, "OK", new Dictionary<string, string>(), "first");
+        var secondResponse = new RestResponse(201, "Created", new Dictionary<string, string>(), "second");
         var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -102,6 +128,25 @@ public sealed class RestFsmExecutorTests
 
         releaseSecond.TrySetResult();
         Assert.Same(secondResponse, await secondTask);
+    }
+
+    private sealed class RecordingTraceListener : TraceListener
+    {
+        private readonly object _gate = new();
+        private readonly List<string> _messages = [];
+
+        public string[] Messages
+        {
+            get { lock (_gate) return _messages.ToArray(); }
+        }
+
+        public override void Write(string? message)
+        {
+            if (message is null) return;
+            lock (_gate) _messages.Add(message);
+        }
+
+        public override void WriteLine(string? message) => Write(message);
     }
 
     private sealed class DelegateTransport(
