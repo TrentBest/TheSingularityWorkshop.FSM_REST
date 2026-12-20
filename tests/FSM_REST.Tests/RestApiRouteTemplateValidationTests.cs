@@ -21,6 +21,20 @@ public sealed class RestApiRouteTemplateValidationTests
         Assert.Contains("equivalent route template", exception.Message);
     }
 
+    [Theory]
+    [InlineData("/users/{}")]
+    [InlineData("/users/{id")]
+    [InlineData("/users/id}")]
+    [InlineData("/users/{{id}}")]
+    public void ApiRejectsMalformedRouteParameterTemplates(string path)
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            Api(Operation("GET", path, "getUser")));
+
+        Assert.Equal("Operations", exception.ParamName);
+        Assert.Contains("malformed route parameter template", exception.Message);
+    }
+
     [Fact]
     public void ApiAllowsDifferentMethodsForSameRouteTemplate()
     {
