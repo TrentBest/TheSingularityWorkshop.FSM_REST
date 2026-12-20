@@ -448,17 +448,18 @@ public sealed class RestDescriptorTests
         string secondLocation,
         string secondName)
     {
-        var operation = new RestOperationDescriptor(
-            "GET", "/search", "search", null, null,
-            [
-                new RestParameterDescriptor(firstName, firstLocation, false, "string", null, null),
-                new RestParameterDescriptor(secondName, secondLocation, false, "string", null, null)
-            ],
-            null);
+        Assert.Throws<ArgumentException>(() =>
+        {
+            var operation = new RestOperationDescriptor(
+                "GET", "/search", "search", null, null,
+                [
+                    new RestParameterDescriptor(firstName, firstLocation, false, "string", null, null),
+                    new RestParameterDescriptor(secondName, secondLocation, false, "string", null, null)
+                ],
+                null);
 
-        Assert.Throws<ArgumentException>(() => RestRequestFactory.Create(
-            operation,
-            new Uri("https://example.test/api")));
+            RestRequestFactory.Create(operation, new Uri("https://example.test/api"));
+        });
     }
 
     [Fact]
