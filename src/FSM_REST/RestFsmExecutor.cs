@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TheSingularityWorkshop.FSM_API;
 
 namespace TheSingularityWorkshop.FSM_REST;
@@ -21,11 +22,11 @@ public static class RestFsmExecutor
     {
         TheSingularityWorkshop.FSM_API.FsmApi.Create.CreateProcessingGroup(ProcessingGroup);
         TheSingularityWorkshop.FSM_API.FsmApi.Create.CreateFiniteStateMachine(DefinitionName, 0, ProcessingGroup)
-            .State("Ready", null, null, null)
-            .State("Sending", null, null, null)
-            .State("Completed", null, null, null)
-            .State("Failed", null, null, null)
-            .State("Cancelled", null, null, null)
+            .State("Ready", context => LogStateEntry(context, "Ready"), null, null)
+            .State("Sending", context => LogStateEntry(context, "Sending"), null, null)
+            .State("Completed", context => LogStateEntry(context, "Completed"), null, null)
+            .State("Failed", context => LogStateEntry(context, "Failed"), null, null)
+            .State("Cancelled", context => LogStateEntry(context, "Cancelled"), null, null)
             .Transition("Ready", "Sending", context => ((ExecutionContext)context).TargetState == "Sending")
             .Transition("Sending", "Completed", context => ((ExecutionContext)context).TargetState == "Completed")
             .Transition("Sending", "Failed", context => ((ExecutionContext)context).TargetState == "Failed")
@@ -49,10 +50,7 @@ public static class RestFsmExecutor
         {
             try
             {
-                context.TargetState = "Sending";
-                handle.Update(ProcessingGroup);
-                if (handle.CurrentState != "Sending")
-                    throw new InvalidOperationException($"REST execution FSM did not enter Sending; state is '{handle.CurrentState}'.");
+                AdvanceToState(handle, context, "Sending");
 
                 RestResponse response;
                 try
@@ -61,19 +59,16 @@ public static class RestFsmExecutor
                 }
                 catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
                 {
-                    TryRecordTerminalState(() => handle.Update(ProcessingGroup), context, "Cancelled", exception);
+                    TryRecordTerminalState(handle, context, "Cancelled", exception);
                     throw;
                 }
                 catch (Exception exception)
                 {
-                    TryRecordTerminalState(() => handle.Update(ProcessingGroup), context, "Failed", exception);
+                    TryRecordTerminalState(handle, context, "Failed", exception);
                     throw;
                 }
 
-                context.TargetState = "Completed";
-                handle.Update(ProcessingGroup);
-                if (handle.CurrentState != "Completed")
-                    throw new InvalidOperationException($"REST execution FSM did not complete; state is '{handle.CurrentState}'.");
+                AdvanceToState(handle, context, "Completed");
                 return response;
             }
             catch (Exception exception)
@@ -97,21 +92,57 @@ public static class RestFsmExecutor
         }
     }
 
+    private static void AdvanceToState(
+        FSMHandle handle,
+        ExecutionContext context,
+        string targetState)
+    {
+        context.TargetState = targetState;
+
+        // FSM_API invokes OnEnter on the step after a transition commits. Step twice:
+        // once to enter the prior state/commit the transition, then to enter the target.
+        handle.Update(ProcessingGroup);
+        if (handle.CurrentState != targetState)
+            throw new InvalidOperationException(
+                $"REST execution FSM did not transition to '{targetState}'; state is '{handle.CurrentState}'.");
+
+        handle.Update(ProcessingGroup);
+        if (!handle.HasEnteredCurrentState || handle.CurrentState != targetState)
+            throw new InvalidOperationException(
+                $"REST execution FSM did not enter '{targetState}'; state is '{handle.CurrentState}'.");
+    }
+
     private static void TryRecordTerminalState(
-        Action recordState,
+        FSMHandle handle,
         ExecutionContext context,
         string targetState,
         Exception originalException)
     {
-        context.TargetState = targetState;
         try
         {
-            recordState();
+            AdvanceToState(handle, context, targetState);
         }
         catch (Exception lifecycleException)
         {
             // Recording failure is secondary: never replace the exception from the transport.
             TryAttachSecondaryException(originalException, lifecycleException, LifecycleRecordingExceptionKey);
+        }
+    }
+
+    private static void LogStateEntry(IStateContext stateContext, string state)
+    {
+        try
+        {
+            var context = (ExecutionContext)stateContext;
+            Trace.TraceInformation(
+                "FSM_REST lifecycle entry: invocation={0}; state={1}; context={2}",
+                context.InvocationId,
+                state,
+                context.Name);
+        }
+        catch
+        {
+            // Diagnostics are best-effort and must never alter FSM or transport behavior.
         }
     }
 
@@ -132,6 +163,7 @@ public static class RestFsmExecutor
 
     private sealed class ExecutionContext : IStateContext
     {
+        public Guid InvocationId { get; } = Guid.NewGuid();
         public string Name { get; set; } = "FSM_REST request execution";
         public bool IsValid { get; set; } = true;
         public string TargetState { get; set; } = "Ready";
