@@ -23,7 +23,7 @@ public sealed record RestOperationDescriptor(
     private string _path = RequireText(Path, nameof(Path));
     private string _operationId = RequireText(OperationId, nameof(OperationId));
     private IReadOnlyList<RestParameterDescriptor> _parameters =
-        Snapshot(Parameters, nameof(Parameters));
+        SnapshotAndValidateParameters(Parameters, nameof(Parameters));
     private IReadOnlyList<RestResponseDescriptor>? _responses =
         Responses is null ? null : SnapshotAndValidateResponses(Responses, nameof(Responses));
 
@@ -77,6 +77,42 @@ public sealed record RestOperationDescriptor(
     /// <summary>Gets response descriptors, or an empty collection when none were supplied.</summary>
     public IReadOnlyList<RestResponseDescriptor> ResponseDescriptors =>
         Responses ?? Array.Empty<RestResponseDescriptor>();
+
+    private static IReadOnlyList<RestParameterDescriptor> SnapshotAndValidateParameters(
+        IReadOnlyList<RestParameterDescriptor> values, string paramName)
+    {
+        var snapshot = Snapshot(values, paramName);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var headerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var parameter in snapshot)
+        {
+            if (string.Equals(parameter.Location, "path", StringComparison.OrdinalIgnoreCase) &&
+                !parameter.Required)
+            {
+                throw new ArgumentException(
+                    $"Path parameter '{parameter.Name}' must be required.",
+                    paramName);
+            }
+
+            if (!names.Add(parameter.Name))
+            {
+                throw new ArgumentException(
+                    $"Parameter names must be unique within the core binding dictionary. Duplicate: '{parameter.Name}'.",
+                    paramName);
+            }
+
+            if (string.Equals(parameter.Location, "header", StringComparison.OrdinalIgnoreCase) &&
+                !headerNames.Add(parameter.Name))
+            {
+                throw new ArgumentException(
+                    $"Header parameter names must be unique without regard to casing. Duplicate: '{parameter.Name}'.",
+                    paramName);
+            }
+        }
+
+        return snapshot;
+    }
 
     private static IReadOnlyList<RestResponseDescriptor> SnapshotAndValidateResponses(
         IReadOnlyList<RestResponseDescriptor> values, string paramName)
