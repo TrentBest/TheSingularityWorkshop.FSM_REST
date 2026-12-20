@@ -582,6 +582,71 @@ public sealed class RestDescriptorTests
     }
 
     [Fact]
+    public void OperationDescriptorRejectsDuplicateParameterNamesAtConstruction()
+    {
+        var parameters = new[]
+        {
+            new RestParameterDescriptor("q", "query", false, "string", null, null),
+            new RestParameterDescriptor("q", "header", false, "string", null, null)
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new RestOperationDescriptor(
+                "GET", "/search", "search", null, null, parameters, null));
+
+        Assert.Equal("Parameters", exception.ParamName);
+        Assert.Contains("unique", exception.Message);
+    }
+
+    [Fact]
+    public void OperationDescriptorRejectsHeaderParameterNamesThatDifferOnlyByCase()
+    {
+        var parameters = new[]
+        {
+            new RestParameterDescriptor("X-Trace", "header", false, "string", null, null),
+            new RestParameterDescriptor("x-trace", "header", false, "string", null, null)
+        };
+
+        Assert.Throws<ArgumentException>(() =>
+            new RestOperationDescriptor(
+                "GET", "/search", "search", null, null, parameters, null));
+    }
+
+    [Fact]
+    public void OperationDescriptorRequiresPathParametersToBeRequired()
+    {
+        var parameters = new[]
+        {
+            new RestParameterDescriptor("id", "path", false, "string", null, null)
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new RestOperationDescriptor(
+                "GET", "/users/{id}", "getUser", null, null, parameters, null));
+
+        Assert.Equal("Parameters", exception.ParamName);
+        Assert.Contains("must be required", exception.Message);
+    }
+
+    [Fact]
+    public void OperationWithExpressionRevalidatesParameterIdentity()
+    {
+        var operation = new RestOperationDescriptor(
+            "GET", "/search", "search", null, null,
+            [new RestParameterDescriptor("q", "query", false, "string", null, null)],
+            null);
+
+        Assert.Throws<ArgumentException>(() => operation with
+        {
+            Parameters =
+            [
+                new RestParameterDescriptor("q", "query", false, "string", null, null),
+                new RestParameterDescriptor("q", "header", false, "string", null, null)
+            ]
+        });
+    }
+
+    [Fact]
     public void ApiDescriptorRejectsDuplicateOperationIds()
     {
         var operations = new[]
