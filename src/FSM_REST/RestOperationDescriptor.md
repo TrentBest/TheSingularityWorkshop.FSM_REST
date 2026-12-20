@@ -12,7 +12,7 @@
 - Reject duplicate response status-code keys within one operation, using ordinal case-insensitive comparison. The same invariant is applied when a record `with` expression replaces the response collection.
 
 ## Boundaries
-This descriptor is not a runtime invocation, request, transport, or guarantee that the remote operation exists or is authorized. It preserves response status-code keys as supplied; it does not impose a format-specific grammar or validate runtime response bodies against declared schemas.
+This descriptor is not a runtime invocation, request, transport, or guarantee that the remote operation exists or is authorized. API-level route-template identity is enforced by [RestApiDescriptor](RestApiDescriptor.md), which treats parameter-name-only differences as the same route shape. It preserves response status-code keys as supplied; it does not impose a format-specific grammar or validate runtime response bodies against declared schemas.
 
 ## Source and verification
 - Source: [RestOperationDescriptor.cs](RestOperationDescriptor.cs)
