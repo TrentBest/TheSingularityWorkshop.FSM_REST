@@ -155,7 +155,12 @@ jobs:
           path: site/
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: >-
+      needs.build.result == 'success' &&
+      (
+        (github.event_name == 'push' && github.ref == 'refs/heads/development') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true)
+      )
     needs: build
     permissions:
       pages: write
