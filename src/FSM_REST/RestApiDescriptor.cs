@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace TheSingularityWorkshop.FSM_REST;
 
 /// <summary>Describes a REST API as a protocol-neutral collection of operations.</summary>
@@ -74,9 +72,9 @@ public sealed record RestApiDescriptor(
                     paramName);
             }
 
-            // Parameter names identify values, not distinct routes. Treat templates
-            // such as /users/{id} and /users/{userId} as the same route shape.
-            var template = Regex.Replace(operation.Path, @"\{[^{}]+\}", "{}");
+            // Validate the template while canonicalizing parameter names. A malformed
+            // brace sequence must not evade collision detection and fail only at invocation.
+            var template = NormalizeRouteTemplate(operation.Path, paramName);
             if (!routeTemplates.Add((operation.Method, template)))
             {
                 throw new ArgumentException(
@@ -87,6 +85,49 @@ public sealed record RestApiDescriptor(
 
         return snapshot;
     }
+
+    private static string NormalizeRouteTemplate(string path, string paramName)
+    {
+        var template = new System.Text.StringBuilder(path.Length);
+        var insideParameter = false;
+        var parameterLength = 0;
+
+        foreach (var character in path)
+        {
+            if (character == '{')
+            {
+                if (insideParameter)
+                    throw InvalidRouteTemplate(path, paramName);
+
+                insideParameter = true;
+                parameterLength = 0;
+                continue;
+            }
+
+            if (character == '}')
+            {
+                if (!insideParameter || parameterLength == 0)
+                    throw InvalidRouteTemplate(path, paramName);
+
+                insideParameter = false;
+                template.Append("{}");
+                continue;
+            }
+
+            if (insideParameter)
+                parameterLength++;
+            else
+                template.Append(character);
+        }
+
+        if (insideParameter)
+            throw InvalidRouteTemplate(path, paramName);
+
+        return template.ToString();
+    }
+
+    private static ArgumentException InvalidRouteTemplate(string path, string paramName) =>
+        new($"Operation path contains a malformed route parameter template: '{path}'.", paramName);
 
     private static string RequireText(string value, string paramName)
     {
