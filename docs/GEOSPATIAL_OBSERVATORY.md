@@ -29,6 +29,13 @@ The experience must distinguish measured or published source data from derived g
 - No ship or aircraft observation is navigation-grade. Feeds can be delayed, incomplete, misreported or absent.
 - OpenStreetMap can be a useful vector context source, but public Overpass servers are shared community infrastructure and have usage policies. Do not build a high-frequency production dependency on a public community endpoint.
 
+
+### First concrete regional candidate: King County 2021 3DEP lidar
+
+A real high-detail candidate now exists in the Puget Sound region: the USGS 3DEP King County, Washington 2021 lidar deliveries. The published technical reports identify classified LAS 1.4 point clouds and 1.5-foot GeoTIFF products, including hydroflattened bare-earth DEMs and maximum-surface-height DSMs. The reports specify Washington State Plane North, NAD83 (2011), NAVD88 (GEOID18), and U.S. survey feet. See the [Delivery 1 technical report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_2_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_1_Technical_Data_Report_REV20220913%20-%20signed.pdf) and [Delivery 2 technical report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_3_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_2_Technical_Data_Report.pdf).
+
+This is a **candidate, not yet a selected tile**. Before downloading or claiming coverage, intersect the actual delivery/tile footprints with the chosen Puget Sound AOI, confirm downloadable product URLs and file sizes through TNM Access/LidarExplorer, and preserve each tile's own metadata. Its vertical datum and feet units must not be silently mixed with another county's products or with NOAA bathymetry. A separate NOAA metadata record also describes the King County DEM and its source classification/limitations: https://www.fisheries.noaa.gov/inport/item/78465.
+
 ## Data contract: preserve the observation, not just its coordinates
 
 Every acquired item should retain:
