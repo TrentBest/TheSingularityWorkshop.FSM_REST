@@ -52,6 +52,7 @@ jobs:
           test -s site/composition.html
           test -s site/evidence.html
           test -s site/storybuilder.html
+          test -s site/observatory.html
           test -s site/stations.css
           test -s site/arrival.js
           node --check site/arrival.js
