@@ -34,6 +34,18 @@ The experience must distinguish measured or published source data from derived g
 
 A real high-detail candidate now exists in the Puget Sound region: the USGS 3DEP King County, Washington 2021 lidar deliveries. The published technical reports identify classified LAS 1.4 point clouds and 1.5-foot GeoTIFF products, including hydroflattened bare-earth DEMs and maximum-surface-height DSMs. The reports specify Washington State Plane North, NAD83 (2011), NAVD88 (GEOID18), and U.S. survey feet. See the [Delivery 1 technical report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_2_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_1_Technical_Data_Report_REV20220913%20-%20signed.pdf) and [Delivery 2 technical report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_3_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_2_Technical_Data_Report.pdf).
 
+
+
+### Reproducible TNM discovery request (catalog query, not a verified result)
+
+The TNM Access dataset catalogue identifies the source collection as **Lidar Point Cloud (LPC)** and lists LAS/LAZ as its downloadable formats. A small Seattle/Elliott Bay search window can be tested with this bounded request:
+
+```text
+https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-122.36,47.58,-122.34,47.60&datasets=Lidar%20Point%20Cloud%20%28LPC%29&prodFormats=LAS%2CLAZ&max=50&outputFormat=JSON
+```
+
+The bounding box is a deliberately small discovery window, not a claim that a tile intersects it. The request still needs to be executed and its returned product footprints, dates, quality level, CRS, download URL and byte size inspected before choosing a tile. If it returns no matching LAS/LAZ products, widen or move the AOI only after checking the 3DEP index footprints; do not silently substitute a different dataset. The live catalogue entry point is [TNM Access API](https://tnmaccess.nationalmap.gov/api/v1/docs), and the USGS [LidarExplorer/download guidance](https://www.usgs.gov/the-national-map-data-delivery/gis-data-download) explains footprint, quality-level and download-size discovery.
+
 This is a **candidate, not yet a selected tile**. Before downloading or claiming coverage, intersect the actual delivery/tile footprints with the chosen Puget Sound AOI, confirm downloadable product URLs and file sizes through TNM Access/LidarExplorer, and preserve each tile's own metadata. Its vertical datum and feet units must not be silently mixed with another county's products or with NOAA bathymetry. A separate NOAA metadata record also describes the King County DEM and its source classification/limitations: https://www.fisheries.noaa.gov/inport/item/78465.
 
 ## Data contract: preserve the observation, not just its coordinates
