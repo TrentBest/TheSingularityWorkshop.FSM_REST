@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A source-backed geospatial observatory concept: USGS terrain, NOAA vessel observations, aircraft tracking, and Workshop ownership boundaries.">
+  <title>Geospatial Observatory — FSM_REST</title>
+  <link rel="stylesheet" href="stations.css">
+  <style>
+    .observatory-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;padding:clamp(22px,4vw,48px);background:radial-gradient(ellipse at 72% 42%,#1d5660 0,transparent 48%),linear-gradient(135deg,#0b1a23,#102c38 60%,#0a1720)}
+    .observatory-hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#83d8ca22 1px,transparent 1px),linear-gradient(90deg,#83d8ca22 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,#000)}
+    .observatory-hero>*{position:relative;z-index:1}.observatory-hero h1{max-width:850px;font-size:clamp(2.4rem,6vw,5rem);line-height:.98;letter-spacing:-.055em;margin:16px 0}.observatory-hero h1 em{color:var(--mint);font-style:normal}.observatory-hero .lede{max-width:760px}
+    .status-note{display:inline-flex;align-items:center;gap:8px;border:1px solid #b98c50;border-radius:999px;padding:6px 11px;color:#f0c88e;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.scope-grid article{border:1px solid var(--line);background:#10232d;padding:17px;border-radius:6px}.scope-grid strong{display:block;color:var(--mint);font-size:1.1rem}.scope-grid p{margin:7px 0 0;color:var(--muted);font-size:.88rem}
+    .provider-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:18px 0}.provider-table th,.provider-table td{border-bottom:1px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top}.provider-table th{color:var(--mint);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}.provider-table td:first-child{font-weight:800;white-space:nowrap}.provider-table small{color:var(--muted)}
+    .pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}.pipeline div{border:1px solid var(--line);background:#10232d;padding:13px;border-radius:5px;min-height:100px}.pipeline b{display:block;color:var(--mint);margin-bottom:5px}.pipeline span{font-size:.82rem;color:var(--muted)}
+    .truth-box{border-left:3px solid var(--amber);background:#1b2429;padding:14px 17px;margin:20px 0;color:#d5dfe3}.truth-box strong{color:#f1c98f}
+    .section-copy{max-width:900px}.section-copy h2{font-size:1.6rem;margin:30px 0 8px}.section-copy p,.section-copy li{color:#c1cdd3}.section-copy li{margin:7px 0}
+    @media(max-width:760px){.scope-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.provider-table{display:block;overflow-x:auto}.provider-table td:first-child{white-space:normal}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="./">THE SINGULARITY WORKSHOP <span>/ GEOSPATIAL OBSERVATORY</span></a>
+    <nav class="toplinks" aria-label="Workshop navigation">
+      <a href="./">Capability Exchange</a>
+      <a href="operation.html">Operation Lab</a>
+      <a href="composition.html">Provider Hall</a>
+      <a href="evidence.html">Evidence Bench</a>
+    </nav>
+  </header>
+  <main class="stage">
+    <section class="station">
+      <div class="observatory-hero">
+        <div class="kicker">A real-world consumer for composable capabilities</div>
+        <span class="status-note">Research / fixture phase · no live feeds connected</span>
+        <h1>Earth, observed in <em>layers.</em></h1>
+        <p class="lede">A source-backed terrain surface. Coastlines and water. Ships moving across the sound. Aircraft crossing the sky. Each observation carries its source, timestamp, precision and uncertainty into one explorable world.</p>
+        <div class="actions">
+          <a class="action" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/24">Follow implementation issue #24 ↗</a>
+          <a class="action secondary" href="../docs/GEOSPATIAL_OBSERVATORY.md">Read provider and ownership plan</a>
+        </div>
+      </div>
+      <div class="scope-grid" aria-label="Initial data layers">
+        <article><strong>USGS 3DEP</strong><p>Bare-earth elevation, source lidar and product metadata. Use the best tile actually available for the chosen bounds.</p></article>
+        <article><strong>NOAA AIS</strong><p>Historical vessel positions for deterministic replay; a live feed is a separate provider and terms decision.</p></article>
+        <article><strong>ADS-B</strong><p>Aircraft positions with source age and ADS-B / MLAT / TIS-B provenance where available.</p></article>
+      </div>
+      <div class="truth-box"><strong>Truth boundary:</strong> this station is an architecture and provider-research preview, not a live map. It makes no network requests, displays no current traffic, and does not claim that the Workshop has already built a terrain mesh or browser 3D renderer.</div>
+      <div class="section-copy">
+        <h2>What we can actually obtain</h2>
+        <table class="provider-table">
+          <thead><tr><th>Layer</th><th>Candidate source</th><th>Reality check</th></tr></thead>
+          <tbody>
+            <tr><td>Terrain</td><td><a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a> · <a href="https://tnmaccess.nationalmap.gov/api/v1/">TNM Access API</a> · <a href="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer">3DEP ImageServer</a></td><td>DEM, source lidar and DSM are different products. Coverage and resolution vary by tile; preserve vertical datum, CRS, quality and source date.</td></tr>
+            <tr><td>Ships / replay</td><td><a href="https://coast.noaa.gov/accessais/">NOAA MarineCadastre AccessAIS</a></td><td>U.S. coastal AIS positions at one-minute intervals; CSV/GeoParquet; quarterly additions. Excellent replay source, not a live feed.</td></tr>
+            <tr><td>Ships / fresh feed</td><td><a href="https://www.aishub.net/api">AISHub</a></td><td>Requires a qualifying receiver station that contributes its own feed; at most one API request per minute; not for navigation.</td></tr>
+            <tr><td>Aircraft</td><td><a href="https://www.adsb.lol/docs/open-data/api">adsb.lol</a></td><td>Public API and daily archive under ODbL 1.0. No-key request limits; coverage depends on volunteer receivers.</td></tr>
+            <tr><td>Aircraft / research</td><td><a href="https://openskynetwork.github.io/opensky-api/rest.html">OpenSky Network</a></td><td>Useful state-vector/track API, but ordinary free use is personal/non-profit; commercial use needs consent.</td></tr>
+          </tbody>
+        </table>
+        <h2>One world, separate responsibilities</h2>
+        <div class="pipeline">
+          <div><b>1 · FSM_REST</b><span>Capability recipes, request binding, transport and response metadata.</span></div>
+          <div><b>2 · Host adapters</b><span>Credentials, bounded downloads, stream lifecycle, caching and provider policy.</span></div>
+          <div><b>3 · Physics + Renderer</b><span>Physical surface truth and observer-relative representation selection.</span></div>
+          <div><b>4 · Visualize</b><span>Mesh/raster realization and presentation through the selected host.</span></div>
+        </div>
+        <ul>
+          <li>Large GeoTIFF/LAZ/point-cloud payloads and persistent feeds do not belong in FSM_REST's current string-body contract. <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/13">Issue #13</a> owns the separate streaming/binary design.</li>
+          <li>Terrain elevation is not bathymetry. Land DEMs and seabed data need an explicit vertical datum and seam.</li>
+          <li>Aircraft altitude references and vessel position reports are not interchangeable with terrain height or verified truth.</li>
+          <li>Stale, missing, out-of-order and partial observations remain visible as such. Do not fill gaps with invented data.</li>
+        </ul>
+        <h2>First proof</h2>
+        <p>Start with one bounded USGS terrain product, a NOAA historical vessel slice and a small aircraft replay fixture. Validate source metadata and coordinates, derive geometry in Physics, preserve source revisions through Renderer, then feed Visualize. A deterministic CPU/reference result comes before live polling or browser/GPU claims.</p>
+        <p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/24">Implementation issue #24 ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/57">Physics terrain #57 ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer/issues/40">Renderer geometry #40 ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/42">Visualize mesh #42 ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/62">Browser 3D #62 ↗</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="bottombar">
+    <span>FSM_REST · Geospatial Observatory · researched, not yet connected</span>
+    <span><a href="./">Return to Capability Exchange ↗</a></span>
+  </footer>
+</div>
+</body>
+</html>
