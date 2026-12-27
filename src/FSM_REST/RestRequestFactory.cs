@@ -151,6 +151,11 @@ public static class RestRequestFactory
             if (!IsHttpToken(header.Key))
                 throw new ArgumentException($"Invalid HTTP header name '{header.Key}'.", nameof(headers));
 
+            if (header.Value is null)
+                throw new ArgumentException(
+                    $"HTTP header '{header.Key}' must have a non-null value.",
+                    nameof(headers));
+
             if (header.Value.Any(character =>
                     character is '\r' or '\n' ||
                     (char.IsControl(character) && character != '\t')))
