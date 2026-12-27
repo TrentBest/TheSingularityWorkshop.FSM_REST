@@ -117,6 +117,27 @@ public sealed class RestTransportTests
     }
 
     [Fact]
+    public void RequestFactoryRejectsNullAdditionalHeaderValues()
+    {
+        var operation = new RestOperationDescriptor(
+            "GET",
+            "/items",
+            "getItems",
+            null,
+            null,
+            Array.Empty<RestParameterDescriptor>(),
+            null);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            RestRequestFactory.Create(
+                operation,
+                new Uri("https://example.test/v1"),
+                headers: new Dictionary<string, string> { ["X-Null"] = null! }));
+
+        Assert.Contains("non-null value", exception.Message);
+    }
+
+    [Fact]
     public async Task HttpClientTransportExecutesRequestAndCapturesResponse()
     {
         var handler = new StubHandler(request =>
