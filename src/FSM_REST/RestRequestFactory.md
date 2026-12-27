@@ -6,7 +6,7 @@
 ## Responsibilities
 - Accept an operation plus values or an existing `RestOperationBinding`.
 - Validate the base API URI, HTTP method token, relative operation path, and required inputs.
-- Reject absolute/network paths, query/fragment-bearing paths, and literal or percent-encoded dot segments that could escape the API base path.
+- Reject absolute/network paths, raw backslashes, query/fragment-bearing paths, and literal or percent-encoded dot segments that could escape or ambiguously redirect resolution away from the API base path.
 - Apply supported path, query, header, and cookie parameter behavior as implemented.
 - Treat a missing key and a `null` value as absent; required parameters fail when absent.
 - Preserve explicit empty query/header/cookie values, while rejecting empty path values.
