@@ -6,7 +6,7 @@ on:
       - development
     paths:
       - ".github/workflows/tnm-lidar-discovery.yml"
-      - "scripts/discover_tnm_lidar.py"
+      - "scripts/discover_tnm_lidar.py"\n      - "scripts/discover_3dep_lidar_index.py"\n      - "scripts/tests/test_discover_3dep_lidar_index.py"
   workflow_dispatch:
     inputs:
       bbox:
@@ -56,5 +56,38 @@ jobs:
         with:
           name: tnm-lidar-discovery-${{ github.run_id }}
           path: artifacts/tnm-lidar-discovery/
+          if-no-files-found: error
+          retention-days: 14
+
+  discover-3dep-index:
+    # Independent source path: run even when TNM is unavailable or returns an error.
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check out development source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Test bounded provider discovery
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
+
+      - name: Query independent 3DEP lidar footprint index
+        run: |
+          bbox="${TNM_BBOX:--122.36,47.58,-122.34,47.60}"
+          max_results="${TNM_MAX_RESULTS:-50}"
+          python3 scripts/discover_3dep_lidar_index.py \\
+            --bbox="$bbox" \\
+            --max-results "$max_results"
+        env:
+          TNM_BBOX: ${{ inputs.bbox }}
+          TNM_MAX_RESULTS: ${{ inputs.max_results }}
+
+      - name: Upload 3DEP index evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: 3dep-index-discovery-${{ github.run_id }}
+          path: artifacts/3dep-index-discovery/
           if-no-files-found: error
           retention-days: 14
