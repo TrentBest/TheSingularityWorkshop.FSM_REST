@@ -9,6 +9,14 @@
 
 > **Sith policy:** the desired steady state is exactly `development` + `master`. `development` is active source; `master` is the released baseline. Branch deletion remains owner-controlled. No branch was deleted or rewritten during this audit.
 
+## Current status addendum — 2026-12-26
+
+This ledger's branch comparisons and historical sections below are pinned snapshots, not live CI assertions. The live branch inventory was re-queried on 2026-12-26 and still contains exactly five branches: `development`, `master`, `chore/net10-dependency-alignment`, `docs/rest-textbook-theory`, and `release-prep/fsm-rest-1.0.0`. Sith Policy remains non-compliant until the three extra branches are reconciled and the owner authorizes cleanup. No branch was deleted or rewritten; `master` remains untouched.
+
+The previously recorded Pages deploy is no longer the current deployment state: the Observatory has since deployed successfully from `development` (Pages run #222, build and deploy jobs succeeded). The package validation and CiAi evidence runs recorded with that deployment also succeeded; Sith Policy failed only on the five-branch rule. See [the current Observatory station](https://trentbest.github.io/TheSingularityWorkshop.FSM_REST/observatory.html) and [issue #24's latest verification note](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/issues/24#issuecomment-7901864750).
+
+A metadata-only TNM discovery script and isolated Actions workflow are now being added on `development`. Until an actual workflow artifact contains a catalogue response, the Elliott Bay query remains an unverified discovery recipe—not evidence of an intersecting lidar tile. This workflow does not publish Pages or download large terrain files. NuGet remains frozen; no package was published.
+
 ## Live inventory and exact comparisons
 
 GitHub's live branch inventory returns five branches: `chore/net10-dependency-alignment`, `development`, `docs/rest-textbook-theory`, `master`, and `release-prep/fsm-rest-1.0.0`. The exact-two-branch Sith policy is therefore **NON-COMPLIANT**. Comparisons below are pinned to the exact development SHA above; subsequent documentation and Pages commits do not change the branch inventory; ahead/behind counts remain pinned to this comparison base. Branch deletion remains an owner action.
