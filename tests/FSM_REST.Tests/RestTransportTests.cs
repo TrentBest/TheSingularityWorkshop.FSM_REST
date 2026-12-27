@@ -84,6 +84,9 @@ public sealed class RestTransportTests
     [InlineData("//evil.example/items")]
     [InlineData("/items?raw=1")]
     [InlineData("/items#fragment")]
+    [InlineData(@"\\evil.example/items")]
+    [InlineData(@"\evil.example/items")]
+    [InlineData(@"/items\..\admin")]
     public void RequestFactoryRejectsMalformedOrNonRelativeOperationPaths(string path)
     {
         var operation = new RestOperationDescriptor(
