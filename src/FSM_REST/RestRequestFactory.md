@@ -11,6 +11,7 @@
 - Treat a missing key and a `null` value as absent; required parameters fail when absent.
 - Preserve explicit empty query/header/cookie values, while rejecting empty path values.
 - Reject unsupported locations, invalid names, duplicate/ambiguous parameter names, and runtime values whose keys are not declared by the operation.
+- Reject path-parameter values equal to `.` or `..`; URI escaping does not neutralize dot-segment normalization, which could otherwise move the resolved URI outside the configured base path.
 - Percent-encode query plus signs as `%2B`; the current model does not support array or repeated parameter values.
 - Enforce a declared request body's requiredness: `null` is absent; an empty string is an explicitly supplied body.
 - When a body is present, validate its effective content type against the descriptor's media types. If omitted, the built-in HTTP transport's `application/json` default is used for validation; exact media types, `type/*`, and `*/*` are supported.
