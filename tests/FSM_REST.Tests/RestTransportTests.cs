@@ -93,6 +93,29 @@ public sealed class RestTransportTests
             RestRequestFactory.Create(operation, new Uri("https://example.test/v1")));
     }
 
+    [Theory]
+    [InlineData(".")]
+    [InlineData("..")]
+    public void RequestFactoryRejectsDotSegmentPathParameterValues(string value)
+    {
+        var operation = new RestOperationDescriptor(
+            "GET",
+            "/{id}/items",
+            "getItems",
+            null,
+            null,
+            [new RestParameterDescriptor("id", "path", true, "string", null, null)],
+            null);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            RestRequestFactory.Create(
+                operation,
+                new Uri("https://example.test/api/v1"),
+                new Dictionary<string, string?> { ["id"] = value }));
+
+        Assert.Contains("dot segment", exception.Message);
+    }
+
     [Fact]
     public async Task HttpClientTransportExecutesRequestAndCapturesResponse()
     {
