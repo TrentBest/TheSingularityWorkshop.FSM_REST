@@ -1,6 +1,12 @@
 name: Discover USGS 3DEP lidar products
 
 on:
+  push:
+    branches:
+      - development
+    paths:
+      - ".github/workflows/tnm-lidar-discovery.yml"
+      - "scripts/discover_tnm_lidar.py"
   workflow_dispatch:
     inputs:
       bbox:
