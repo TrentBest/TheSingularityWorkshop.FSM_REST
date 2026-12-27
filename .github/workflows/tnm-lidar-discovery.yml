@@ -39,9 +39,11 @@ jobs:
 
       - name: Query bounded TNM lidar catalogue
         run: |
+          bbox="${TNM_BBOX:--122.36,47.58,-122.34,47.60}"
+          max_results="${TNM_MAX_RESULTS:-50}"
           python3 scripts/discover_tnm_lidar.py \
-            --bbox "$TNM_BBOX" \
-            --max-results "$TNM_MAX_RESULTS"
+            --bbox "$bbox" \
+            --max-results "$max_results"
         env:
           TNM_BBOX: ${{ inputs.bbox }}
           TNM_MAX_RESULTS: ${{ inputs.max_results }}
