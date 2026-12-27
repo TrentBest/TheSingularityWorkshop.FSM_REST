@@ -37,6 +37,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test bounded TNM lidar discovery
+        run: python3 -m unittest discover -s scripts/tests -v
+
       - name: Query bounded TNM lidar catalogue
         run: |
           bbox="${TNM_BBOX:--122.36,47.58,-122.34,47.60}"

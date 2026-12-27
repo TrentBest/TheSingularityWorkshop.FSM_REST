@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -18,6 +19,7 @@ from urllib.request import Request, urlopen
 ENDPOINT = "https://tnmaccess.nationalmap.gov/api/v1/products"
 DEFAULT_BBOX = "-122.36,47.58,-122.34,47.60"
 MAX_RESPONSE_BYTES = 10 * 1024 * 1024
+MAX_ATTEMPTS = 3
 
 
 def parse_bbox(value: str) -> tuple[float, float, float, float]:
@@ -68,16 +70,41 @@ def main() -> int:
         "User-Agent": "TheSingularityWorkshop-FSM_REST-TNM-Discovery/1.0",
     })
 
+    response = None
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            response = urlopen(request, timeout=35)
+            break
+        except HTTPError as exc:
+            retryable = exc.code == 429 or 500 <= exc.code <= 599
+            if not retryable or attempt == MAX_ATTEMPTS - 1:
+                print(f"TNM catalogue returned HTTP {exc.code}: {exc.reason}", file=sys.stderr)
+                return 2
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = min(15.0, max(0.0, float(retry_after))) if retry_after else 2 ** attempt
+            except ValueError:
+                delay = 2 ** attempt
+            print(f"TNM catalogue returned HTTP {exc.code}; retrying in {delay:g}s "
+                  f"({attempt + 1}/{MAX_ATTEMPTS - 1})", file=sys.stderr)
+            time.sleep(delay)
+        except (URLError, TimeoutError) as exc:
+            if attempt == MAX_ATTEMPTS - 1:
+                print(f"TNM catalogue request failed after {MAX_ATTEMPTS} attempts: {exc}",
+                      file=sys.stderr)
+                return 2
+            delay = 2 ** attempt
+            print(f"TNM catalogue request failed; retrying in {delay}s "
+                  f"({attempt + 1}/{MAX_ATTEMPTS - 1}): {exc}", file=sys.stderr)
+            time.sleep(delay)
+
     try:
-        with urlopen(request, timeout=35) as response:
+        with response:
             status = response.status
             body = response.read(MAX_RESPONSE_BYTES + 1)
             content_type = response.headers.get("Content-Type", "")
-    except HTTPError as exc:
-        print(f"TNM catalogue returned HTTP {exc.code}: {exc.reason}", file=sys.stderr)
-        return 2
     except (URLError, TimeoutError) as exc:
-        print(f"TNM catalogue request failed: {exc}", file=sys.stderr)
+        print(f"TNM catalogue response could not be read: {exc}", file=sys.stderr)
         return 2
 
     if len(body) > MAX_RESPONSE_BYTES:
