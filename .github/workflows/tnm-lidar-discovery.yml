@@ -1,0 +1,49 @@
+name: Discover USGS 3DEP lidar products
+
+on:
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: "West, south, east, north in decimal degrees (defaults to Elliott Bay)"
+        required: false
+        default: "-122.36,47.58,-122.34,47.60"
+        type: string
+      max_results:
+        description: "Maximum catalogue records (1–100)"
+        required: true
+        default: "50"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fsm-rest-tnm-lidar-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check out development source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Query bounded TNM lidar catalogue
+        run: |
+          python3 scripts/discover_tnm_lidar.py \
+            --bbox "$TNM_BBOX" \
+            --max-results "$TNM_MAX_RESULTS"
+        env:
+          TNM_BBOX: ${{ inputs.bbox }}
+          TNM_MAX_RESULTS: ${{ inputs.max_results }}
+
+      - name: Upload catalogue evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: tnm-lidar-discovery-${{ github.run_id }}
+          path: artifacts/tnm-lidar-discovery/
+          if-no-files-found: error
+          retention-days: 14
