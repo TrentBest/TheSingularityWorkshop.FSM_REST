@@ -79,6 +79,7 @@ public static class RestRequestFactory
             throw new ArgumentException("The REST operation path must not be empty.", nameof(operation));
 
         if (operation.Path.Contains('?') || operation.Path.Contains('#') ||
+            operation.Path.Contains('\\\\') ||
             operation.Path.StartsWith("//", StringComparison.Ordinal) ||
             System.Text.RegularExpressions.Regex.IsMatch(
                 operation.Path, @"^[A-Za-z][A-Za-z0-9+.-]*:") ||
