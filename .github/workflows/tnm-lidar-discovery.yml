@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Test bounded TNM lidar discovery
-        run: python3 -m unittest discover -s scripts/tests -v
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
 
       - name: Query bounded TNM lidar catalogue
         run: |
