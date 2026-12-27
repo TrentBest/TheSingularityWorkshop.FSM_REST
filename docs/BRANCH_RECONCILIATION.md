@@ -117,3 +117,11 @@ Coordinator decision: [StoryBuilder #21 comment](https://github.com/TrentBest/St
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop avatar" width="200" /></p>
+\n
+## Verified 3DEP lidar catalogue discovery — 2026-12-27
+
+Actions run [#9](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52056820957) completed successfully on development SHA `eadeb5b89a34c9a147ba31e38556bc412d53a9ed`. Both TNM and independent Elevation Index jobs passed, including both shared Python test-suite runs. TNM returned six LAZ records for King County 2021 work unit `WA_KingCo_1_2021` whose published bounding boxes intersect the bounded Elliott Bay AOI; the matching 3DEP layer-8 project polygon also intersects it. The index reports QL1, collection 2021-04-01 through 2021-04-24, EPSG:6597 / EPSG:6360 and GEOID18. The six catalogue records total 343,549,631 bytes. Exact record details, bounds, source IDs and URLs are preserved in the run artifacts.
+
+The USGS project and delivery reports identify NAD83 (2011) / Washington State Plane North, NAVD88 (GEOID18), U.S. survey feet, classified LAS 1.4 returns, and 1.5-foot DEM products. This confirms regional source availability, not a selected or validated terrain tile. No LAZ/GeoTIFF was downloaded. Per-tile geometry, LAZ header/WKT, classes, density and checksums remain gates before choosing the first source tile. The 1.5-foot value is DEM ground-sample distance, not point-cloud spacing. See [the Observatory source record](GEOSPATIAL_OBSERVATORY.md#verified-bounded-discovery-result--2026-12-27).
+
+The TNM job initially encountered repeated HTTP 504s, but the bounded request later succeeded on run #9. The independent 3DEP path remains useful corroboration and an alternate discovery route, not a merged or relabelled TNM source. NuGet remains frozen; no package was published. `master` remains untouched; branch inventory and owner-controlled cleanup are unchanged.
