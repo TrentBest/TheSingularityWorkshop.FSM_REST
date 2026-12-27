@@ -511,6 +511,27 @@ public sealed class RestTransportTests
     }
 
     [Fact]
+    public async Task TransportDisposalDoesNotAbortActiveSendThroughCallerOwnedClient()
+    {
+        var handler = new GatedHandler();
+        using var client = new HttpClient(handler);
+        var transport = new HttpClientRestTransport(client);
+
+        var send = transport.SendAsync(
+            new RestRequest("GET", new Uri("https://example.test/active-send")));
+
+        await handler.SendStarted;
+        transport.Dispose();
+        handler.Complete();
+
+        var response = await send;
+
+        Assert.Equal((int)HttpStatusCode.OK, response.StatusCode);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => transport.SendAsync(
+            new RestRequest("GET", new Uri("https://example.test/after-dispose"))));
+    }
+
+    [Fact]
     public void TransportConcurrentDisposeIsIdempotent()
     {
         var handler = new TrackingHandler();
@@ -738,6 +759,27 @@ public sealed class RestTransportTests
     }
 
 
+
+    private sealed class GatedHandler : HttpMessageHandler
+    {
+        private readonly TaskCompletionSource _sendStarted =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<HttpResponseMessage> _response =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task SendStarted => _sendStarted.Task;
+
+        public void Complete() =>
+            _response.TrySetResult(new HttpResponseMessage(HttpStatusCode.OK));
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            _sendStarted.TrySetResult();
+            return await _response.Task.WaitAsync(cancellationToken);
+        }
+    }
 
     private sealed class TrackingHandler : HttpMessageHandler
     {
