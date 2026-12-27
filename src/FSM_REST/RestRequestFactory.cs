@@ -185,6 +185,12 @@ public static class RestRequestFactory
                         throw new ArgumentException(
                             $"Path parameter '{parameter.Name}' must not be empty.",
                             nameof(binding));
+                    // Escaping a dot segment does not make it safe: Uri canonicalization
+                    // still treats "." and ".." as path navigation when resolving the URI.
+                    if (value is "." or "..")
+                        throw new ArgumentException(
+                            $"Path parameter '{parameter.Name}' must not be a dot segment.",
+                            nameof(binding));
                     path = path.Replace(
                         "{" + parameter.Name + "}",
                         Uri.EscapeDataString(value),
