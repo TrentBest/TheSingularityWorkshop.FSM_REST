@@ -1,4 +1,4 @@
-"""Offline tests for the bounded FRA NARN discovery helper."""
+""""Offline tests for the bounded FRA NARN discovery helper."""
 from __future__ import annotations
 
 import unittest
@@ -18,7 +18,7 @@ class QueryTests(unittest.TestCase):
         with self.assertRaises(Exception):
             narn.parse_bbox("-119.5,39.9,-121.8,38.4")
         with self.assertRaises(Exception):
-            narn.parse_bbox("-181,38, -119,40")
+            narn.parse_bbox("-181,38,-119,40")
 
     def test_query_requests_source_geometry_and_network_identity(self):
         url = narn.build_query((-121.8, 38.4, -119.5, 39.9), 250)
@@ -42,7 +42,10 @@ class QueryTests(unittest.TestCase):
     def test_extracts_only_arcgis_feature_records(self):
         payload = {
             "features": [
-                {"attributes": {"FRAARCID": 123}, "geometry": {"paths": [[[0, 0], [1, 1]]]},
+                {
+                    "attributes": {"FRAARCID": 123},
+                    "geometry": {"paths": [[[0, 0], [1, 1]]]},
+                },
                 "invalid",
             ]
         }
