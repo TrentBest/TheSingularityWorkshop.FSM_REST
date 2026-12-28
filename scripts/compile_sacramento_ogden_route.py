@@ -10,9 +10,6 @@ from pathlib import Path
 import sys
 
 from compile_sacramento_reno_route import (
-    END as SAC_RENO_END,
-    START as SAC_RENO_START,
-    VISTAS as SAC_RENO_VISTAS,
     _candidate_edges,
     _nearest_node,
     compile_route,
@@ -170,7 +167,7 @@ def main() -> int:
         args.output_dir.mkdir(parents=True, exist_ok=True)
         diagnostics = summarize_network(discovery)
         (args.output_dir / "network-diagnostics.json").write_text(
-            json.dumps(diagnostics, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(diagnostics, indent=2) + "\n", encoding="utf-8"
         )
         route = compile_route(
             discovery,
