@@ -163,6 +163,11 @@ def main() -> int:
     evidence = {
         "schema": "fsm-rest.usgs-3dep-terrain-export.v1",
         "provider": "USGS 3D Elevation Program",
+        "corridorId": "sacramento-ogden-central-corridor",
+        "routeId": "sacramento-ogden-up-freight-candidate",
+        "routeMeasureWindowKm": [160.68371587392565, 170.33427968251422],
+        "routeReference": "FRA North American Rail Network UP-primary-owner candidate; infrastructure reference only",
+        "routeOverlayArtifact": "donner-summit-route-segment.v1.json",
         "service": IMAGE_SERVER,
         "retrievedUtc": retrieved,
         "requestUrl": request_url,
@@ -185,6 +190,7 @@ def main() -> int:
         "evidenceClass": "bounded-usgs-3dep-multiresolution-dem-service-export",
         "nativeSourceResolution": "not inferred from requested output dimensions; inspect returned GeoTIFF/source metadata",
         "verticalDatumAndUnits": "must be read from returned GeoTIFF/service source metadata before Physics ingestion",
+        "terrainUseStatus": "acquired-raster-requires-geotiff-metadata-validation-before-Physics-ingestion",
         "limitations": [
             "This is a dynamic service export, not the original source DEM or lidar point cloud.",
             "Requested pixel dimensions do not prove native source resolution.",
