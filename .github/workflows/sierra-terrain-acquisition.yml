@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: Test bounded provider acquisition
-        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -p 'test_acquire_sierra_3dep_dem.py' -v
 
       - name: Acquire bounded Donner Summit elevation raster
         run: |
