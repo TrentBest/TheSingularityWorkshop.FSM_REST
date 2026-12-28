@@ -52,12 +52,33 @@ jobs:
             --max-results 2000 \
             --output-dir artifacts/sacramento-ogden/aoi-03-winnemucca-elko
 
-      - name: Query Elko to Ogden source network
+      - name: Query Elko to Wells source network
         run: |
           python3 scripts/discover_fra_narn.py \
-            --bbox "-115.0,39.2,-111.2,42.0" \
+            --bbox "-116.0,40.2,-114.3,41.8" \
             --max-results 2000 \
-            --output-dir artifacts/sacramento-ogden/aoi-04-elko-ogden
+            --output-dir artifacts/sacramento-ogden/aoi-04-elko-wells
+
+      - name: Query Wells to Wendover source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-115.2,40.5,-113.5,41.8" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-05-wells-wendover
+
+      - name: Query Wendover to Salt Lake source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-114.5,40.5,-111.8,41.8" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-06-wendover-salt-lake
+
+      - name: Query Salt Lake to Ogden source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-112.4,40.5,-111.2,41.8" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-07-salt-lake-ogden
 
       - name: Compile connected Sacramento to Ogden path
         run: |
@@ -65,7 +86,10 @@ jobs:
             --discovery artifacts/sacramento-ogden/aoi-01-sacramento-reno/rail-lines-response.json \
             --discovery artifacts/sacramento-ogden/aoi-02-reno-winnemucca/rail-lines-response.json \
             --discovery artifacts/sacramento-ogden/aoi-03-winnemucca-elko/rail-lines-response.json \
-            --discovery artifacts/sacramento-ogden/aoi-04-elko-ogden/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-04-elko-wells/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-05-wells-wendover/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-06-wendover-salt-lake/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-07-salt-lake-ogden/rail-lines-response.json \
             --output-dir artifacts/sacramento-ogden/compiled
 
       - name: Upload source AOIs and full corridor geometry
