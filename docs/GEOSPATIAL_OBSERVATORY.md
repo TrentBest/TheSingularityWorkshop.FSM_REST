@@ -133,3 +133,47 @@ The current FSM_REST RestRequest.Body and RestResponse.Body are strings. Do not 
 ## Current truth
 
 This page is a researched provider/architecture plan. It does not claim that FSM_REST currently downloads 3DEP tiles, consumes AIS/ADS-B feeds, transforms coordinate systems, builds terrain meshes, or presents a live 3D world. Those capabilities must be implemented and tested in their owning repositories. No NuGet package is published by this work.
+
+
+## Sacramento–Ogden railroad corridor consumer
+
+**Consumer:** [Experiences #105 — live railroad digital twin, multi-scale navigation, and named vistas](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/105).  
+**Player-facing priority:** [Experiences #98 — true FPS, cab views and living terrain](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/98).
+
+The Puget Sound AOI above remains a useful independent geospatial proving region. It is not the railroad destination. The railroad's first bounded terrain/route slice is Sacramento → Donner Summit → Reno, then the corridor expands eastward through Nevada and Utah toward Ogden.
+
+### Rail infrastructure source
+
+The Federal Railroad Administration identifies itself as the authoritative federal source for U.S. passenger and freight rail network geospatial data and publishes the North American Rail Network (NARN) lines and nodes through BTS/NTAD. The NARN line layer is polyline geometry in EPSG:4326, was updated on 2026-10-19, and exposes stable FRA arc IDs, from/to node IDs, right-of-way responsibility fields, trackage rights, subdivision/branch names, passenger/STRACNET flags, track counts, and segment lengths. FRA describes the U.S. data as 1:24,000 or better and states that the dataset is public-domain/unrestricted.
+
+- FRA GIS source guide: https://railroads.fra.dot.gov/rail-network-development/maps-and-data/maps-geographic-information-system/maps-geographic
+- NARN Lines FeatureServer: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_North_American_Rail_Network_Lines/FeatureServer/0
+- NARN Nodes FeatureServer: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_North_American_Rail_Network_Nodes/FeatureServer/0
+- Dataset catalogue: https://catalog.data.gov/dataset/north-american-rail-network-lines
+- UP public maps include current system/common-line references and a historical Sacramento-to-Ogden Central Pacific route map: https://www.up.com/aboutup/reference/maps/
+
+The NARN geometry is a source-backed rail-network representation, not a survey-grade track centerline, timetable, dispatch authority, or live train feed. Ownership, maintenance responsibility, trackage rights and dispatcher/operating responsibility are distinct attributes. Preserve them separately. A route must be assembled from connected FRFRANODE/TOFRANODE edges and corroborated against the selected prototype corridor; do not join merely nearby lines or infer one operator from one ownership field.
+
+### New bounded FRA discovery tool
+
+The repository now includes:
+
+- `scripts/discover_fra_narn.py` — bounded, read-only query against the official NARN line FeatureServer. It requests source polylines and the stable network/ownership/operating-context attributes, retains the original ArcGIS response and retrieval timestamp, enforces a 10 MiB response cap, and fails rather than accepting a response marked `exceededTransferLimit`.
+- `scripts/tests/test_discover_fra_narn.py` — offline tests for the Sierra AOI, coordinate validation, query parameters, service record limits, and response-shape handling.
+- `.github/workflows/fra-narn-discovery.yml` — separate manually dispatchable and development-triggered metadata/geometry discovery workflow. The default bounded AOI is `-121.8,38.4,-119.5,39.9`, covering the Sacramento–Donner–Reno proving region. The exact result is retained as a 14-day Actions artifact.
+
+This is the first real corridor data acquisition step, not a selected route yet. The first successful run must be inspected for feature count, transfer-limit state, source attributes, connected node graph and corridor continuity before route geometry is accepted. The query deliberately preserves all returned lines in the bounded AOI rather than silently selecting a railroad from an unverified code.
+
+### Terrain resolution strategy
+
+USGS 3DEP has a continuous 1/3 arc-second DEM baseline across the conterminous states (approximately 10 m north/south), while 1 m seamless tiles are being added as available and project-based source lidar coverage varies. For a long corridor, use the continuous DEM as the initial geographic surface, then substitute higher-resolution 1 m DEM or classified lidar only where actual tile footprints and metadata prove coverage. Do not advertise uniform 1 m coverage along Sacramento–Ogden.
+
+Keep bare-earth DEM, digital surface model, classified lidar point cloud and derived triangle mesh as separate products. Every tile retains its own horizontal/vertical CRS, units, source dates, quality, nodata and source artifact identity. Physics owns reprojection/datum handling and terrain validation; FSM_REST does not triangulate or author terrain.
+
+### First player-visible proof
+
+The target is a real first-person trackside and locomotive-cab experience over the Sacramento–Donner Summit–Reno segment. The player must be able to walk to the locomotive, board it, look around from the cab while the train moves, and return to a table/route overview without losing simulation state. A deterministic train operating session/replay is sufficient for this proof; live train tracking is a separate provider/data product and is not a prerequisite.
+
+The initial scene may use the continuous 10 m terrain baseline while higher-resolution tiles are discovered. The rail geometry, terrain, train motion, and illustrative scenic dressing must remain separately identified. The visual proof is accepted only when the first-person/cab scene is actually deployed and inspectable; a route map, architecture page, or fixed overhead canvas is not that proof.
+
+No large raster or LAZ payload is routed through FSM_REST's string-body contract. The bounded FRA query returns ordinary JSON metadata and polyline geometry. Large terrain acquisition remains a host-owned bounded artifact/download path until the separate binary/streaming contract in issue #13 is proved.
