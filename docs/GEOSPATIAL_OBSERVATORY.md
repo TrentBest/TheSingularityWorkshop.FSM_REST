@@ -177,3 +177,48 @@ The target is a real first-person trackside and locomotive-cab experience over t
 The initial scene may use the continuous 10 m terrain baseline while higher-resolution tiles are discovered. The rail geometry, terrain, train motion, and illustrative scenic dressing must remain separately identified. The visual proof is accepted only when the first-person/cab scene is actually deployed and inspectable; a route map, architecture page, or fixed overhead canvas is not that proof.
 
 No large raster or LAZ payload is routed through FSM_REST's string-body contract. The bounded FRA query returns ordinary JSON metadata and polyline geometry. Large terrain acquisition remains a host-owned bounded artifact/download path until the separate binary/streaming contract in issue #13 is proved.
+
+
+### First Sacramento–Donner–Reno acquisition results
+
+The FRA workflow now performs three verified steps in one run: offline provider/route tests, bounded NARN line discovery, and connected candidate-route compilation. Successful run: https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52223476056 (source commit `7a2efc6e0045c7fcf8321d1cca4cced3a33e08b5`). The retained artifact contains the original bounded NARN response and `sacramento-donner-reno-route.json`.
+
+The compiler returned a candidate path with:
+- 104 connected nodes and 103 source rail-line edges;
+- 242.316 km NARN network length and 242.175 km geometry length;
+- 6,677 original source polyline vertices;
+- Sacramento and Reno endpoint snaps of 0.447 km and 0.213 km;
+- Donner Summit within 0.907 km of the candidate path.
+
+The selected path uses connected NARN edges with `RROWNER1=UP`. That is an explicit network candidate filter, not proof of dispatch authority, trackage rights, timetable or current train service. The source edge/node identities are retained. The output is geographic network geometry, not a surveyed track centerline, grade profile or operational route authorization.
+
+### First USGS 3DEP elevation acquisition
+
+The new `.github/workflows/sierra-terrain-acquisition.yml` workflow exports a bounded Donner Summit bare-earth DEM from the USGS 3DEP dynamic ImageServer. Successful run: https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52223784244. Artifact: `donner-summit-3dep-terrain-52223784244` (artifact ID `18021760888`, retained 30 days).
+
+The downloaded GeoTIFF was inspected after acquisition:
+- 512 columns × 550 rows, one Float32 band;
+- output CRS EPSG:26910 (NAD83 / UTM zone 10N);
+- square 10.4248 m × 10.4248 m output pixels;
+- nodata `-9999`, with 281,600 valid samples;
+- sampled elevation values range 1,814.69–2,519.92 in the service output units;
+- file SHA-256: `c79611e80b293952a3667f0bab32fb19c82439cad029453462e940af533d07a6`.
+
+The service export is a bounded dynamic-mosaic result, not the original source DEM tile or lidar point cloud. Requested output dimensions do not establish native source resolution. USGS 3DEP documentation says CONUS DEM elevations are in meters and typically referenced to NAVD88, but this exported TIFF does not embed a vertical CRS/datum tag or source-tile lineage. Treat meters/NAVD88 as the expected 3DEP convention pending confirmation from the underlying source-product metadata; Physics must not silently assume it. The output's horizontal coordinate frame is explicitly EPSG:26910.
+
+- USGS projection/datum FAQ: https://www.usgs.gov/faqs/what-projection-horizontal-datum-vertical-datum-and-resolution-a-usgs-digital-elevation-model
+- USGS 3DEP 1/3 arc-second DEM catalogue: https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3
+- USGS 3DEP dynamic service and products: https://www.usgs.gov/3d-elevation-program/about-3dep-products-services
+
+### Handoff to Physics and Experiences
+
+The corridor plan is committed in Experiences at `experiences/ModelRailway/geography/sacramento-ogden-corridor.v1.json`. It assigns the three existing physical installations geographically:
+- `freight-yard`: Sacramento / Roseville terminal and yard approaches;
+- `intermediate-scenic`: Donner Summit / Sierra Nevada;
+- `home-compact`: Truckee / Reno approach and eastbound staging.
+
+Those are geographic assignments only. The current physical tables have not yet been rebound to real corridor rail geometry or terrain. Reno → Winnemucca → Elko → Ogden remains unsourced.
+
+Physics issue #57 owns the next terrain ingestion step: inspect existing elevation-field APIs, define the EPSG:26910-to-world transform and vertical convention explicitly, import a bounded raster/heightfield with nodata/provenance, and validate sample/elevation/slope queries. Do not create a parallel Experiences terrain authority. The original GeoTIFF remains available in the 30-day workflow artifact while the repeatable acquisition pipeline is being connected to durable source storage.
+
+The next visual milestone is a real terrain surface under the candidate railroad geometry, followed by the true trackside FPS/cab scene. Neither the route line nor this terrain export is yet rendered as a geographic 3D scene.
