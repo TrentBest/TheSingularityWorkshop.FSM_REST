@@ -130,7 +130,7 @@ class SacramentoOgdenMergeTests(unittest.TestCase):
             self.assertEqual("Sacramento", route["route"]["start"]["name"])
             self.assertEqual("Ogden", route["route"]["end"]["name"])
             self.assertEqual(
-                ["Donner Summit", "Truckee", "Reno", "Winnemucca", "Elko", "Wells", "Ogden"],
+                ["Donner Summit", "Truckee", "Reno", "Winnemucca", "Elko", "Wells", "Wendover", "Salt Lake City", "Ogden"],
                 [item["name"] for item in route["route"]["via"]],
             )
 
