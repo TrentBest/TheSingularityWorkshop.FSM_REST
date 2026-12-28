@@ -7,7 +7,9 @@ on:
     paths:
       - ".github/workflows/fra-narn-discovery.yml"
       - "scripts/discover_fra_narn.py"
+      - "scripts/compile_sacramento_reno_route.py"
       - "scripts/tests/test_discover_fra_narn.py"
+      - "scripts/tests/test_compile_sacramento_reno_route.py"
   workflow_dispatch:
     inputs:
       bbox:
@@ -51,6 +53,9 @@ jobs:
         env:
           FRA_NARN_BBOX: ${{ inputs.bbox }}
           FRA_NARN_MAX_RESULTS: ${{ inputs.max_results }}
+
+      - name: Compile the connected Sacramento–Donner–Reno UP candidate route
+        run: python3 scripts/compile_sacramento_reno_route.py artifacts/fra-narn-discovery/rail-lines-response.json
 
       - name: Upload bounded rail geometry evidence
         uses: actions/upload-artifact@v7
