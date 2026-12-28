@@ -1,0 +1,56 @@
+{
+  "schema": "fsm-rest.usgs-3dep-terrain-export.v1",
+  "provider": "USGS 3D Elevation Program",
+  "corridorId": "sacramento-ogden-central-corridor",
+  "routeId": "sacramento-ogden-up-freight-candidate",
+  "routeMeasureWindowKm": [
+    160.68371587392565,
+    170.33427968251422
+  ],
+  "routeReference": "FRA North American Rail Network UP-primary-owner candidate; infrastructure reference only",
+  "routeOverlayArtifact": "donner-summit-route-segment.v1.json",
+  "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "retrievedUtc": "2026-12-28T06:13:27.164704+00:00",
+  "requestUrl": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-120.36%2C39.29%2C-120.3%2C39.34&bboxSR=4326&imageSR=26910&size=512%2C550&format=tiff&pixelType=F32&noData=-9999&noDataInterpretation=esriNoDataMatchAny&interpolation=RSP_BilinearInterpolation&f=json",
+  "imageUrl": "https://elevation.nationalmap.gov/arcgis/rest/directories/elevation_output/3DEPElevation_ImageServer/_ags_59c290a3_9c2d_4c04_b7b6_72afe8cbc2fb.tif",
+  "bboxWsen": "-120.36,39.29,-120.3,39.34",
+  "bboxSpatialReference": "EPSG:4326",
+  "imageSpatialReferenceRequested": "EPSG:26910",
+  "requestedWidth": 512,
+  "requestedHeight": 550,
+  "approximateGroundWidthMetres": 5167.526,
+  "approximateGroundHeightMetres": 5566.0,
+  "metadataHttpStatus": 200,
+  "metadataContentType": "application/json;charset=UTF-8",
+  "imageHttpStatus": 200,
+  "imageContentType": "image/tiff",
+  "imageBytes": 1312058,
+  "imageSha256": "c79611e80b293952a3667f0bab32fb19c82439cad029453462e940af533d07a6",
+  "imageMetadata": {
+    "href": "https://elevation.nationalmap.gov/arcgis/rest/directories/elevation_output/3DEPElevation_ImageServer/_ags_59c290a3_9c2d_4c04_b7b6_72afe8cbc2fb.tif",
+    "width": 512,
+    "height": 550,
+    "extent": {
+      "xmin": 727521.252740977,
+      "ymin": 4352266.033546931,
+      "xmax": 732858.7460976244,
+      "ymax": 4357999.668988642,
+      "spatialReference": {
+        "wkid": 26910,
+        "latestWkid": 26910
+      }
+    },
+    "scale": 0
+  },
+  "artifact": "donner-summit-3dep-dem.tif",
+  "evidenceClass": "bounded-usgs-3dep-multiresolution-dem-service-export",
+  "nativeSourceResolution": "not inferred from requested output dimensions; inspect returned GeoTIFF/source metadata",
+  "verticalDatumAndUnits": "must be read from returned GeoTIFF/service source metadata before Physics ingestion",
+  "terrainUseStatus": "acquired-raster-requires-geotiff-metadata-validation-before-Physics-ingestion",
+  "limitations": [
+    "This is a dynamic service export, not the original source DEM or lidar point cloud.",
+    "Requested pixel dimensions do not prove native source resolution.",
+    "The service may mosaic source products of different dates/resolutions.",
+    "Do not use the raster as a validated Physics terrain until CRS, vertical datum, units, nodata and geotransform are inspected."
+  ]
+}
