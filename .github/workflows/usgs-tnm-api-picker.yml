@@ -17,8 +17,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Checkout
+      - name: Checkout FSM_REST
         uses: actions/checkout@v7
+        with:
+          path: FSM_REST
+
+      - name: Checkout FSM_API development source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+
+      - name: Checkout MicroBundleDomain source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
@@ -26,4 +42,5 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Execute the selected USGS API through FSM_REST
-        run: dotnet run --project samples/UsTnmApiPicker/UsTnmApiPicker.csproj --configuration Release -- --live
+        working-directory: FSM_REST
+        run: dotnet run --project samples/UsTnmApiPicker/UsTnmApiPicker.csproj --configuration Release -p:WorkshopUseRepositorySources=true -- --live
