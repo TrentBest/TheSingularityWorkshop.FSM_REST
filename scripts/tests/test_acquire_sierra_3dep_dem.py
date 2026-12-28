@@ -14,6 +14,16 @@ class TerrainExportTests(unittest.TestCase):
             dem.parse_bbox("-120.40,39.25,-120.25,39.37"),
         )
 
+    def test_default_aoi_and_export_are_bound_to_donner_route_slice(self):
+        self.assertEqual(
+            (-120.36, 39.29, -120.30, 39.34),
+            dem.parse_bbox(dem.DEFAULT_BBOX),
+        )
+        url = dem.build_export_url(dem.parse_bbox(dem.DEFAULT_BBOX), 512, 550)
+        params = parse_qs(urlparse(url).query)
+        self.assertEqual(["26910"], params["imageSR"])
+        self.assertEqual(["512,550"], params["size"])
+
     def test_bbox_rejects_invalid_or_unbounded_regions(self):
         with self.assertRaises(Exception):
             dem.parse_bbox("-120.25,39.37,-120.40,39.25")
