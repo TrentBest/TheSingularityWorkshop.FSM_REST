@@ -93,6 +93,7 @@ jobs:
             --output-dir artifacts/sacramento-ogden/compiled
 
       - name: Upload source AOIs and full corridor geometry
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sacramento-ogden-narn-corridor-${{ github.run_id }}
