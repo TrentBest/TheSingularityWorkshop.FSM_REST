@@ -295,6 +295,10 @@ jobs:
         working-directory: FSM_REST
         run: dotnet test TheSingularityWorkshop.FSM_REST.slnx --configuration Release --no-build -p:WorkshopUseRepositorySources=true
 
+      - name: Run deterministic USGS TNM API picker proof
+        working-directory: FSM_REST
+        run: dotnet run --project samples/UsTnmApiPicker/UsTnmApiPicker.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true
+
   sith_branch_policy:
     name: Verify Sith branch policy before publication
     runs-on: ubuntu-24.04
