@@ -247,3 +247,22 @@ The successful artifact contains:
 Experiences now maps its three physical installations to Sacramento/Roseville, Donner Summit/Sierra, and the Ogden UP mainline/Lakeside terminal approach in `experiences/ModelRailway/geography/sacramento-ogden-corridor.v1.json`. Those are geographic assignments, not yet scene bindings.
 
 The real Donner Summit 3DEP raster is also represented by a coarse Physics `TerrainHeightField2D` fixture. Physics tests passed after decompressing and verifying the source-derived heightfield. The vertical datum remains unverified. The next integration milestone is an explicit WGS84-to-EPSG:26910 local transform for the Donner route slice, then Visualize surface manifestation and Trackside FPS grounding. No survey-grade rail profile, live traffic, or geographic 3D ride is claimed yet.
+
+
+## Durable Sacramento–Ogden rail and terrain source data
+
+The development branch now retains source-derived data products for the Model Railway geographic proving corridor.
+
+Rail geometry:
+- `data/rail/sacramento-ogden-up-freight-candidate.v1.json` — 340-edge, 341-node, 14,551-vertex FRA NARN UP-primary-owner candidate, 1,098.986 km;
+- `data/rail/sacramento-ogden-up-rights-terminal-extension.v1.json` — separate optional rights-based Ogden terminal extension;
+- `data/rail/donner-summit-route-segment.v1.json` — projected Donner subset clipped to the terrain sample-centre domain.
+
+Terrain:
+- `data/terrain/donner-summit-3dep-dem.tif` — original bounded USGS 3DEP ImageServer GeoTIFF export;
+- `data/terrain/donner-summit-terrain-evidence.json` — retrieval request, response and raster digest;
+- `data/terrain/donner-summit-heightfield.v2.json` — compressed Float32 grid for Physics.
+
+The route compiler and terrain acquisition workflows persist these outputs on `development` after validating topology, bounds, sample layout, source hashes and explicit uncertainty. The route source remains FRA infrastructure network linework, not surveyed railhead geometry. The terrain source is a dynamic 3DEP mosaic export, not an original lidar point cloud; its horizontal CRS is EPSG:26910, but its GeoTIFF does not declare vertical units or datum. The Physics v2 contract therefore keeps horizontal metres separate from vertical unit `unknown`, with unverified datum/direction flags.
+
+FSM_REST owns discovery, source evidence, acquisition and durable source-data delivery. It does not own GIS parsing, terrain physics, rendering, or Model Railway operating behavior. Physics owns heightfield sampling; Experiences compiles route windows and scene presentation; Renderer/Visualize manifest the terrain and route geometry.
