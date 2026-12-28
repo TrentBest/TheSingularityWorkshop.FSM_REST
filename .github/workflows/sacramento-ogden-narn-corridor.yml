@@ -7,9 +7,11 @@ on:
       - "scripts/discover_fra_narn.py"
       - "scripts/compile_sacramento_reno_route.py"
       - "scripts/compile_sacramento_ogden_route.py"
+      - "scripts/compile_donner_route_segment.py"
       - "scripts/tests/test_discover_fra_narn.py"
       - "scripts/tests/test_compile_sacramento_reno_route.py"
       - "scripts/tests/test_compile_sacramento_ogden_route.py"
+      - "scripts/tests/test_compile_donner_route_segment.py"
       - ".github/workflows/sacramento-ogden-narn-corridor.yml"
   workflow_dispatch:
 
@@ -90,6 +92,22 @@ jobs:
             --discovery artifacts/sacramento-ogden/aoi-05-wells-wendover/rail-lines-response.json \
             --discovery artifacts/sacramento-ogden/aoi-06-wendover-salt-lake/rail-lines-response.json \
             --discovery artifacts/sacramento-ogden/aoi-07-salt-lake-ogden/rail-lines-response.json \
+            --output-dir artifacts/sacramento-ogden/compiled
+
+      - name: Query Donner route edges in the DEM horizontal CRS
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-120.38,39.28,-120.28,39.35" \
+            --max-results 2000 \
+            --out-sr 26910 \
+            --output-dir artifacts/sacramento-ogden/donner-projected
+
+      - name: Clip the projected Donner route to the real DEM bounds
+        run: |
+          python3 scripts/compile_donner_route_segment.py \
+            --route artifacts/sacramento-ogden/compiled/sacramento-ogden-route.json \
+            --projected-discovery artifacts/sacramento-ogden/donner-projected/rail-lines-response.json \
+            --bounds "727521.2527,4352266.0335,732858.6620,4357999.6689" \
             --output-dir artifacts/sacramento-ogden/compiled
 
       - name: Upload source AOIs and full corridor geometry
