@@ -102,7 +102,7 @@ jobs:
             --out-sr 26910 \
             --output-dir artifacts/sacramento-ogden/donner-projected
 
-      - name: Clip the projected Donner route to the real DEM bounds
+      - name: Clip the projected Donner route to the Physics heightfield sample-centre bounds
         run: |
           python3 scripts/compile_donner_route_segment.py \
             --route artifacts/sacramento-ogden/compiled/sacramento-ogden-route.json \
