@@ -44,7 +44,7 @@ jobs:
       - name: Query FRA NARN rail infrastructure
         run: |
           bbox="${FRA_NARN_BBOX:--121.8,38.4,-119.5,39.9}"
-          max_results="${FRA_NARN_MAX_RESULTS:-500}"
+          max_results="${FRA_NARN_MAX_RESULTS:-2000}"
           python3 scripts/discover_fra_narn.py \
             --bbox="$bbox" \
             --max-results "$max_results"
