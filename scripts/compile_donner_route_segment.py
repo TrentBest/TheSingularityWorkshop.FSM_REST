@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project the Donner Summit route slice into the DEM's EPSG:26910 frame."""
+"""Project and clip the Donner Summit route slice to the Physics heightfield sample domain."""
 from __future__ import annotations
 
 import argparse
@@ -199,6 +199,7 @@ def compile_segment(route: dict, projected_discovery: dict, bounds: tuple[float,
         "coordinateReferenceSystem": "EPSG:26910",
         "coordinateOrder": ["eastingMetres", "northingMetres"],
         "terrainTileId": "donner-summit-3dep-dem",
+        "terrainBoundsKind": "heightfield-sample-centre-domain",
         "terrainBounds": {
             "minX": bounds[0], "minY": bounds[1], "maxX": bounds[2], "maxY": bounds[3],
         },
@@ -226,7 +227,7 @@ def main() -> int:
     parser.add_argument("--route", type=Path, required=True)
     parser.add_argument("--projected-discovery", type=Path, required=True)
     parser.add_argument("--bounds", type=parse_bounds,
-                        default=parse_bounds("727521.2527,4352266.0335,732858.6620,4357999.6689"))
+                        default=parse_bounds("727526.4651368331,4352271.245942787,732853.5337017684,4357994.456592786"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/donner-route-segment"))
     args = parser.parse_args()
     try:
