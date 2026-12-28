@@ -162,11 +162,19 @@ def _orient_edge(edge: dict, from_node: int, to_node: int, nodes: dict) -> list[
     return oriented
 
 
-def compile_route(discovery: dict) -> dict:
+def compile_route(
+    discovery: dict,
+    *,
+    start: dict = START,
+    end: dict = END,
+    vistas: list[dict] = VISTAS,
+    route_id: str = "sacramento-donner-reno-up-narn-candidate",
+    display_name: str = "Sacramento - Donner Summit - Reno",
+) -> dict:
     features = feature_records(discovery)
     nodes, edges = _candidate_edges(features)
-    start_node, start_snap = _nearest_node(nodes, START)
-    end_node, end_snap = _nearest_node(nodes, END)
+    start_node, start_snap = _nearest_node(nodes, start)
+    end_node, end_snap = _nearest_node(nodes, end)
     route_nodes, route_edges, network_length_km = _shortest_path(edges, start_node, end_node)
 
     coordinates: list[list[float]] = []
@@ -207,7 +215,7 @@ def compile_route(discovery: dict) -> dict:
     if len(coordinates) < 2:
         raise ValueError("Compiled route geometry is empty")
     snapped_vistas = []
-    for vista in VISTAS:
+    for vista in vistas:
         target = (vista["longitude"], vista["latitude"])
         nearest_index, nearest_coordinate = min(
             enumerate(coordinates),
@@ -224,8 +232,8 @@ def compile_route(discovery: dict) -> dict:
 
     return {
         "schema": "fsm-rest.rail-corridor-route.v1",
-        "routeId": "sacramento-donner-reno-up-narn-candidate",
-        "displayName": "Sacramento — Donner Summit — Reno",
+        "routeId": route_id,
+        "displayName": display_name,
         "status": "source-backed-network-path-candidate",
         "source": {
             "provider": "Federal Railroad Administration / BTS NTAD",
@@ -242,8 +250,8 @@ def compile_route(discovery: dict) -> dict:
             "candidateEdgeCount": len(edges),
         },
         "route": {
-            "start": {**START, "snappedNodeId": start_node, "snapDistanceKm": start_snap},
-            "end": {**END, "snappedNodeId": end_node, "snapDistanceKm": end_snap},
+            "start": {**start, "snappedNodeId": start_node, "snapDistanceKm": start_snap},
+            "end": {**end, "snappedNodeId": end_node, "snapDistanceKm": end_snap},
             "via": snapped_vistas,
             "nodeCount": len(route_nodes),
             "edgeCount": len(route_edges),
