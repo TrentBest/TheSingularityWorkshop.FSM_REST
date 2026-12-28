@@ -120,7 +120,7 @@ def main() -> int:
         )
     report.extend([
         "", "## Interpretation guardrails", "",
-        "- The selected network is the connected RROWNER1=UP candidate graph.",
+        "- The selected network is the connected UP ownership/trackage-rights candidate graph (RROWNER1/2/3 or TRKRGHTS1-9).",
         "- RROWNER1 is not proof of dispatch authority, trackage rights or a train timetable.",
         "- NARN linework is not survey-grade rail centreline, grade, curve, bridge or tunnel geometry.",
         "- This output does not contain live train positions.",
