@@ -34,7 +34,7 @@
     <section class="station">
       <div class="observatory-hero">
         <div class="kicker">A real-world consumer for composable capabilities</div>
-        <span class="status-note">Research / fixture phase · no live feeds connected</span>
+        <span class="status-note">Corridor discovery started · no route/terrain mesh claimed</span>
         <h1>Earth, observed in <em>layers.</em></h1>
         <p class="lede">A source-backed terrain surface. Coastlines and water. Ships moving across the sound. Aircraft crossing the sky. Each observation carries its source, timestamp, precision and uncertainty into one explorable world.</p>
         <div class="actions">
@@ -45,9 +45,9 @@
       <div class="scope-grid" aria-label="Initial data layers">
         <article><strong>USGS 3DEP</strong><p>Bare-earth elevation, source lidar and product metadata. Use the best tile actually available for the chosen bounds.</p></article>
         <article><strong>NOAA AIS</strong><p>Historical vessel positions for deterministic replay; a live feed is a separate provider and terms decision.</p></article>
-        <article><strong>ADS-B</strong><p>Aircraft positions with source age and ADS-B / MLAT / TIS-B provenance where available.</p></article>
+        <article><strong>ADS-B</strong><p>Aircraft positions with source age and ADS-B / MLAT / TIS-B provenance where available.</p></article>\n        <article><strong>FRA NARN</strong><p>Source rail-line polylines, connected node IDs, ownership and trackage-rights context for the Sacramento–Donner–Reno proving corridor.</p></article>
       </div>
-      <div class="truth-box"><strong>Truth boundary:</strong> this station is an architecture and provider-research preview, not a live map. It makes no network requests, displays no current traffic, and does not claim that the Workshop has already built a terrain mesh or browser 3D renderer.</div>
+      <section class="section-copy" aria-labelledby="rail-corridor"><h2 id="rail-corridor">A railroad corridor is joining the observatory</h2><p>The first railroad consumer is the Sacramento–Ogden Model Railway digital twin. Its first bounded geography slice is Sacramento → Donner Summit → Reno. The Federal Railroad Administration’s North American Rail Network (NARN) provides machine-readable rail-line polylines and stable from/to node identities; USGS 3DEP supplies the terrain surface. The new bounded discovery workflow preserves FRA source geometry and rail-network attributes as an Actions evidence artifact.</p><p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/workflows/fra-narn-discovery.yml">Run / inspect FRA corridor discovery ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/docs/GEOSPATIAL_OBSERVATORY.md#sacramentoogden-railroad-corridor-consumer">Read the Sacramento–Ogden source and ownership plan ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/105">Experiences #105 ↗</a></p><div class="truth-box"><strong>Truth boundary:</strong> corridor source discovery is implemented, but no NARN corridor has yet been selected or validated end-to-end, no 3DEP terrain tile has yet been acquired for the Sierra segment, and no first-person terrain scene is claimed. This station does not display live train traffic.</div></section>
       <div class="section-copy">
         <h2>What we can actually obtain</h2>
         <table class="provider-table">
@@ -80,7 +80,7 @@
     </section>
   </main>
   <footer class="bottombar">
-    <span>FSM_REST · Geospatial Observatory · researched, not yet connected</span>
+    <span>FSM_REST · Geospatial Observatory · FRA corridor discovery implemented; terrain realization pending</span>
     <span><a href="./">Return to Capability Exchange ↗</a></span>
   </footer>
 </div>
