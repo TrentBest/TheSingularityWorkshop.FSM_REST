@@ -48,7 +48,13 @@ def parse_bbox(value: str) -> tuple[float, float, float, float]:
     return west, south, east, north
 
 
-def build_query(bbox: tuple[float, float, float, float], maximum: int) -> str:
+def build_query(
+    bbox: tuple[float, float, float, float],
+    maximum: int,
+    out_sr: int = 4326,
+) -> str:
+    if out_sr not in {4326, 26910, 26911, 26912}:
+        raise ValueError("out_sr must be EPSG:4326 or a supported NAD83 UTM north zone.")
     if not 1 <= maximum <= MAX_RECORDS:
         raise ValueError(f"maximum must be between 1 and {MAX_RECORDS}")
     west, south, east, north = bbox
@@ -60,7 +66,7 @@ def build_query(bbox: tuple[float, float, float, float], maximum: int) -> str:
         "spatialRel": "esriSpatialRelIntersects",
         "outFields": FIELDS,
         "returnGeometry": "true",
-        "outSR": "4326",
+        "outSR": str(out_sr),
         "resultRecordCount": maximum,
         "f": "json",
     }
@@ -114,13 +120,15 @@ def main() -> int:
     parser.add_argument("--bbox", default=DEFAULT_BBOX, type=parse_bbox,
                         help="west,south,east,north decimal degrees")
     parser.add_argument("--max-results", type=int, default=2000)
+    parser.add_argument("--out-sr", type=int, choices=(4326, 26910, 26911, 26912), default=4326,
+                        help="Output spatial reference; bbox remains EPSG:4326.")
     parser.add_argument("--output-dir", type=Path,
                         default=Path("artifacts/fra-narn-discovery"))
     args = parser.parse_args()
     if not 1 <= args.max_results <= MAX_RECORDS:
         parser.error(f"--max-results must be between 1 and {MAX_RECORDS}")
 
-    request_url = build_query(args.bbox, args.max_results)
+    request_url = build_query(args.bbox, args.max_results, args.out_sr)
     try:
         status, content_type, body = fetch_payload(request_url)
     except (HTTPError, URLError, TimeoutError, ValueError) as exc:
@@ -154,7 +162,7 @@ def main() -> int:
         "contentType": content_type,
         "requestUrl": request_url,
         "bboxWsen": bbox_text,
-        "coordinateReferenceSystem": "EPSG:4326",
+        "coordinateReferenceSystem": f"EPSG:{args.out_sr}",
         "requestedMaximum": args.max_results,
         "returnedFeatureCount": len(features),
         "exceededTransferLimit": exceeded,
@@ -171,7 +179,7 @@ def main() -> int:
         f"- AOI (west,south,east,north): `{bbox_text}`",
         f"- Returned line features: {len(features)}",
         f"- Transfer limit exceeded: {exceeded}",
-        "- Geometry output: source polylines in EPSG:4326",
+        f"- Geometry output: source polylines in EPSG:{args.out_sr}",
         f"- Exact request: {request_url}", "",
         "## Returned rail segments", "",
     ]
