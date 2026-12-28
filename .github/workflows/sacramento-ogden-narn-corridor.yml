@@ -107,7 +107,7 @@ jobs:
           python3 scripts/compile_donner_route_segment.py \
             --route artifacts/sacramento-ogden/compiled/sacramento-ogden-route.json \
             --projected-discovery artifacts/sacramento-ogden/donner-projected/rail-lines-response.json \
-            --bounds "727521.252740977,4352266.033546931,732858.7460976244,4357999.668988642" \
+            --bounds "727526.4651368331,4352271.245942787,732853.5337017684,4357994.456592786" \
             --output-dir artifacts/sacramento-ogden/compiled
 
       - name: Upload source AOIs and full corridor geometry
