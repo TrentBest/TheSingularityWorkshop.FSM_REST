@@ -18,6 +18,7 @@ from compile_sacramento_reno_route import (
 
 START = {"name": "Sacramento", "longitude": -121.4944, "latitude": 38.5816}
 END = {"name": "Ogden", "longitude": -111.9738, "latitude": 41.2230}
+FREIGHT_END = {"name": "Ogden UP mainline terminal approach", "longitude": -111.986365247129, "latitude": 41.2305540163128}
 VISTAS = [
     {"id": "donner-summit", "name": "Donner Summit", "longitude": -120.333, "latitude": 39.317},
     {"id": "truckee", "name": "Truckee", "longitude": -120.183, "latitude": 39.327},
@@ -25,9 +26,6 @@ VISTAS = [
     {"id": "winnemucca", "name": "Winnemucca", "longitude": -117.7357, "latitude": 40.9729},
     {"id": "elko", "name": "Elko", "longitude": -115.7631, "latitude": 40.8324},
     {"id": "wells", "name": "Wells", "longitude": -114.9647, "latitude": 41.1116},
-    {"id": "wendover", "name": "Wendover", "longitude": -114.037, "latitude": 40.737},
-    {"id": "salt-lake-city", "name": "Salt Lake City", "longitude": -111.891, "latitude": 40.7608},
-    {"id": "ogden", "name": "Ogden", "longitude": -111.9738, "latitude": 41.2230},
 ]
 
 
@@ -171,12 +169,21 @@ def main() -> int:
         )
         route = compile_route(
             discovery,
+            candidate_policy="primary-owner-up",
+            start=START,
+            end=FREIGHT_END,
+            vistas=VISTAS,
+            route_id="sacramento-ogden-up-freight-candidate",
+            display_name="Sacramento - Donner Summit - Reno - Winnemucca - Elko - Wells - Ogden UP Mainline",
+        )
+        rights_extension = compile_route(
+            discovery,
             candidate_policy="up-owner-or-trackage-rights",
             start=START,
             end=END,
-            vistas=VISTAS,
-            route_id="sacramento-ogden-up-narn-candidate",
-            display_name="Sacramento - Donner Summit - Reno - Winnemucca - Elko - Ogden",
+            vistas=VISTAS + [END],
+            route_id="sacramento-ogden-up-rights-terminal-extension-candidate",
+            display_name="Sacramento - Ogden via UP trackage-rights terminal extension",
         )
     except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
         print(f"Could not compile Sacramento–Ogden NARN route: {exc}", file=sys.stderr)
@@ -184,6 +191,9 @@ def main() -> int:
 
     output = args.output_dir / "sacramento-ogden-route.json"
     output.write_text(json.dumps(route, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    rights_output = args.output_dir / "sacramento-ogden-rights-terminal-extension.json"
+    rights_output.write_text(json.dumps(rights_extension, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    rights_steps = [step for step in rights_extension["route"]["steps"] if step["candidateEligibility"] == "trackage-rights-up"]
     report = [
         "# Sacramento to Ogden — FRA NARN candidate corridor", "",
         f"- Status: {route['status']}",
@@ -194,7 +204,7 @@ def main() -> int:
         f"- Geometry length: {route['route']['geometryLengthKm']:.3f} km",
         f"- Source polyline vertices: {len(route['route']['geometry']['coordinates'])}",
         f"- Endpoint snaps: Sacramento {route['route']['start']['snapDistanceKm']:.3f} km; "
-        f"Ogden {route['route']['end']['snapDistanceKm']:.3f} km", "",
+        f"Ogden UP mainline approach {route['route']['end']['snapDistanceKm']:.3f} km", "",
         "## Corridor landmarks", "",
     ]
     for vista in route["route"]["via"]:
@@ -203,8 +213,12 @@ def main() -> int:
             f"nearest route vertex {vista['distanceToRouteKm']:.3f} km away"
         )
     report.extend([
+        "", "## Optional Ogden terminal extension", "",
+        f"- Extended route geometry: {rights_extension['route']['geometryLengthKm']:.3f} km.",
+        f"- Additional UP trackage-rights edges: {len(rights_steps)}.",
+        "- The final extension uses UTF-owned FRONTRUNNER NORTH edges; it is separate from the UP-owned freight mainline candidate.",
         "", "## Interpretation guardrails", "",
-        "- The selected network is the connected UP ownership/trackage-rights candidate graph (RROWNER1/2/3 or TRKRGHTS1-9).",
+        "- Freight candidate uses RROWNER1=UP only; optional terminal extension additionally permits UP trackage rights.",
         "- RROWNER1 is not proof of dispatch authority, trackage rights or a train timetable.",
         "- NARN linework is not survey-grade rail centreline, grade, curve, bridge or tunnel geometry.",
         "- This output does not contain live train positions.",
@@ -212,8 +226,9 @@ def main() -> int:
         "",
     ])
     (args.output_dir / "sacramento-ogden-route.md").write_text("\n".join(report), encoding="utf-8")
-    print(f"Compiled Sacramento–Ogden candidate: {route['route']['edgeCount']} edges, "
-          f"{len(route['route']['geometry']['coordinates'])} source vertices.")
+    print(f"Compiled UP-owned Sacramento–Ogden freight candidate: {route['route']['edgeCount']} edges, "
+          f"{len(route['route']['geometry']['coordinates'])} source vertices; "
+          f"optional terminal extension: {len(rights_steps)} UP-rights edges.")
     return 0
 
 
