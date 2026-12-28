@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: sacramento-ogden-narn-corridor
@@ -109,6 +109,23 @@ jobs:
             --projected-discovery artifacts/sacramento-ogden/donner-projected/rail-lines-response.json \
             --bounds "727526.4651368331,4352271.245942787,732853.5337017684,4357994.456592786" \
             --output-dir artifacts/sacramento-ogden/compiled
+
+      - name: Publish source-derived route geometry to the development data tree
+        shell: bash
+        run: |
+          mkdir -p data/rail
+          cp artifacts/sacramento-ogden/compiled/sacramento-ogden-route.json data/rail/sacramento-ogden-up-freight-candidate.v1.json
+          cp artifacts/sacramento-ogden/compiled/sacramento-ogden-rights-terminal-extension.json data/rail/sacramento-ogden-up-rights-terminal-extension.v1.json
+          cp artifacts/sacramento-ogden/compiled/donner-summit-route-segment.v1.json data/rail/donner-summit-route-segment.v1.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rail/
+          if git diff --cached --quiet; then
+            echo "No Sacramento–Ogden route geometry changes to commit."
+            exit 0
+          fi
+          git commit -m "data(rail): publish source-backed Sacramento-Ogden geometry"
+          git push origin HEAD:development
 
       - name: Upload source AOIs and full corridor geometry
         if: always()
