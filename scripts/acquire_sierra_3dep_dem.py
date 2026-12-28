@@ -52,7 +52,7 @@ def build_export_url(bbox: tuple[float, float, float, float], width: int, height
     params = {
         "bbox": ",".join(format(value, ".8g") for value in bbox),
         "bboxSR": "4326",
-        "imageSR": "4326",
+        "imageSR": "26910",
         "size": f"{width},{height}",
         "format": "tiff",
         "pixelType": "F32",
@@ -127,7 +127,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bbox", default=DEFAULT_BBOX, type=parse_bbox)
     parser.add_argument("--width", type=int, default=512)
-    parser.add_argument("--height", type=int, default=512)
+    parser.add_argument("--height", type=int, default=550)
     parser.add_argument("--output-dir", type=Path,
                         default=Path("artifacts/sierra-3dep-terrain"))
     args = parser.parse_args()
@@ -169,7 +169,7 @@ def main() -> int:
         "imageUrl": image_url,
         "bboxWsen": bbox_text,
         "bboxSpatialReference": "EPSG:4326",
-        "imageSpatialReferenceRequested": "EPSG:4326",
+        "imageSpatialReferenceRequested": "EPSG:26910",
         "requestedWidth": args.width,
         "requestedHeight": args.height,
         "approximateGroundWidthMetres": round(approximate_width_m, 3),
@@ -199,7 +199,7 @@ def main() -> int:
         "# Donner Summit — USGS 3DEP bounded terrain export", "",
         f"- Retrieved (UTC): {retrieved}",
         f"- AOI (west,south,east,north): `{bbox_text}`",
-        f"- Requested raster: {args.width} × {args.height}, Float32 GeoTIFF",
+        f"- Requested raster: {args.width} × {args.height}, Float32 GeoTIFF in EPSG:26910 (NAD83 / UTM zone 10N)",
         f"- Approximate ground extent: {approximate_width_m:.1f} m × {approximate_height_m:.1f} m",
         f"- Downloaded bytes: {len(image_bytes)}",
         f"- SHA-256: `{digest}`",
