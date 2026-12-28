@@ -35,8 +35,14 @@ def merge_discoveries(paths: list[Path]) -> dict:
     for path in paths:
         payload = json.loads(path.read_text(encoding="utf-8"))
         features = feature_records(payload)
-        request_urls.append(payload.get("requestUrl"))
-        bboxes.append(payload.get("bboxWsen"))
+        request_url = payload.get("requestUrl")
+        bbox = payload.get("bboxWsen")
+        if not isinstance(request_url, str) or not request_url.strip():
+            raise ValueError(f"{path} is missing its source request URL.")
+        if not isinstance(bbox, str) or not bbox.strip():
+            raise ValueError(f"{path} is missing its bounded AOI extent.")
+        request_urls.append(request_url)
+        bboxes.append(bbox)
         retrieved = payload.get("retrievedUtc")
         if isinstance(retrieved, str):
             retrieved_times.append(retrieved)
@@ -49,6 +55,8 @@ def merge_discoveries(paths: list[Path]) -> dict:
             if previous is not None:
                 if previous.get("geometry") != feature.get("geometry"):
                     raise ValueError(f"Duplicate FRAARCID {arc_id} has conflicting source geometry.")
+                if previous.get("attributes") != feature.get("attributes"):
+                    raise ValueError(f"Duplicate FRAARCID {arc_id} has conflicting source attributes.")
                 continue
             merged[arc_id] = feature
     if not merged:
