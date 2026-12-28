@@ -80,10 +80,10 @@ class RouteCompilationTests(unittest.TestCase):
 
 
     def test_up_trackage_rights_policy_includes_secondary_owner_and_rights_edges(self):
-        first = feature(20, 1, 2, [SAC, DONNER], 100)
+        first = feature(20, 1, 2, "BNSF", [SAC, DONNER], 100)
         first["attributes"]["RROWNER1"] = "BNSF"
         first["attributes"]["RROWNER2"] = "UP"
-        second = feature(21, 2, 3, [DONNER, RENO], 120)
+        second = feature(21, 2, 3, "BNSF", [DONNER, RENO], 120)
         second["attributes"]["RROWNER1"] = "BNSF"
         second["attributes"]["TRKRGHTS1"] = "UP"
         payload = discovery([first, second])
