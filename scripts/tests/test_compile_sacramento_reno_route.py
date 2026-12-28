@@ -64,6 +64,7 @@ class RouteCompilationTests(unittest.TestCase):
     def test_refuses_disconnected_candidate_network(self):
         payload = discovery([
             feature(10, 2, 1, "UP", [DONNER, SAC], 100),
+            feature(11, 3, 4, "UP", [RENO, [RENO[0] + 0.001, RENO[1]]], 10),
         ])
         with self.assertRaisesRegex(ValueError, "No connected UP candidate path"):
             compiler.compile_route(payload)
