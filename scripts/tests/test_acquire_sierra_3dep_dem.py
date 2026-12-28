@@ -26,7 +26,7 @@ class TerrainExportTests(unittest.TestCase):
         params = parse_qs(parsed.query)
         self.assertTrue(parsed.path.endswith("/ImageServer/exportImage"))
         self.assertEqual(["4326"], params["bboxSR"])
-        self.assertEqual(["4326"], params["imageSR"])
+        self.assertEqual(["26910"], params["imageSR"])
         self.assertEqual(["1024,1024"], params["size"])
         self.assertEqual(["tiff"], params["format"])
         self.assertEqual(["F32"], params["pixelType"])
