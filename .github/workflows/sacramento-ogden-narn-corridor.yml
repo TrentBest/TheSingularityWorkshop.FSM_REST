@@ -30,6 +30,9 @@ jobs:
       - name: Checkout FSM_REST
         uses: actions/checkout@v4
 
+      - name: Install terrain converter test dependency
+        run: python3 -m pip install --disable-pip-version-check "rasterio>=1.4,<2"
+
       - name: Test discovery and route compilers
         run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
 
