@@ -1,0 +1,77 @@
+name: Sacramento to Ogden NARN corridor
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "scripts/discover_fra_narn.py"
+      - "scripts/compile_sacramento_reno_route.py"
+      - "scripts/compile_sacramento_ogden_route.py"
+      - "scripts/tests/test_discover_fra_narn.py"
+      - "scripts/tests/test_compile_sacramento_reno_route.py"
+      - "scripts/tests/test_compile_sacramento_ogden_route.py"
+      - ".github/workflows/sacramento-ogden-narn-corridor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sacramento-ogden-narn-corridor
+  cancel-in-progress: true
+
+jobs:
+  discover-and-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout FSM_REST
+        uses: actions/checkout@v4
+
+      - name: Test discovery and route compilers
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
+
+      - name: Query Sacramento to Reno source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-121.8,38.4,-119.5,39.9" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-01-sacramento-reno
+
+      - name: Query Reno to Winnemucca source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-120.2,39.2,-116.6,41.4" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-02-reno-winnemucca
+
+      - name: Query Winnemucca to Elko source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-117.0,39.2,-114.4,41.4" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-03-winnemucca-elko
+
+      - name: Query Elko to Ogden source network
+        run: |
+          python3 scripts/discover_fra_narn.py \
+            --bbox "-115.0,39.2,-111.2,42.0" \
+            --max-results 2000 \
+            --output-dir artifacts/sacramento-ogden/aoi-04-elko-ogden
+
+      - name: Compile connected Sacramento to Ogden path
+        run: |
+          python3 scripts/compile_sacramento_ogden_route.py \
+            --discovery artifacts/sacramento-ogden/aoi-01-sacramento-reno/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-02-reno-winnemucca/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-03-winnemucca-elko/rail-lines-response.json \
+            --discovery artifacts/sacramento-ogden/aoi-04-elko-ogden/rail-lines-response.json \
+            --output-dir artifacts/sacramento-ogden/compiled
+
+      - name: Upload source AOIs and full corridor geometry
+        uses: actions/upload-artifact@v4
+        with:
+          name: sacramento-ogden-narn-corridor-${{ github.run_id }}
+          path: artifacts/sacramento-ogden/
+          if-no-files-found: error
+          retention-days: 30
