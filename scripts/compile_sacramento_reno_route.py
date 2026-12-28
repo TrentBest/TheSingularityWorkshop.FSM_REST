@@ -209,10 +209,11 @@ def compile_route(discovery: dict) -> dict:
     snapped_vistas = []
     for vista in VISTAS:
         target = (vista["longitude"], vista["latitude"])
-        nearest_index, nearest_distance = min(
+        nearest_index, nearest_coordinate = min(
             enumerate(coordinates),
             key=lambda item: haversine_km(target, tuple(item[1])),
         )
+        nearest_distance = haversine_km(target, tuple(nearest_coordinate))
         snapped_vistas.append({
             **vista,
             "routeVertexIndex": nearest_index,
