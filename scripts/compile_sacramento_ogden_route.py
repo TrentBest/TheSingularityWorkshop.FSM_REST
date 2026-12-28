@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
 
-from compile_sacramento_reno_route import compile_route, feature_records
+from compile_sacramento_reno_route import (
+    END as SAC_RENO_END,
+    START as SAC_RENO_START,
+    VISTAS as SAC_RENO_VISTAS,
+    _candidate_edges,
+    _nearest_node,
+    compile_route,
+    feature_records,
+)
 
 START = {"name": "Sacramento", "longitude": -121.4944, "latitude": 38.5816}
 END = {"name": "Ogden", "longitude": -111.9738, "latitude": 41.2230}
@@ -76,6 +85,80 @@ def merge_discoveries(paths: list[Path]) -> dict:
     }
 
 
+def summarize_network(discovery: dict) -> dict:
+    features = feature_records(discovery)
+    primary_counts = Counter()
+    secondary_counts = Counter()
+    tertiary_counts = Counter()
+    rights_counts = Counter()
+    for feature in features:
+        attributes = feature.get("attributes") or {}
+        for field, counter in (
+            ("RROWNER1", primary_counts),
+            ("RROWNER2", secondary_counts),
+            ("RROWNER3", tertiary_counts),
+        ):
+            counter[str(attributes.get(field) or "<blank>")] += 1
+        for slot in range(1, 10):
+            value = attributes.get(f"TRKRGHTS{slot}")
+            if value:
+                rights_counts[str(value)] += 1
+
+    nodes, edges = _candidate_edges(features, "up-owner-or-trackage-rights")
+    adjacency = defaultdict(set)
+    for edge in edges:
+        adjacency[edge["fromNode"]].add(edge["toNode"])
+        adjacency[edge["toNode"]].add(edge["fromNode"])
+    component_for_node = {}
+    component_sizes = []
+    for node in nodes:
+        if node in component_for_node:
+            continue
+        component_id = len(component_sizes)
+        stack = [node]
+        component_for_node[node] = component_id
+        size = 0
+        while stack:
+            current = stack.pop()
+            size += 1
+            for neighbour in adjacency[current]:
+                if neighbour not in component_for_node:
+                    component_for_node[neighbour] = component_id
+                    stack.append(neighbour)
+        component_sizes.append(size)
+
+    start_node, start_snap = _nearest_node(nodes, START)
+    end_node, end_snap = _nearest_node(nodes, END)
+    start_component = component_for_node[start_node]
+    end_component = component_for_node[end_node]
+    return {
+        "schema": "fsm-rest.fra-narn-network-diagnostics.v1",
+        "sourceAoiCount": discovery.get("sourceAoiCount"),
+        "returnedFeatureCount": len(features),
+        "primaryOwnerCounts": dict(primary_counts.most_common()),
+        "secondaryOwnerCounts": dict(secondary_counts.most_common()),
+        "tertiaryOwnerCounts": dict(tertiary_counts.most_common()),
+        "trackageRightsCounts": dict(rights_counts.most_common()),
+        "upEligibleEdgeCount": len(edges),
+        "upEligibleNodeCount": len(nodes),
+        "connectedComponentCount": len(component_sizes),
+        "largestComponentNodeCount": max(component_sizes, default=0),
+        "start": {
+            "nodeId": start_node,
+            "snapDistanceKm": start_snap,
+            "componentId": start_component,
+            "componentNodeCount": component_sizes[start_component],
+        },
+        "end": {
+            "nodeId": end_node,
+            "snapDistanceKm": end_snap,
+            "componentId": end_component,
+            "componentNodeCount": component_sizes[end_component],
+        },
+        "endpointsConnected": start_component == end_component,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", type=Path, action="append", required=True,
@@ -84,6 +167,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         discovery = merge_discoveries(args.discovery)
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        diagnostics = summarize_network(discovery)
+        (args.output_dir / "network-diagnostics.json").write_text(
+            json.dumps(diagnostics, indent=2) + "\\n", encoding="utf-8"
+        )
         route = compile_route(
             discovery,
             candidate_policy="up-owner-or-trackage-rights",
@@ -97,7 +185,6 @@ def main() -> int:
         print(f"Could not compile Sacramento–Ogden NARN route: {exc}", file=sys.stderr)
         return 2
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "sacramento-ogden-route.json"
     output.write_text(json.dumps(route, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     report = [
