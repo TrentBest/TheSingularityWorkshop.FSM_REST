@@ -7,7 +7,9 @@ on:
     paths:
       - ".github/workflows/sierra-terrain-acquisition.yml"
       - "scripts/acquire_sierra_3dep_dem.py"
+      - "scripts/convert_3dep_dem_to_physics_heightfield.py"
       - "scripts/tests/test_acquire_sierra_3dep_dem.py"
+      - "scripts/tests/test_convert_3dep_dem_to_physics_heightfield.py"
   workflow_dispatch:
     inputs:
       bbox:
@@ -27,7 +29,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: fsm-rest-sierra-terrain-acquisition
@@ -41,7 +43,7 @@ jobs:
       - name: Check out development source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Test bounded provider acquisition
         run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -p 'test_acquire_sierra_3dep_dem.py' -v
@@ -60,10 +62,41 @@ jobs:
           SIERRA_DEM_WIDTH: ${{ inputs.width }}
           SIERRA_DEM_HEIGHT: ${{ inputs.height }}
 
+      - name: Install bounded raster conversion dependencies
+        run: python3 -m pip install --disable-pip-version-check "rasterio>=1.4,<2"
+
+      - name: Test source-verified Physics heightfield conversion
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -p 'test_convert_3dep_dem_to_physics_heightfield.py' -v
+
+      - name: Convert the acquired GeoTIFF into the Physics source contract
+        run: |
+          python3 scripts/convert_3dep_dem_to_physics_heightfield.py \
+            --raster artifacts/sierra-3dep-terrain/donner-summit-3dep-dem.tif \
+            --evidence artifacts/sierra-3dep-terrain/terrain-evidence.json \
+            --output data/terrain/donner-summit-heightfield.v2.json
+          mkdir -p data/terrain
+          cp artifacts/sierra-3dep-terrain/donner-summit-3dep-dem.tif data/terrain/
+          cp artifacts/sierra-3dep-terrain/terrain-evidence.json data/terrain/donner-summit-terrain-evidence.json
+
+      - name: Commit source raster and Physics-ready heightfield to development
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/terrain/donner-summit-3dep-dem.tif data/terrain/donner-summit-terrain-evidence.json data/terrain/donner-summit-heightfield.v2.json
+          if git diff --cached --quiet; then
+            echo "No terrain data changes to commit."
+            exit 0
+          fi
+          git commit -m "data(geospatial): acquire Donner 3DEP terrain source"
+          git push origin HEAD:development
+
       - name: Upload original terrain and provenance evidence
         uses: actions/upload-artifact@v7
         with:
           name: donner-summit-3dep-terrain-${{ github.run_id }}
-          path: artifacts/sierra-3dep-terrain/
+          path: |
+            artifacts/sierra-3dep-terrain/
+            data/terrain/
           if-no-files-found: error
           retention-days: 30
