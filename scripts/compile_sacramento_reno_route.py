@@ -258,6 +258,8 @@ def compile_route(
             "dataset": "North American Rail Network Lines",
             "layerUrl": SOURCE_LAYER,
             "discoveryRequestUrl": discovery.get("requestUrl"),
+            "sourceAoiCount": discovery.get("sourceAoiCount", 1),
+            "sourceBoundingBoxes": discovery.get("bboxWsen"),
             "retrievedUtc": discovery.get("retrievedUtc"),
             "coordinateReferenceSystem": "EPSG:4326",
             "coordinateAxisOrder": ["longitude", "latitude"],
