@@ -23,7 +23,7 @@ on:
       height:
         description: "Raster height in pixels (1–2048)"
         required: true
-        default: "1024"
+        default: "550"
         type: string
 
 permissions:
