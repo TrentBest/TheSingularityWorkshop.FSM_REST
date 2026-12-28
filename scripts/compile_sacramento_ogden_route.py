@@ -86,6 +86,7 @@ def main() -> int:
         discovery = merge_discoveries(args.discovery)
         route = compile_route(
             discovery,
+            candidate_policy="up-owner-or-trackage-rights",
             start=START,
             end=END,
             vistas=VISTAS,
