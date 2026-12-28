@@ -19,6 +19,8 @@ VISTAS = [
     {"id": "winnemucca", "name": "Winnemucca", "longitude": -117.7357, "latitude": 40.9729},
     {"id": "elko", "name": "Elko", "longitude": -115.7631, "latitude": 40.8324},
     {"id": "wells", "name": "Wells", "longitude": -114.9647, "latitude": 41.1116},
+    {"id": "wendover", "name": "Wendover", "longitude": -114.037, "latitude": 40.737},
+    {"id": "salt-lake-city", "name": "Salt Lake City", "longitude": -111.891, "latitude": 40.7608},
     {"id": "ogden", "name": "Ogden", "longitude": -111.9738, "latitude": 41.2230},
 ]
 
