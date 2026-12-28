@@ -1,0 +1,103 @@
+"""Tests for merging overlapping bounded NARN AOIs into a full corridor graph."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from compile_sacramento_ogden_route import merge_discoveries
+
+
+def feature(arc_id, from_node, to_node, path):
+    return {
+        "attributes": {
+            "FRAARCID": arc_id,
+            "FRFRANODE": from_node,
+            "TOFRANODE": to_node,
+            "RROWNER1": "UP",
+            "TRKRGHTS1": None,
+            "KM": 10.0,
+            "MILES": 6.21371,
+            "SUBDIV": "CENTRAL",
+            "BRANCH": None,
+            "TRACKS": 1,
+            "PASSNGR": "A",
+        },
+        "geometry": {"paths": [path]},
+    }
+
+
+def payload(features, *, partial=False, request="https://example.test/narn"):
+    return {
+        "schema": "fsm-rest.fra-narn-rail-lines-discovery.v1",
+        "requestUrl": request,
+        "bboxWsen": "-120,39,-115,42",
+        "retrievedUtc": "2026-12-28T00:00:00Z",
+        "exceededTransferLimit": partial,
+        "response": {"features": features},
+    }
+
+
+class SacramentoOgdenMergeTests(unittest.TestCase):
+    def write_payload(self, folder: Path, name: str, value: dict) -> Path:
+        path = folder / name
+        path.write_text(json.dumps(value), encoding="utf-8")
+        return path
+
+    def test_merges_overlapping_aois_and_deduplicates_identical_fra_arc_ids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            shared = feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]])
+            west = self.write_payload(folder, "west.json", payload([
+                shared,
+                feature(101, 2, 3, [[-119.9, 40.1], [-119.8, 40.2]]),
+            ]))
+            east = self.write_payload(folder, "east.json", payload([
+                shared,
+                feature(102, 3, 4, [[-119.8, 40.2], [-119.7, 40.3]]),
+            ], request="https://example.test/narn/east"))
+
+            merged = merge_discoveries([west, east])
+
+            self.assertEqual(2, merged["sourceAoiCount"])
+            self.assertEqual(3, merged["returnedFeatureCount"])
+            self.assertEqual(3, len(merged["response"]["features"]))
+            self.assertEqual(2, len(merged["requestUrl"]))
+            self.assertFalse(merged["exceededTransferLimit"])
+
+    def test_rejects_conflicting_geometry_for_duplicate_fra_arc_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            west = self.write_payload(folder, "west.json", payload([
+                feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]]),
+            ]))
+            east = self.write_payload(folder, "east.json", payload([
+                feature(100, 1, 2, [[-120.0, 40.0], [-119.8, 40.1]]),
+            ]))
+            with self.assertRaisesRegex(ValueError, "conflicting source geometry"):
+                merge_discoveries([west, east])
+
+    def test_rejects_partial_aoi_before_graph_compilation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            west = self.write_payload(folder, "west.json", payload([
+                feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]]),
+            ]))
+            east = self.write_payload(folder, "east.json", payload([
+                feature(101, 2, 3, [[-119.9, 40.1], [-119.8, 40.2]]),
+            ], partial=True))
+            with self.assertRaisesRegex(ValueError, "partial"):
+                merge_discoveries([west, east])
+
+    def test_requires_multiple_aois_for_the_cross_state_corridor(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = self.write_payload(Path(temp), "one.json", payload([
+                feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]]),
+            ]))
+            with self.assertRaisesRegex(ValueError, "At least two"):
+                merge_discoveries([path])
+
+
+if __name__ == "__main__":
+    unittest.main()
