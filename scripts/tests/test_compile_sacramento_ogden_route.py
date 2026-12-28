@@ -79,6 +79,18 @@ class SacramentoOgdenMergeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "conflicting source geometry"):
                 merge_discoveries([west, east])
 
+
+    def test_rejects_conflicting_source_attributes_for_duplicate_fra_arc_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            first = feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]])
+            second = feature(100, 1, 2, [[-120.0, 40.0], [-119.9, 40.1]])
+            second["attributes"]["RROWNER1"] = "BNSF"
+            west = self.write_payload(folder, "west.json", payload([first]))
+            east = self.write_payload(folder, "east.json", payload([second]))
+            with self.assertRaisesRegex(ValueError, "conflicting source attributes"):
+                merge_discoveries([west, east])
+
     def test_rejects_partial_aoi_before_graph_compilation(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
