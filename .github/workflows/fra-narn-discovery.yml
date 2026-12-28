@@ -1,0 +1,61 @@
+name: Discover FRA North American Rail Network corridor geometry
+
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - ".github/workflows/fra-narn-discovery.yml"
+      - "scripts/discover_fra_narn.py"
+      - "scripts/tests/test_discover_fra_narn.py"
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: "West, south, east, north in decimal degrees"
+        required: false
+        default: "-121.8,38.4,-119.5,39.9"
+        type: string
+      max_results:
+        description: "Maximum features (1–2000)"
+        required: true
+        default: "500"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fsm-rest-fra-narn-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out development source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Test bounded provider discovery
+        run: PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
+
+      - name: Query FRA NARN rail infrastructure
+        run: |
+          bbox="${FRA_NARN_BBOX:--121.8,38.4,-119.5,39.9}"
+          max_results="${FRA_NARN_MAX_RESULTS:-500}"
+          python3 scripts/discover_fra_narn.py \
+            --bbox="$bbox" \
+            --max-results "$max_results"
+        env:
+          FRA_NARN_BBOX: ${{ inputs.bbox }}
+          FRA_NARN_MAX_RESULTS: ${{ inputs.max_results }}
+
+      - name: Upload bounded rail geometry evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: fra-narn-sierra-discovery-${{ github.run_id }}
+          path: artifacts/fra-narn-discovery/
+          if-no-files-found: error
+          retention-days: 14
