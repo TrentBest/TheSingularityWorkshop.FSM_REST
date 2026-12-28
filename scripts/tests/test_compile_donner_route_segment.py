@@ -65,6 +65,7 @@ class DonnerRouteSegmentTests(unittest.TestCase):
 
         self.assertEqual("EPSG:26910", segment["coordinateReferenceSystem"])
         self.assertEqual("donner-summit-3dep-dem", segment["terrainTileId"])
+        self.assertEqual("heightfield-sample-centre-domain", segment["terrainBoundsKind"])
         self.assertEqual(2, segment["trackEdgeCount"])
         self.assertEqual(161.0, segment["routeMeasureStartKm"])
         self.assertEqual(163.0, segment["routeMeasureEndKm"])
