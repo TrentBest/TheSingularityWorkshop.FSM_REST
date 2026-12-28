@@ -18,7 +18,7 @@ on:
       max_results:
         description: "Maximum features (1–2000)"
         required: true
-        default: "500"
+        default: "2000"
         type: string
 
 permissions:
