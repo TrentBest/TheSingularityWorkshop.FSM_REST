@@ -13,12 +13,12 @@ on:
       bbox:
         description: "West, south, east, north in decimal degrees"
         required: false
-        default: "-120.40,39.25,-120.25,39.37"
+        default: "-120.36,39.29,-120.30,39.34"
         type: string
       width:
         description: "Raster width in pixels (1–2048)"
         required: true
-        default: "1024"
+        default: "512"
         type: string
       height:
         description: "Raster height in pixels (1–2048)"
@@ -48,9 +48,9 @@ jobs:
 
       - name: Acquire bounded Donner Summit elevation raster
         run: |
-          bbox="${SIERRA_DEM_BBOX:--120.40,39.25,-120.25,39.37}"
-          width="${SIERRA_DEM_WIDTH:-1024}"
-          height="${SIERRA_DEM_HEIGHT:-1024}"
+          bbox="${SIERRA_DEM_BBOX:--120.36,39.29,-120.30,39.34}"
+          width="${SIERRA_DEM_WIDTH:-512}"
+          height="${SIERRA_DEM_HEIGHT:-512}"
           python3 scripts/acquire_sierra_3dep_dem.py \
             --bbox="$bbox" \
             --width "$width" \
