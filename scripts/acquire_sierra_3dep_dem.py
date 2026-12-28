@@ -23,7 +23,7 @@ IMAGE_SERVER = (
     "https://elevation.nationalmap.gov/arcgis/rest/services/"
     "3DEPElevation/ImageServer"
 )
-DEFAULT_BBOX = "-120.40,39.25,-120.25,39.37"
+DEFAULT_BBOX = "-120.36,39.29,-120.30,39.34"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_DIMENSION = 2048
 TIFF_SIGNATURES = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
@@ -69,7 +69,7 @@ def read_json(url: str, *, maximum_bytes: int = 1024 * 1024) -> tuple[int, str, 
         "Accept": "application/json",
         "User-Agent": "TheSingularityWorkshop-FSM_REST-3DEP-Terrain/1.0",
     })
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             with urlopen(request, timeout=60) as response:
                 status = response.status
@@ -84,9 +84,9 @@ def read_json(url: str, *, maximum_bytes: int = 1024 * 1024) -> tuple[int, str, 
                 raise ValueError("3DEP ImageServer error: " + json.dumps(payload["error"]))
             return status, content_type, payload
         except HTTPError as exc:
-            if exc.code != 429 and not 500 <= exc.code <= 599 or attempt == 2:
+            if exc.code != 429 and not 500 <= exc.code <= 599 or attempt == 4:
                 raise
-            time.sleep(min(15, 2 ** attempt))
+            time.sleep(min(30, 2 ** attempt))
         except (URLError, TimeoutError):
             if attempt == 2:
                 raise
@@ -126,8 +126,8 @@ def read_tiff(url: str) -> tuple[int, str, bytes]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bbox", default=DEFAULT_BBOX, type=parse_bbox)
-    parser.add_argument("--width", type=int, default=1024)
-    parser.add_argument("--height", type=int, default=1024)
+    parser.add_argument("--width", type=int, default=512)
+    parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--output-dir", type=Path,
                         default=Path("artifacts/sierra-3dep-terrain"))
     args = parser.parse_args()
@@ -136,11 +136,13 @@ def main() -> int:
 
     request_url = build_export_url(args.bbox, args.width, args.height)
     try:
+        print("Requesting bounded 3DEP export metadata: " + request_url)
         metadata_status, metadata_type, metadata = read_json(request_url)
         image_href = metadata.get("href")
         if not isinstance(image_href, str) or not image_href.strip():
             raise ValueError("3DEP export metadata did not include an image href")
         image_url = urljoin(request_url, image_href)
+        print("Downloading bounded 3DEP GeoTIFF: " + image_url)
         image_status, image_type, image_bytes = read_tiff(image_url)
     except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         print(f"3DEP terrain acquisition failed: {exc}", file=sys.stderr)
