@@ -50,7 +50,7 @@ jobs:
         run: |
           bbox="${SIERRA_DEM_BBOX:--120.36,39.29,-120.30,39.34}"
           width="${SIERRA_DEM_WIDTH:-512}"
-          height="${SIERRA_DEM_HEIGHT:-512}"
+          height="${SIERRA_DEM_HEIGHT:-550}"
           python3 scripts/acquire_sierra_3dep_dem.py \
             --bbox="$bbox" \
             --width "$width" \
