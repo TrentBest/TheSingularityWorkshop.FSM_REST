@@ -59,12 +59,25 @@ def _node_coordinate(nodes: dict, node_id: int, coordinate: list[float]) -> None
     nodes[node_id] = point
 
 
-def _candidate_edges(features: list[dict]) -> tuple[dict, list[dict]]:
+def _candidate_edges(
+    features: list[dict],
+    candidate_policy: str = "primary-owner-up",
+) -> tuple[dict, list[dict]]:
+    if candidate_policy not in {"primary-owner-up", "up-owner-or-trackage-rights"}:
+        raise ValueError(f"Unsupported NARN candidate policy: {candidate_policy}")
     nodes: dict[int, tuple[float, float]] = {}
     edges: list[dict] = []
     for feature in features:
         attributes = feature.get("attributes") or {}
-        if attributes.get("RROWNER1") != "UP":
+        eligibility_reason = None
+        if attributes.get("RROWNER1") == "UP":
+            eligibility_reason = "primary-owner-up"
+        elif candidate_policy == "up-owner-or-trackage-rights":
+            if any(attributes.get(f"RROWNER{slot}") == "UP" for slot in (2, 3)):
+                eligibility_reason = "secondary-owner-up"
+            elif any(attributes.get(f"TRKRGHTS{slot}") == "UP" for slot in range(1, 10)):
+                eligibility_reason = "trackage-rights-up"
+        if eligibility_reason is None:
             continue
         from_node = attributes.get("FRFRANODE")
         to_node = attributes.get("TOFRANODE")
@@ -90,6 +103,7 @@ def _candidate_edges(features: list[dict]) -> tuple[dict, list[dict]]:
             "toNode": to_node,
             "weightKm": float(source_km),
             "weightSource": weight_source,
+            "eligibilityReason": eligibility_reason,
             "attributes": attributes,
             "path": path,
         })
@@ -165,6 +179,7 @@ def _orient_edge(edge: dict, from_node: int, to_node: int, nodes: dict) -> list[
 def compile_route(
     discovery: dict,
     *,
+    candidate_policy: str = "primary-owner-up",
     start: dict = START,
     end: dict = END,
     vistas: list[dict] = VISTAS,
@@ -172,7 +187,7 @@ def compile_route(
     display_name: str = "Sacramento - Donner Summit - Reno",
 ) -> dict:
     features = feature_records(discovery)
-    nodes, edges = _candidate_edges(features)
+    nodes, edges = _candidate_edges(features, candidate_policy)
     start_node, start_snap = _nearest_node(nodes, start)
     end_node, end_snap = _nearest_node(nodes, end)
     route_nodes, route_edges, network_length_km = _shortest_path(edges, start_node, end_node)
@@ -201,6 +216,9 @@ def compile_route(
             "weightKm": edge["weightKm"],
             "weightSource": edge["weightSource"],
             "rightOfWayOwner1": attributes.get("RROWNER1"),
+            "rightOfWayOwner2": attributes.get("RROWNER2"),
+            "rightOfWayOwner3": attributes.get("RROWNER3"),
+            "candidateEligibility": edge["eligibilityReason"],
             "trackageRights": [
                 attributes.get(f"TRKRGHTS{slot}") for slot in range(1, 10)
                 if attributes.get(f"TRKRGHTS{slot}")
@@ -244,7 +262,7 @@ def compile_route(
             "coordinateReferenceSystem": "EPSG:4326",
             "coordinateAxisOrder": ["longitude", "latitude"],
             "sourceArtifactSchema": discovery.get("schema"),
-            "networkSelection": "RROWNER1 = UP",
+            "networkSelection": candidate_policy,
             "networkSelectionCaveat": "RROWNER1 is a responsibility/ownership field; it is not by itself proof of dispatcher, trackage rights, timetable or current operating authority.",
             "inputFeatureCount": len(features),
             "candidateEdgeCount": len(edges),
