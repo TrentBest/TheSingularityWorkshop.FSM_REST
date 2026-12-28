@@ -113,7 +113,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bbox", default=DEFAULT_BBOX, type=parse_bbox,
                         help="west,south,east,north decimal degrees")
-    parser.add_argument("--max-results", type=int, default=500)
+    parser.add_argument("--max-results", type=int, default=2000)
     parser.add_argument("--output-dir", type=Path,
                         default=Path("artifacts/fra-narn-discovery"))
     args = parser.parse_args()
