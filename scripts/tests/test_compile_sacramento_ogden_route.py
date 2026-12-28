@@ -6,7 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from compile_sacramento_ogden_route import merge_discoveries
+from compile_sacramento_ogden_route import END, START, VISTAS, merge_discoveries
+from compile_sacramento_reno_route import compile_route
 
 
 def feature(arc_id, from_node, to_node, path):
@@ -89,6 +90,49 @@ class SacramentoOgdenMergeTests(unittest.TestCase):
             ], partial=True))
             with self.assertRaisesRegex(ValueError, "partial"):
                 merge_discoveries([west, east])
+
+
+    def test_compiles_custom_sacramento_to_ogden_path_with_corridor_vistas(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            sac = [START["longitude"], START["latitude"]]
+            donner = [-120.333, 39.317]
+            reno = [-119.8138, 39.5296]
+            winnemucca = [-117.7357, 40.9729]
+            elko = [-115.7631, 40.8324]
+            wells = [-114.9647, 41.1116]
+            ogden = [END["longitude"], END["latitude"]]
+            west = self.write_payload(folder, "west.json", payload([
+                feature(201, 1, 2, [sac, donner]),
+                feature(202, 2, 3, [donner, reno]),
+                feature(203, 3, 4, [reno, winnemucca]),
+            ]))
+            east = self.write_payload(folder, "east.json", payload([
+                feature(203, 3, 4, [reno, winnemucca]),
+                feature(204, 4, 5, [winnemucca, elko]),
+                feature(205, 5, 6, [elko, wells]),
+                feature(206, 6, 7, [wells, ogden]),
+            ], request="https://example.test/narn/east"))
+
+            merged = merge_discoveries([west, east])
+            route = compile_route(
+                merged,
+                start=START,
+                end=END,
+                vistas=VISTAS,
+                route_id="sacramento-ogden-up-narn-candidate",
+                display_name="Sacramento - Donner Summit - Reno - Winnemucca - Elko - Ogden",
+            )
+
+            self.assertEqual("sacramento-ogden-up-narn-candidate", route["routeId"])
+            self.assertEqual(6, route["route"]["edgeCount"])
+            self.assertEqual(7, route["route"]["nodeCount"])
+            self.assertEqual("Sacramento", route["route"]["start"]["name"])
+            self.assertEqual("Ogden", route["route"]["end"]["name"])
+            self.assertEqual(
+                ["Donner Summit", "Truckee", "Reno", "Winnemucca", "Elko", "Wells", "Ogden"],
+                [item["name"] for item in route["route"]["via"]],
+            )
 
     def test_requires_multiple_aois_for_the_cross_state_corridor(self):
         with tempfile.TemporaryDirectory() as temp:
