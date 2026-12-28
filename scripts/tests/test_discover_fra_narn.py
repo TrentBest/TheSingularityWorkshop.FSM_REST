@@ -35,6 +35,18 @@ class QueryTests(unittest.TestCase):
                       "TRKRGHTS1", "SUBDIV", "MILES", "KM"):
             self.assertIn(field, params["outFields"][0])
 
+
+    def test_query_can_request_projected_nad83_utm_geometry(self):
+        url = narn.build_query((-120.38, 39.28, -120.28, 39.35), 2000, out_sr=26910)
+        params = parse_qs(urlparse(url).query)
+        self.assertEqual(["4326"], params["inSR"])
+        self.assertEqual(["26910"], params["outSR"])
+        self.assertEqual("-120.38,39.28,-120.28,39.35", params["geometry"][0])
+
+    def test_query_rejects_unsupported_output_crs(self):
+        with self.assertRaises(ValueError):
+            narn.build_query((-121.8, 38.4, -119.5, 39.9), 100, out_sr=3857)
+
     def test_query_rejects_service_limit_overflow(self):
         with self.assertRaises(ValueError):
             narn.build_query((-121.8, 38.4, -119.5, 39.9), 2001)
