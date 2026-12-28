@@ -222,3 +222,28 @@ Those are geographic assignments only. The current physical tables have not yet 
 Physics issue #57 owns the next terrain ingestion step: inspect existing elevation-field APIs, define the EPSG:26910-to-world transform and vertical convention explicitly, import a bounded raster/heightfield with nodata/provenance, and validate sample/elevation/slope queries. Do not create a parallel Experiences terrain authority. The original GeoTIFF remains available in the 30-day workflow artifact while the repeatable acquisition pipeline is being connected to durable source storage.
 
 The next visual milestone is a real terrain surface under the candidate railroad geometry, followed by the true trackside FPS/cab scene. Neither the route line nor this terrain export is yet rendered as a geographic 3D scene.
+
+
+### Full Sacramento–Ogden freight corridor candidate
+
+The seven-AOI workflow now compiles the full Sacramento–Ogden UP-owned freight mainline candidate. Successful run: https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52227052485. Artifact ID: `18022337602`, retained 30 days.
+
+- Seven overlapping bounded NARN AOIs; all seven completed without transfer-limit truncation.
+- 4,140 unique source rail-line features after FRAARCID deduplication.
+- 341 connected route nodes and 340 UP-primary-owner edges.
+- 1,100.196 km by NARN network weights; 1,098.986 km by source geometry.
+- 14,551 original polyline vertices.
+- Sacramento endpoint snaps 0.447 km from the NARN node; Ogden UP mainline terminal approach snaps exactly to node 333226.
+- Route references: Donner Summit (0.907 km from path), Truckee (0.108 km), Reno (0.121 km), Winnemucca (0.477 km), Elko (0.525 km), Wells (0.156 km).
+
+The freight route deliberately uses `RROWNER1=UP` only. A separate optional terminal extension adds three UTF-owned `FRONTRUNNER NORTH` edges for which UP appears in trackage-rights fields. That extension is not part of the UP freight mainline and must not be represented as a freight route or proof of scheduled UP operation over the commuter line.
+
+The successful artifact contains:
+- `compiled/sacramento-ogden-route.json` — UP-owned freight mainline candidate;
+- `compiled/sacramento-ogden-rights-terminal-extension.json` — optional three-edge terminal extension;
+- `compiled/network-diagnostics.json` — owner counts and connected-component diagnostics;
+- all seven original bounded AOI responses.
+
+Experiences now maps its three physical installations to Sacramento/Roseville, Donner Summit/Sierra, and the Ogden UP mainline/Lakeside terminal approach in `experiences/ModelRailway/geography/sacramento-ogden-corridor.v1.json`. Those are geographic assignments, not yet scene bindings.
+
+The real Donner Summit 3DEP raster is also represented by a coarse Physics `TerrainHeightField2D` fixture. Physics tests passed after decompressing and verifying the source-derived heightfield. The vertical datum remains unverified. The next integration milestone is an explicit WGS84-to-EPSG:26910 local transform for the Donner route slice, then Visualize surface manifestation and Trackside FPS grounding. No survey-grade rail profile, live traffic, or geographic 3D ride is claimed yet.
