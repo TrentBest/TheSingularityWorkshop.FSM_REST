@@ -39,3 +39,14 @@ No API key is required for this public catalogue endpoint. The service owns the 
 - **Large payload boundary:** point-cloud and raster downloads remain outside the string-body REST response path until the repository's bounded binary/streaming contract is implemented.
 
 The next step is to make provider selection data-driven (API catalogue + imported OpenAPI where available) and expose operation selection to GUI/AnyApp without moving provider-specific semantics into FSM_REST core.
+
+## Verified live run
+
+The live GitHub Actions proof completed its actual API execution successfully on 2026-12-28 UTC:
+
+- Workflow: [USGS TNM API picker live proof](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52233731614)
+- HTTP result: `200 OK`
+- JSON catalogue records returned: `6`
+- Returned records were USGS King County 2021 lidar point-cloud products in `LAZ` format.
+
+This proves that the selected live provider was reached through `RestOperationExecutor` and `HttpClientRestTransport`, not through a separate Python HTTP client. The result is a catalogue discovery response only. The sample has not downloaded those LAZ files or validated their exact tile footprints against the requested bounding box.
