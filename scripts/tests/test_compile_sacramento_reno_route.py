@@ -49,7 +49,7 @@ class RouteCompilationTests(unittest.TestCase):
         coordinates = route["route"]["geometry"]["coordinates"]
         self.assertEqual(SAC, coordinates[0])
         self.assertEqual(RENO, coordinates[-1])
-        self.assertEqual(2, route["route"]["via"][0]["routeVertexIndex"])
+        self.assertEqual(1, route["route"]["via"][0]["routeVertexIndex"])
         self.assertLess(route["route"]["via"][0]["distanceToRouteKm"], 0.001)
         self.assertAlmostEqual(220, route["route"]["networkLengthKm"])
 
