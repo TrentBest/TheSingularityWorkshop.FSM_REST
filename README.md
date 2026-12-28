@@ -39,7 +39,7 @@ Define the capability boundary, bind the required inputs, and let the host decid
 
 ## 🟢 04 See it in a minute
 
-Run the [deterministic end-to-end demo](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/samples/RestCapabilityDemo/Program.md), then follow the capability recipe below. The demo uses a controlled in-memory HTTP handler, so it requires no live endpoint or credentials.
+Run the [deterministic end-to-end demo](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/samples/RestCapabilityDemo/Program.md), then follow the capability recipe below. The demo uses a controlled in-memory HTTP handler, so it requires no live endpoint or credentials. The [USGS TNM API picker proof](samples/UsTnmApiPicker/README.md) also demonstrates selecting a real public API and executing its bounded lidar-catalogue search through FSM_REST, with both offline fixture and live-network modes.
 
 ## 🟪 05 Choose your next step
 
