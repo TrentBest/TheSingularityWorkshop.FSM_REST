@@ -78,6 +78,33 @@ class RouteCompilationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inconsistent endpoint coordinates"):
             compiler.compile_route(payload)
 
+
+    def test_up_trackage_rights_policy_includes_secondary_owner_and_rights_edges(self):
+        first = feature(20, 1, 2, [SAC, DONNER], 100)
+        first["attributes"]["RROWNER1"] = "BNSF"
+        first["attributes"]["RROWNER2"] = "UP"
+        second = feature(21, 2, 3, [DONNER, RENO], 120)
+        second["attributes"]["RROWNER1"] = "BNSF"
+        second["attributes"]["TRKRGHTS1"] = "UP"
+        payload = discovery([first, second])
+
+        with self.assertRaisesRegex(ValueError, "No NARN edges matched"):
+            compiler.compile_route(payload)
+
+        route = compiler.compile_route(
+            payload,
+            candidate_policy="up-owner-or-trackage-rights",
+        )
+        self.assertEqual(2, route["route"]["edgeCount"])
+        self.assertEqual(
+            ["secondary-owner-up", "trackage-rights-up"],
+            [step["candidateEligibility"] for step in route["route"]["steps"]],
+        )
+        self.assertEqual(
+            "up-owner-or-trackage-rights",
+            route["source"]["networkSelection"],
+        )
+
     def test_refuses_wrong_discovery_schema(self):
         with self.assertRaisesRegex(ValueError, "not a supported"):
             compiler.compile_route({"response": {"features": []}})
