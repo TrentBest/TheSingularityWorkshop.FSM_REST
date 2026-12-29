@@ -17,6 +17,7 @@ public sealed record RestGuiMapping
         string presentation,
         IEnumerable<RestGuiInputMapping>? inputs = null,
         string? resultTarget = null,
+        RestGuiRequestBodyMapping? requestBody = null,
         bool showLoadingState = true,
         bool showErrorState = true)
     {
@@ -28,6 +29,9 @@ public sealed record RestGuiMapping
         Label = label;
         Presentation = presentation;
         ResultTarget = NormalizeOptionalPath(resultTarget, nameof(resultTarget));
+        RequestBody = requestBody?.Validate();
+        if (RequestBody is not null && operation.RequestBody is null)
+            throw new ArgumentException($"Operation '{operation.OperationId}' does not declare a request body.", nameof(requestBody));
         ShowLoadingState = showLoadingState;
         ShowErrorState = showErrorState;
 
@@ -63,6 +67,9 @@ public sealed record RestGuiMapping
 
     /// <summary>Optional application-state path that receives the operation response.</summary>
     public string? ResultTarget { get; }
+
+    /// <summary>Optional mapping for the operation's raw request-body input.</summary>
+    public RestGuiRequestBodyMapping? RequestBody { get; }
 
     /// <summary>Whether the consuming GUI should expose a pending/loading state during execution.</summary>
     public bool ShowLoadingState { get; }
