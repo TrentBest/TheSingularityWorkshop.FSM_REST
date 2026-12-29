@@ -29,7 +29,7 @@ public sealed class RestGuiOperationMappingFactoryTests
             {
                 Assert.Equal("id", input.ParameterName);
                 Assert.Equal("Asset identifier", input.Label);
-                Assert.Equal("number", input.ControlType);
+                Assert.Equal("number", input.ValueType);
                 Assert.True(input.Required);
                 Assert.Null(input.SourcePath);
             },
@@ -37,13 +37,13 @@ public sealed class RestGuiOperationMappingFactoryTests
             {
                 Assert.Equal("includeArchived", input.ParameterName);
                 Assert.Equal("includeArchived", input.Label);
-                Assert.Equal("checkbox", input.ControlType);
+                Assert.Equal("checkbox", input.ValueType);
                 Assert.False(input.Required);
             },
             input =>
             {
                 Assert.Equal("from", input.ParameterName);
-                Assert.Equal("date-time", input.ControlType);
+                Assert.Equal("date-time", input.ValueType);
             });
     }
 
@@ -71,6 +71,6 @@ public sealed class RestGuiOperationMappingFactoryTests
 
         var mapping = RestGuiOperationMappingFactory.Create(operation);
 
-        Assert.Equal("password", mapping.Inputs.Single().ControlType);
+        Assert.Equal("password", mapping.Inputs.Single().ValueType);
     }
 }
