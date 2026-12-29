@@ -26,6 +26,17 @@ public static class RestGuiNodeFactory
             if (input.ValueType is not null) field.Property("valueType", input.ValueType);
             column.Child(field);
         }
+        if (mapping.RequestBody is not null)
+        {
+            var body = GuiBuilder.Create("RestRequestBody", nodeId + "-body")
+                .Text("Request body")
+                .Property("inputName", mapping.RequestBody.InputName)
+                .Property("required", mapping.RequestBody.Required ? "true" : "false")
+                .Property("valueType", mapping.RequestBody.ValueType ?? "text");
+            if (mapping.RequestBody.ContentType is not null)
+                body.Property("contentType", mapping.RequestBody.ContentType);
+            column.Child(body);
+        }
         column.Child(GuiBuilders.Button(nodeId + "-execute", mapping.Label)
             .Property("onClickCommand", GetCommandId(mapping.OperationId)));
         if (mapping.ResultTarget is not null)
