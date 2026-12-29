@@ -36,6 +36,23 @@ public sealed class RestGuiNodeFactoryTests
     }
 
     [Fact]
+    public void Create_EmitsRequestBodyInputNode()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/people", "createPerson", "Create person", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json"], "object", null));
+        var mapping = RestGuiOperationMappingFactory.Create(operation);
+
+        var tree = RestGuiNodeFactory.Create(mapping, "create-person");
+        var body = tree.Find("create-person-body");
+
+        Assert.Equal("$body", body.Properties["inputName"]);
+        Assert.Equal("true", body.Properties["required"]);
+        Assert.Equal("json", body.Properties["valueType"]);
+        Assert.Equal("application/json", body.Properties["contentType"]);
+    }
+
+    [Fact]
     public void GetCommandId_RejectsBlankOperation()
     {
         Assert.Throws<ArgumentException>(() => RestGuiNodeFactory.GetCommandId(" "));
