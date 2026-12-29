@@ -48,11 +48,28 @@ public static class RestGuiOperationExecutor
                 parameters[input.ParameterName] = value;
         }
 
+        string? body = null;
+        string? contentType = null;
+        if (mapping.RequestBody is not null)
+        {
+            var bodyMapping = mapping.RequestBody;
+            if (userInputs is not null && userInputs.TryGetValue(bodyMapping.InputName, out var suppliedBody))
+                body = suppliedBody;
+
+            if (bodyMapping.Required && body is null)
+                throw new ArgumentException($"Required GUI request body '{bodyMapping.InputName}' did not resolve to a value.");
+
+            if (body is not null)
+                contentType = bodyMapping.ContentType;
+        }
+
         var response = await RestOperationExecutor.ExecuteAsync(
             operation,
             baseUri,
             transport,
             parameters: parameters,
+            body: body,
+            contentType: contentType,
             cancellationToken: cancellationToken).ConfigureAwait(false);
 
         if (mapping.ResultTarget is not null && publishResult is not null)
