@@ -62,6 +62,22 @@ public sealed class RestGuiOperationMappingFactoryTests
     }
 
     [Fact]
+    public void GeneratesRequiredRequestBodyMapping()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/assets", "createAsset", "Create asset", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json", "application/*"], "object", null));
+
+        var mapping = RestGuiOperationMappingFactory.Create(operation);
+
+        Assert.NotNull(mapping.RequestBody);
+        Assert.Equal("$body", mapping.RequestBody.InputName);
+        Assert.Equal("json", mapping.RequestBody.ValueType);
+        Assert.Equal("application/json", mapping.RequestBody.ContentType);
+        Assert.True(mapping.RequestBody.Required);
+    }
+
+    [Fact]
     public void MapsPasswordFormatToPasswordControl()
     {
         var operation = new RestOperationDescriptor(
