@@ -67,15 +67,43 @@ public sealed class RestGuiOperationExecutorTests
         Assert.Empty(handler.Requests);
     }
 
+    [Fact]
+    public async Task ExecutesRequiredMappedJsonRequestBody()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/people", "createPerson", "Create person", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json"], "object", null));
+        var api = new RestApiDescriptor("People API", "1", [operation]);
+        var handler = new RoutingHandler(_ => new HttpResponseMessage(HttpStatusCode.Created));
+        using var client = new HttpClient(handler);
+        var mapping = RestGuiOperationMappingFactory.Create(operation);
+
+        var response = await RestGuiOperationExecutor.ExecuteAsync(
+            api,
+            new Uri("https://api.example.test/v1"),
+            new HttpClientRestTransport(client),
+            mapping,
+            _ => null,
+            new Dictionary<string, string?> { ["$body"] = "{\\"name\\":\\"Ada\\"}" });
+
+        Assert.Equal(201, response.StatusCode);
+        Assert.Equal("{\\"name\\":\\"Ada\\"}", handler.Bodies.Single());
+        Assert.Equal("application/json", handler.ContentTypes.Single());
+    }
+
     private sealed record Person(int Id, string Name);
 
     private sealed class RoutingHandler(Func<HttpRequestMessage, HttpResponseMessage> route) : HttpMessageHandler
     {
         public List<Uri> Requests { get; } = [];
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        public List<string?> Bodies { get; } = [];
+        public List<string?> ContentTypes { get; } = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests.Add(request.RequestUri!);
-            return Task.FromResult(route(request));
+            Bodies.Add(request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken));
+            ContentTypes.Add(request.Content?.Headers.ContentType?.MediaType);
+            return route(request);
         }
     }
 }
