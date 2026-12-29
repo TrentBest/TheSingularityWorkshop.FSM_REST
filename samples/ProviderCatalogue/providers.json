@@ -1,0 +1,16 @@
+[
+  {
+    "id": "usgs-tnm",
+    "name": "USGS The National Map",
+    "description": "Elevation and lidar product catalogue. Operations are supplied by the host-owned TNM adapter.",
+    "kind": "Descriptors",
+    "baseUri": "https://tnmaccess.nationalmap.gov/"
+  },
+  {
+    "id": "petstore-v3",
+    "name": "Swagger Petstore v3",
+    "description": "Public OpenAPI 3.x reference API for exercising document import and operation discovery.",
+    "kind": "OpenApiJson",
+    "openApiDefinitionUri": "https://petstore3.swagger.io/api/v3/openapi.json"
+  }
+]
