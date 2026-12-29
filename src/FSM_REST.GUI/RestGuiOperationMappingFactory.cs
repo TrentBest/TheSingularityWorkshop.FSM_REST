@@ -32,12 +32,21 @@ public static class RestGuiOperationMappingFactory
             ? operation.PaletteLabel
             : operation.Summary!;
 
+        var requestBody = operation.RequestBody is null
+            ? null
+            : new RestGuiRequestBodyMapping(
+                "$body",
+                ResolveBodyValueType(operation.RequestBody),
+                operation.RequestBody.MediaTypes.FirstOrDefault(),
+                operation.RequestBody.Required);
+
         return new RestGuiMapping(
             operation,
             actionLabel,
             "rest-operation",
             inputs,
-            resultTarget: resultTarget);
+            resultTarget: resultTarget,
+            requestBody: requestBody);
     }
 
     private static string ResolveLabel(
@@ -51,6 +60,18 @@ public static class RestGuiOperationMappingFactory
         return string.IsNullOrWhiteSpace(parameter.Description)
             ? parameter.Name
             : parameter.Description!;
+    }
+
+    private static string ResolveBodyValueType(RestRequestBodyDescriptor body)
+    {
+        var type = body.SchemaType?.Trim().ToLowerInvariant();
+        return type switch
+        {
+            "object" or "array" => "json",
+            "integer" or "number" => "number",
+            "boolean" => "checkbox",
+            _ => "text"
+        };
     }
 
     private static string ResolveControl(RestParameterDescriptor parameter)
