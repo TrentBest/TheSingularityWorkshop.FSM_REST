@@ -1,0 +1,115 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace TheSingularityWorkshop.FSM_REST.OpenApi;
+
+/// <summary>
+/// Describes one selectable REST provider without embedding credentials or runtime response data.
+/// </summary>
+public sealed record RestApiProviderDefinition
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public string? Description { get; init; }
+    public required RestApiProviderKind Kind { get; init; }
+    public Uri? OpenApiDefinitionUri { get; init; }
+    public Uri? BaseUri { get; init; }
+}
+
+/// <summary>The source used to obtain a provider's operation descriptors.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RestApiProviderKind>))]
+public enum RestApiProviderKind
+{
+    /// <summary>Load operations from an OpenAPI 3 JSON document.</summary>
+    OpenApiJson,
+    /// <summary>Operations are supplied by a host-owned adapter or descriptor bundle.</summary>
+    Descriptors
+}
+
+/// <summary>
+/// Validated, data-driven catalogue of REST providers that can be presented by a GUI or CLI picker.
+/// </summary>
+/// <remarks>
+/// The catalogue is discovery metadata only. It never stores credentials, performs network requests,
+/// chooses an authentication mechanism, or grants permission to contact a destination. Hosts must
+/// apply their own destination/egress and authentication policies before connecting.
+/// </remarks>
+public sealed class RestApiProviderCatalog
+{
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+
+    private readonly IReadOnlyDictionary<string, RestApiProviderDefinition> _providers;
+
+    private RestApiProviderCatalog(IEnumerable<RestApiProviderDefinition> providers)
+    {
+        var indexed = new Dictionary<string, RestApiProviderDefinition>(StringComparer.OrdinalIgnoreCase);
+        foreach (var provider in providers)
+        {
+            Validate(provider);
+            if (!indexed.TryAdd(provider.Id, provider))
+                throw new ArgumentException($"Provider id '{provider.Id}' is duplicated.", nameof(providers));
+        }
+
+        _providers = new System.Collections.ObjectModel.ReadOnlyDictionary<string, RestApiProviderDefinition>(indexed);
+        Providers = Array.AsReadOnly(indexed.Values.OrderBy(value => value.Name, StringComparer.OrdinalIgnoreCase).ToArray());
+    }
+
+    /// <summary>Providers in stable, display-name order.</summary>
+    public IReadOnlyList<RestApiProviderDefinition> Providers { get; }
+
+    /// <summary>Loads and validates a catalogue from JSON.</summary>
+    public static RestApiProviderCatalog Load(string json)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(json);
+        var entries = JsonSerializer.Deserialize<List<RestApiProviderDefinition>>(json, SerializerOptions)
+            ?? throw new ArgumentException("The provider catalogue must be a JSON array.", nameof(json));
+        return new RestApiProviderCatalog(entries);
+    }
+
+    /// <summary>Finds a provider by its stable, case-insensitive identifier.</summary>
+    public bool TryGet(string id, out RestApiProviderDefinition? provider)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return _providers.TryGetValue(id, out provider);
+    }
+
+    private static void Validate(RestApiProviderDefinition provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        if (string.IsNullOrWhiteSpace(provider.Id) ||
+            provider.Id.Length > 128 ||
+            provider.Id.Any(character => !(char.IsAsciiLetterOrDigit(character) || character is '-' or '_' or '.')))
+            throw new ArgumentException("Provider ids must be 1-128 ASCII letters, digits, dots, underscores, or hyphens.");
+        if (string.IsNullOrWhiteSpace(provider.Name))
+            throw new ArgumentException($"Provider '{provider.Id}' must have a display name.");
+
+        switch (provider.Kind)
+        {
+            case RestApiProviderKind.OpenApiJson:
+                RequireHttpUri(provider.OpenApiDefinitionUri, $"Provider '{provider.Id}' OpenAPI definition");
+                break;
+            case RestApiProviderKind.Descriptors:
+                if (provider.BaseUri is not null)
+                    RequireHttpUri(provider.BaseUri, $"Provider '{provider.Id}' base");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(provider), provider.Kind, "Unsupported provider kind.");
+        }
+
+        if (provider.BaseUri is not null)
+            RequireHttpUri(provider.BaseUri, $"Provider '{provider.Id}' base");
+    }
+
+    private static void RequireHttpUri(Uri? uri, string label)
+    {
+        if (uri is null || !uri.IsAbsoluteUri ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(uri.UserInfo))
+            throw new ArgumentException($"{label} must be an absolute HTTP or HTTPS URI without embedded user information.");
+    }
+}
