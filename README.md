@@ -385,6 +385,8 @@ Authentication, credential acquisition, concrete GUI rendering, application-stat
 
 ## Documentation map
 
+- [API selection and connection contract](docs/API_SELECTION_AND_CONNECTION_CONTRACT.md) — provider catalogue records, OpenAPI connection flow, operation selection, security boundaries, and acceptance path.
+
 - [Pages Experience contract](docs/PAGES_EXPERIENCE.md) — visitor route, evidence labels, local navigation validation, and human-approved CiAi publication gate.
 - [Gallery](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) — implementation-grounded tour and verified boundaries.
 - [Domain definition](docs/DOMAIN.md) — owned concepts, explicit non-goals, and package boundaries.
