@@ -17,9 +17,9 @@ public sealed record RestGuiMapping
         string presentation,
         IEnumerable<RestGuiInputMapping>? inputs = null,
         string? resultTarget = null,
-        RestGuiRequestBodyMapping? requestBody = null,
         bool showLoadingState = true,
-        bool showErrorState = true)
+        bool showErrorState = true,
+        RestGuiRequestBodyMapping? requestBody = null)
     {
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
