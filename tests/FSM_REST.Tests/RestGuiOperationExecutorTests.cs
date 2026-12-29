@@ -84,10 +84,10 @@ public sealed class RestGuiOperationExecutorTests
             new HttpClientRestTransport(client),
             mapping,
             _ => null,
-            new Dictionary<string, string?> { ["$body"] = "{\\"name\\":\\"Ada\\"}" });
+            new Dictionary<string, string?> { ["$body"] = "{\"name\":\"Ada\"}" });
 
         Assert.Equal(201, response.StatusCode);
-        Assert.Equal("{\\"name\\":\\"Ada\\"}", handler.Bodies.Single());
+        Assert.Equal("{\"name\":\"Ada\"}", handler.Bodies.Single());
         Assert.Equal("application/json", handler.ContentTypes.Single());
     }
 
