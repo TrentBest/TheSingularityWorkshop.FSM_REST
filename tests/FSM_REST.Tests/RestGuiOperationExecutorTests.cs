@@ -91,6 +91,27 @@ public sealed class RestGuiOperationExecutorTests
         Assert.Equal("application/json", handler.ContentTypes.Single());
     }
 
+    [Fact]
+    public async Task RejectsEmptyRequiredRequestBodyBeforeTransport()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/people", "createPerson", "Create person", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json"], "object", null));
+        var api = new RestApiDescriptor("People API", "1", [operation]);
+        var handler = new RoutingHandler(_ => new HttpResponseMessage(HttpStatusCode.Created));
+        using var client = new HttpClient(handler);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => RestGuiOperationExecutor.ExecuteAsync(
+            api,
+            new Uri("https://api.example.test/v1"),
+            new HttpClientRestTransport(client),
+            RestGuiOperationMappingFactory.Create(operation),
+            _ => null,
+            new Dictionary<string, string?> { ["$body"] = string.Empty }));
+
+        Assert.Empty(handler.Requests);
+    }
+
     private sealed record Person(int Id, string Name);
 
     private sealed class RoutingHandler(Func<HttpRequestMessage, HttpResponseMessage> route) : HttpMessageHandler
