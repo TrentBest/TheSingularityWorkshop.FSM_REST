@@ -5,7 +5,8 @@
 
 ## Responsibilities
 - Preserve operation ID, label, and renderer-neutral presentation hint.
-- Declare input mappings and optional result target.
+- Declare parameter input mappings, an optional raw request-body mapping, and an optional result target.
+- Keep body input identity, media type, required status, and basic value hint alongside the operation mapping.
 - Record loading and error state intent.
 - Reject missing operation metadata, blank labels/presentation, blank supplied result paths, duplicate input mappings, and inputs not declared by the operation.
 
