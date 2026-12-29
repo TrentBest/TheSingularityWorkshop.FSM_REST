@@ -7,6 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/FSM_REST.OpenApi/FSM_REST.OpenApi.csproj" />
-    <None Include="providers.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="providers.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
