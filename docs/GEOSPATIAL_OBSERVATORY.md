@@ -310,3 +310,24 @@ The official USGS **LPC** project tree is distinct from the **OPR** bare-earth r
 The LPC project root exposes LAZ/, metadata/, browse/, the 213,510-byte 0_file_download_links.txt manifest, and WA_KingCo_1_2021.vpc. The manifest contains exact USGS LAZ source URLs for all six TNM candidates previously discovered in the same work unit: King_2136, King_2137, King_2208, King_2209, King_2281, and King_2282. The LPC metadata directory independently lists per-tile XML records with those exact six matching basenames. This is materially stronger than the earlier browse-image-only lead: it establishes a stable basename/source-file linkage from the six TNM records into the official WA_KingCo_1_2021 LPC publication tree.
 
 **Still not yet proved:** the six XML bodies have not yet been inspected for their spatial bounding elements/CRS, and the .vpc collection file has not yet been parsed. The report-listed Delivery 1 Tile Index shapefile is still not located as a named artifact. Therefore the exact source-file linkage is now established, but the six exact tile polygons and Elliott Bay intersection are not yet certified. Do not infer polygon geometry from filenames or browse images, and do not download LAZ payloads until the metadata/VPC spatial evidence is validated.
+
+
+### Public AWS EPT representation — project-level streaming source confirmed
+
+A second, cloud-streamable representation is now corroborated for the same Delivery 1 work unit:
+
+- Exact EPT descriptor URL: https://s3-us-west-2.amazonaws.com/usgs-lidar-public/WA_KingCo_1_2021/ept.json
+- AWS Open Data registry: https://registry.opendata.aws/usgs-lidar/
+- AWS STAC catalogue entry point: https://usgs-lidar-stac.s3.us-west-2.amazonaws.com/ept/catalog.json
+
+The AWS registry describes the public bucket as Entwine Point Tiles (EPT), a lossless, full-density, streamable octree representation, and distinguishes it from the more complete requester-pays raw-LAZ bucket. A PDAL issue includes an actual readers.ept pipeline referencing the exact `WA_KingCo_1_2021/ept.json` URL and uses an AOI polygon in Web Mercator coordinates. This independently corroborates the descriptor path and the EPSG:3857 query-coordinate convention previously found in downstream Seattle-area use.
+
+A separate published analysis reports approximately 31.0 billion points and 8.3 points/m² for `WA_KingCo_1_2021`; treat those as secondary, project-level figures rather than authoritative per-tile measurements. The USGS/NOAA King County record separately documents 4,500 U.S. survey-foot LAS tile dimensions and the project CRS as Washington State Plane North (EPSG:6597) with NAVD88 height (ftUS), while the public EPT representation is reprojected to EPSG:3857 for its horizontal coordinates. These are different representations: preserve each representation's CRS and vertical convention explicitly and never pass native EPSG:6597 coordinates to the EPT reader.
+
+**Important boundary:** the EPT descriptor and its hierarchy were not successfully retrieved and parsed during this investigation; the STAC catalogue root was reachable but its linked collection/item structure was not enumerated. Therefore this confirms a promising project-level streaming acquisition route, not the six candidate LAZ tile footprints, EPT hierarchy bounds, or Elliott Bay tile-level coverage. It does not replace the Delivery 1 Tile Index. The six TNM candidates remain unselected, and no LAZ/EPT payload has been downloaded. The next proof is to enumerate the STAC collection or retrieve `ept.json` plus hierarchy metadata, extract exact project and node bounds, and determine whether the six candidate source files can be joined to EPT nodes or whether the official Delivery 1 tile-index shapefile must still be obtained separately.
+
+Evidence:
+- AWS registry description, public EPT characteristics, region and STAC link: https://registry.opendata.aws/usgs-lidar/
+- PDAL's exact EPT descriptor reference and EPSG:3857 AOI pipeline: https://github.com/PDAL/PDAL/issues/4700
+- NOAA King County metadata: https://www.fisheries.noaa.gov/inport/item/78465
+- Secondary project-level point-count/density analysis: https://gh.poscat.moe/bdgroves/project-kiva
