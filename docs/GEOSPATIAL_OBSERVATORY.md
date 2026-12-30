@@ -280,3 +280,13 @@ Terrain:
 The route compiler and terrain acquisition workflows persist these outputs on `development` after validating topology, bounds, sample layout, source hashes and explicit uncertainty. The route source remains FRA infrastructure network linework, not surveyed railhead geometry. The terrain source is a dynamic 3DEP mosaic export, not an original lidar point cloud; its horizontal CRS is EPSG:26910, but its GeoTIFF does not declare vertical units or datum. The Physics v2 contract therefore keeps horizontal metres separate from vertical unit `unknown`, with unverified datum/direction flags.
 
 FSM_REST owns discovery, source evidence, acquisition and durable source-data delivery. It does not own GIS parsing, terrain physics, rendering, or Model Railway operating behavior. Physics owns heightfield sampling; Experiences compiles route windows and scene presentation; Renderer/Visualize manifest the terrain and route geometry.
+
+### Tile-index source validation — delivery identity matters
+
+A further public tile-index lead was checked before using it for the six TNM candidates. The WIFIRE Commons resource `spatial_extents_WA_KingCo_3_2021.json` explicitly describes per-tile LAZ footprints and download links, but its dataset identity is **`WA_KingCo_3_2021`**. The six candidates above belong to **`WA_KingCo_1_2021`**. The WIFIRE resource is therefore not a valid footprint join for those six records and must not be substituted merely because both names share the King County 2021 project prefix.
+
+- WIFIRE dataset and GeoJSON resource: https://wifire-data.sdsc.edu/dataset/wa_kingco_3_2021
+- Delivery 1 technical report: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_1_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_1_Technical_Data_Report.pdf
+- NOAA InPort's 2021 King County record independently confirms LAS 1.4 tiles and 4,500 US-survey-foot tile dimensions, but does not by itself supply the required six Delivery 1 footprints: https://www.fisheries.noaa.gov/inport/item/78465
+
+The reports for both deliveries list tile-index shapefiles, and specify Washington State Plane North, NAD83 (2011), NAVD88 (GEOID18), and U.S. survey feet. The next acceptable evidence is the **Delivery 1** tile-index artifact or a catalogued spatial index explicitly tied to `WA_KingCo_1_2021`. Join candidates by stable tile identity or exact source URL, then intersect their actual polygon geometry with the Elliott Bay AOI. A TNM bounding rectangle remains a coarse discovery bound, not a substitute for the tile polygon. Until that matching index is found, retain all six candidates as unselected metadata and do not download a LAZ payload.
