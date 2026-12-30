@@ -296,13 +296,17 @@ A separate official USGS OPR publication directory is now confirmed at `https://
 
 The report specifies Washington State Plane North, NAD83 (2011), NAVD88 (GEOID18), and U.S. survey feet. The next acceptable evidence is the actual **Delivery 1 Tile Index** artifact or a catalogued spatial index explicitly tied to Work Unit ID 218210 / `WA_KingCo_1_2021`. Join candidates by stable tile identity or exact source URL, then intersect their actual polygon geometry with the Elliott Bay AOI. A TNM bounding rectangle remains a coarse discovery bound, not a substitute for the tile polygon. Until that matching index is found, retain all six candidates as unselected metadata and do not download a LAZ payload.
 
-### Separate USGS LPC publication tree — point-cloud lead, not yet tile-index proof
+### USGS LPC Delivery 1 point-cloud catalogue — exact candidate linkage found
 
-A distinct USGS publication tree exists under the **LPC** product family for the same project/work-unit path:
+The official USGS **LPC** project tree is distinct from the **OPR** bare-earth raster tree and is rooted at the same Delivery 1 work-unit path:
 
-- LPC project browse directory: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/browse/
+- LPC Delivery 1 project root: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/
+- LPC LAZ directory: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/LAZ/
+- LPC per-tile metadata directory: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/metadata/
+- LPC file-download manifest: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/0_file_download_links.txt
+- LPC browse directory: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/browse/
 - OPR bare-earth raster project tree (different product family): https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/OPR/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/
 
-The LPC browse listing exposes per-tile browse images named with the USGS_LPC_WA_KingCounty_2021_B21_King_#### convention. This confirms that a separate LPC publication tree exists for WA_KingCo_1_2021; it does not establish the LAS/LAZ tile footprint, exact download object, or Delivery 1 Tile Index geometry. Browse-image names must not be joined to the six TNM candidates by suffix alone. The technical report explicitly lists LAS v1.4 classified returns and Delivery 1/2 Tile Index shapefiles, but the actual Delivery 1 index artifact remains unlocated.
+The LPC project root exposes LAZ/, metadata/, browse/, the 213,510-byte 0_file_download_links.txt manifest, and WA_KingCo_1_2021.vpc. The manifest contains exact USGS LAZ source URLs for all six TNM candidates previously discovered in the same work unit: King_2136, King_2137, King_2208, King_2209, King_2281, and King_2282. The LPC metadata directory independently lists per-tile XML records with those exact six matching basenames. This is materially stronger than the earlier browse-image-only lead: it establishes a stable basename/source-file linkage from the six TNM records into the official WA_KingCo_1_2021 LPC publication tree.
 
-This is now the next source-discovery branch: inspect the LPC project root and metadata/download manifests for a Delivery 1 tile-index artifact or authoritative per-tile catalogue, and require explicit identity linkage to Work Unit ID 218210 / WA_KingCo_1_2021 before using any footprint. Keep the six candidates unselected and do not download payloads until that gate is met.
+**Still not yet proved:** the six XML bodies have not yet been inspected for their spatial bounding elements/CRS, and the .vpc collection file has not yet been parsed. The report-listed Delivery 1 Tile Index shapefile is still not located as a named artifact. Therefore the exact source-file linkage is now established, but the six exact tile polygons and Elliott Bay intersection are not yet certified. Do not infer polygon geometry from filenames or browse images, and do not download LAZ payloads until the metadata/VPC spatial evidence is validated.
