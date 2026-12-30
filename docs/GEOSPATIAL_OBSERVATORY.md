@@ -36,19 +36,33 @@ A real high-detail candidate now exists in the Puget Sound region: the USGS 3DEP
 
 
 
-### Reproducible TNM discovery request (catalog query, not a verified result)
+### Reproducible TNM and 3DEP index discovery — verified metadata result
 
-The TNM Access dataset catalogue identifies the source collection as **Lidar Point Cloud (LPC)** and lists LAS/LAZ as its downloadable formats. A small Seattle/Elliott Bay search window can be tested with this bounded request:
+The bounded Seattle/Elliott Bay request was executed for AOI `-122.36,47.58,-122.34,47.60`:
 
 ```text
 https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-122.36,47.58,-122.34,47.60&datasets=Lidar%20Point%20Cloud%20%28LPC%29&prodFormats=LAS%2CLAZ&max=50&outputFormat=JSON
 ```
 
-The bounding box is a deliberately small discovery window, not a claim that a tile intersects it. The request still needs to be executed and its returned product footprints, dates, quality level, CRS, download URL and byte size inspected before choosing a tile.
+The successful metadata-only run is [TNM / 3DEP discovery run #9](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52056820957). It returned six LAZ records from project `WA_KingCounty_2021_B21`, work unit `WA_KingCo_1_2021`, published 2021-11-18. Each record's **reported bounding box** intersects the AOI. The six candidate records and TNM-reported file sizes are:
 
-The repository now includes [scripts/discover_tnm_lidar.py](../scripts/discover_tnm_lidar.py) and the isolated [Discover USGS 3DEP lidar products workflow](../.github/workflows/tnm-lidar-discovery.yml). The workflow runs on a push that changes either discovery file and can also be manually dispatched where GitHub exposes that event. It performs a metadata-only request, limits the response to 10 MiB and 100 records, and uploads the exact JSON response plus a readable report as a 14-day Actions artifact. It does not download LAS/LAZ or alter Pages. The first successful run—not the existence of this script—will establish whether the selected AOI returns any products. If it returns no matching LAS/LAZ products, widen or move the AOI only after checking the 3DEP index footprints; do not silently substitute a different dataset. The live catalogue entry point is [TNM Access API](https://tnmaccess.nationalmap.gov/api/v1/docs), and the USGS [LidarExplorer/download guidance](https://www.usgs.gov/the-national-map-data-delivery/gis-data-download) explains footprint, quality-level and download-size discovery.
+| Candidate | Bytes | Approx. MB |
+|---|---:|---:|
+| King_2136 | 100,256,156 | 100.3 |
+| King_2137 | 79,055,264 | 79.1 |
+| King_2208 | 42,332,991 | 42.3 |
+| King_2209 | 61,478,006 | 61.5 |
+| King_2281 | 28,230,245 | 28.2 |
+| King_2282 | 32,196,969 | 32.2 |
+| **Total** | **343,549,631** | **343.5** |
 
-This is a **candidate, not yet a selected tile**. Before downloading or claiming coverage, intersect the actual delivery/tile footprints with the chosen Puget Sound AOI, confirm downloadable product URLs and file sizes through TNM Access/LidarExplorer, and preserve each tile's own metadata. Its vertical datum and feet units must not be silently mixed with another county's products or with NOAA bathymetry. A separate NOAA metadata record also describes the King County DEM and its source classification/limitations: https://www.fisheries.noaa.gov/inport/item/78465.
+An independent query to the official USGS 3DEP Elevation Index MapServer's Lidar Point Cloud layer returned one matching **project/work-unit polygon** for the same project and work unit. It reports QL1, collection dates 2021-04-01 through 2021-04-24, horizontal EPSG:6597, vertical EPSG:6360, and GEOID18. This is project-level index geometry, not six individual tile polygons. The TNM result supplies tile bounding boxes; exact per-tile footprint intersection has not yet been proven.
+
+The project report specifies Washington State Plane North, NAD83 (2011), NAVD88 (GEOID18), and U.S. survey feet. The delivery technical report gives project/work-unit averages of 9.81 first-return points/m² and 2.61 ground-classified points/m². These are **averages across the delivery**, not per-tile guarantees. The published 1.5-foot GeoTIFF cell size is DEM ground-sample distance, not point-cloud spacing. See the [USGS project report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/USGS_WA_KingCounty_2021_B21_Project_Report.pdf) and [Delivery 1 technical report](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_1_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_1_Technical_Data_Report.pdf).
+
+The repository includes [scripts/discover_tnm_lidar.py](../scripts/discover_tnm_lidar.py), [scripts/discover_3dep_lidar_index.py](../scripts/discover_3dep_lidar_index.py), their offline tests, and the isolated [Discover USGS 3DEP lidar products workflow](../.github/workflows/tnm-lidar-discovery.yml). The workflow runs provider discovery independently so one provider failure does not suppress the other, caps responses at 10 MiB and 100 records, and uploads exact JSON plus readable reports as 14-day artifacts. It does not download LAZ/GeoTIFF payloads or alter Pages content.
+
+**Selection gate remains open:** no LAZ or GeoTIFF tile has been downloaded. Before selecting a first tile, obtain exact per-tile geometry (the project report identifies a delivery tile-index shapefile), compare the six footprints against the AOI, then validate the chosen file's header/WKT, point count, classification inventory, per-tile density, checksum, and source metadata. Preserve the source CRS and vertical datum; do not mix these elevations with NOAA bathymetry without an explicit datum transformation. The [NOAA King County metadata record](https://www.fisheries.noaa.gov/inport/item/78465) provides additional project context.
 
 ## Data contract: preserve the observation, not just its coordinates
 
@@ -132,7 +146,7 @@ The current FSM_REST RestRequest.Body and RestResponse.Body are strings. Do not 
 
 ## Current truth
 
-This page is a researched provider/architecture plan. It does not claim that FSM_REST currently downloads 3DEP tiles, consumes AIS/ADS-B feeds, transforms coordinate systems, builds terrain meshes, or presents a live 3D world. Those capabilities must be implemented and tested in their owning repositories. No NuGet package is published by this work.
+This page combines provider/architecture research with bounded, metadata-only 3DEP discovery evidence. The Puget Sound 3DEP project/work-unit and six candidate LAZ records are verified at catalogue/index level, but no LAZ/GeoTIFF payload has been downloaded or validated. FSM_REST does not yet consume AIS/ADS-B feeds, transform coordinate systems, build terrain meshes, or present a live 3D world; those capabilities must be implemented and tested in their owning repositories. No NuGet package is published by this work.
 
 
 ## Sacramento–Ogden railroad corridor consumer
