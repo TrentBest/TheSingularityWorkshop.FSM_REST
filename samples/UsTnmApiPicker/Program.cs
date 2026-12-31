@@ -76,14 +76,32 @@ var root = document.RootElement;
 var items = TryGetItems(root);
 Console.WriteLine($"JSON root: {root.ValueKind}");
 Console.WriteLine($"Catalogue records returned: {(items?.GetArrayLength() ?? 0)}");
+if (root.ValueKind == JsonValueKind.Object)
+{
+    var total = FirstDisplay(root, "total", "totalCount", "count");
+    if (total is not null) Console.WriteLine($"Catalogue total reported by source: {total}");
+}
 
 if (items is { } records)
 {
-    foreach (var item in records.EnumerateArray().Take(5))
+    var index = 0;
+    foreach (var item in records.EnumerateArray())
     {
+        index++;
         var title = FirstString(item, "title", "name", "dataset");
         var format = FirstString(item, "format", "formatName", "productFormat");
-        Console.WriteLine($"- {title ?? "(record without recognized title)"} | {format ?? "format not supplied"}");
+        var id = FirstDisplay(item, "sourceId", "productId", "id");
+        var size = FirstDisplay(item, "sizeInBytes", "size", "fileSize");
+        var publication = FirstDisplay(item, "publicationDate", "dateCreated", "lastUpdated");
+        var bounds = FirstDisplay(item, "boundingBox", "bbox", "extent");
+        var download = FirstString(item, "downloadURL", "downloadUrl", "url");
+
+        Console.WriteLine($"[{index}] {title ?? "(record without recognized title)"} | {format ?? "format not supplied"}");
+        if (id is not null) Console.WriteLine($"    Product ID: {id}");
+        if (size is not null) Console.WriteLine($"    Size: {size} bytes");
+        if (publication is not null) Console.WriteLine($"    Publication: {publication}");
+        if (bounds is not null) Console.WriteLine($"    Catalogue extent: {bounds}");
+        if (download is not null) Console.WriteLine($"    Download URL: {download}");
     }
 }
 
@@ -114,6 +132,23 @@ static string? FirstString(JsonElement element, params string[] names)
     foreach (var name in names)
         if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
             return value.GetString();
+    return null;
+}
+
+static string? FirstDisplay(JsonElement element, params string[] names)
+{
+    if (element.ValueKind != JsonValueKind.Object) return null;
+    foreach (var name in names)
+    {
+        if (!element.TryGetProperty(name, out var value) ||
+            value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+            continue;
+
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : value.GetRawText();
+    }
+
     return null;
 }
 
