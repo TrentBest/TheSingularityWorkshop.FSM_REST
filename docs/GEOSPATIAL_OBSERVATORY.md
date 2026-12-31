@@ -390,3 +390,20 @@ Evidence:
 - Washington DNR portal project catalogue: https://lidarportal.dnr.wa.gov/
 
 Next proof: retrieve metadata or lightweight headers for these six exact DSM rasters and record each file's CRS, transform, bounds, pixel size, vertical units/datum, NoData and source URL. Compare those raster footprints with the Elliott Bay AOI and Delivery 1 work-unit identity, but do not infer LAZ identity from the shared project name. Keep the six TNM LAZ candidates unselected until their own exact footprints are established.
+
+
+### NOAA catalog cross-check — USGS hydroflattened DEM is a separate OPR raster product
+
+NOAA's InPort record **2021 USGS Lidar DEM: King County, WA** (GUID `gov.noaa.nmfs.inport:78465`, short name `wa2021_kingco_dem_m13742`) independently identifies the USGS 2021 King County collection and links its Delivery 1 report to the same `WA_KingCo_1` identity used above. The record states that classified LAS 1.4 and hydroflattened raster DEMs were delineated in 4,500 U.S. survey-foot tiles; the DEM cell size is 1.5 feet, 32-bit float. It identifies horizontal CRS EPSG:6597 (NAD83(2011) / Washington North, ftUS) and vertical CRS EPSG:6360 (NAVD88 height, ftUS), and describes acquisition from 2021-04-01 through 2021-09-07.
+
+The NOAA record exposes the official USGS AWS **OPR** GeoTIFF directory for Delivery 1:
+`https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/OPR/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/TIFF/`
+
+This gives us an additional official raster product family and a stable work-unit cross-check. It does **not** identify the six DNR DSM filenames above: NOAA's linked source is the USGS OPR hydroflattened DEM directory, whereas Sat3DGen's named files are DNR DSM products. Nor does a shared 4,500-foot tiling description establish one-to-one tile identity; exact raster footprints and product metadata are still required before joining any DEM/DSM tile to a classified LAZ tile.
+
+Evidence:
+- NOAA InPort metadata record, including product description, cell size, CRS, access constraints, Delivery 1 report link and AWS source directory: https://www.fisheries.noaa.gov/inport/item/78465
+- Official USGS AWS OPR project directory: https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/OPR/Projects/WA_KingCounty_2021_B21/
+- Delivery 1 TIFF subdirectory: https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/OPR/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/TIFF/
+
+Next proof: enumerate the OPR TIFF object names and inspect lightweight GeoTIFF metadata where available. Keep OPR DEM, DNR DSM and classified LAZ as separate product identities until exact geometry and provenance demonstrate a valid relationship.
