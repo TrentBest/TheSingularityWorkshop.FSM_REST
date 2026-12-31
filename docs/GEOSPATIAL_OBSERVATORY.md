@@ -350,3 +350,20 @@ Evidence:
 - Lidar Point Cloud layer schema and polygon geometry: https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer/8
 - USGS LidarExplorer description of the service and AOI workflow: https://apps.nationalmap.gov/lidar-explorer/
 - USGS WESM description (work-unit-level spatial metadata): https://www.usgs.gov/3d-elevation-program/3dep-spatial-metadata
+
+### Washington DNR Lidar Portal — additional King County West 2021 catalogue lead
+
+The Washington State Department of Natural Resources Lidar Portal publicly lists **King County West 2021** and **King County East 2021** projects, each with point-cloud, DTM, DSM and metadata product entries. The USGS Delivery 1 technical report describes Delivery 1 as the western half of the King County project, making the DNR **King County West 2021** entry a plausible additional catalogue path for the same general delivery area.
+
+- Portal: https://lidarportal.dnr.wa.gov/
+- Portal help and AOI tiled-download workflow: https://lidarportal.dnr.wa.gov/help.html
+- Public project catalogue endpoint: https://lidarportal.dnr.wa.gov/project
+- Delivery 1 technical report: https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/WA_KingCounty_2021_B21/WA_KingCo_2_2021/reports/WA_KingCounty_2021_B21_Lidar_Delivery_1_Technical_Data_Report_REV20220913%20-%20signed.pdf
+
+An independently maintained downloader documents the portal catalogue response as a list of project records containing project IDs and dataset IDs, and constructs AOI-specific download requests through the portal's `/download` endpoint. Its implementation explicitly labels catalogue extents as bounding boxes rather than exact survey footprints: https://fetchez.readthedocs.io/en/latest/_modules/fetchez/modules/wadnr.html
+
+**Identity is not yet established.** The portal's project name is not proof that it is the same product as USGS `WA_KingCo_1_2021`, Work Unit ID 218210. Nor does the portal listing alone link individual point-cloud tiles to the six TNM LAZ candidates. The portal's documented AOI workflow is a new route to test for tiled selection, but its exact response geometry and source identifiers must be inspected before use.
+
+Next proof: retrieve the portal's `/project` record for King County West 2021, record project/dataset IDs and product metadata, then inspect an AOI-only tiled-download response without downloading the data payload. Accept a tile only if its spatial geometry and stable identity/source URL can be matched to the official Delivery 1 LPC record.
+
+This is a catalogue lead only. The six candidates remain unselected, no LAZ/EPT payload has been downloaded, and no replacement for the Delivery 1 Tile Index has yet been proven.
