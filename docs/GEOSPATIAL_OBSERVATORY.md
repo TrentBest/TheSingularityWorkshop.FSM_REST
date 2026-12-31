@@ -331,3 +331,22 @@ Evidence:
 - PDAL's exact EPT descriptor reference and EPSG:3857 AOI pipeline: https://github.com/PDAL/PDAL/issues/4700
 - NOAA King County metadata: https://www.fisheries.noaa.gov/inport/item/78465
 - Secondary project-level point-count/density analysis: https://gh.poscat.moe/bdgroves/project-kiva
+
+### Official 3DEP Elevation Index service — queryable work-unit coverage
+
+The USGS 3DEP Elevation Index is an additional official, queryable discovery surface:
+- Service: https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer
+- Lidar Point Cloud feature layer (layer 8): https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer/8
+- USGS overview: https://apps.nationalmap.gov/lidar-explorer/
+
+The service describes downloadable DEM and elevation-source availability and is refreshed weekly. Layer 8 is a polygon feature layer whose display field is `workunit`. Its published attributes include `workunit`, `workunit_id`, `project`, `project_id`, `collect_start`, `collect_end`, `ql`, `horiz_crs`, `vert_crs`, `lpc_pub_date`, `lpc_link`, and `metadata_link`. It supports JSON/GeoJSON/PBF queries and geometry return. A targeted ArcGIS REST query can filter `workunit = 'WA_KingCo_1_2021'`, request the identity/CRS/source-link fields, and return the work-unit polygon in a chosen output spatial reference.
+
+**Scope limitation:** this layer represents work-unit coverage polygons, not the individual classified-LAZ tile footprints. It is useful for authoritative work-unit identity, broad coverage, CRS, collection dates and source discovery; it cannot by itself certify which of King_2136, King_2137, King_2208, King_2209, King_2281 or King_2282 intersects the Elliott Bay AOI. The six LAZ candidates therefore remain unselected. Do not mistake a work-unit polygon or its bounding box for a tile polygon.
+
+The next exact-geometry gate remains the Delivery 1 Tile Index shapefile or validated per-tile spatial metadata. The ArcGIS layer is a durable provider-discovery fallback and cross-check, not a replacement for that gate.
+
+Evidence:
+- USGS 3DEP Elevation Index service description, product layers, refresh cadence and spatial reference: https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer
+- Lidar Point Cloud layer schema and polygon geometry: https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer/8
+- USGS LidarExplorer description of the service and AOI workflow: https://apps.nationalmap.gov/lidar-explorer/
+- USGS WESM description (work-unit-level spatial metadata): https://www.usgs.gov/3d-elevation-program/3dep-spatial-metadata
