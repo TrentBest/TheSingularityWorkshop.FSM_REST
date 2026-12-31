@@ -367,3 +367,26 @@ An independently maintained downloader documents the portal catalogue response a
 Next proof: retrieve the portal's `/project` record for King County West 2021, record project/dataset IDs and product metadata, then inspect an AOI-only tiled-download response without downloading the data payload. Accept a tile only if its spatial geometry and stable identity/source URL can be matched to the official Delivery 1 LPC record.
 
 This is a catalogue lead only. The six candidates remain unselected, no LAZ/EPT payload has been downloaded, and no replacement for the Delivery 1 Tile Index has yet been proven.
+
+### Independently named Seattle DSM raster tiles — useful cross-check, not LAZ tile index
+
+A 2026 ICLR paper, *Sat3DGen: Comprehensive Street-Level 3D Scene Generation from Single Satellite Image*, documents a Seattle ground-truth DSM preparation workflow based on Washington DNR's **King County West 2021** collection. Its appendix says the authors selected six GeoTIFF tiles covering their Seattle VIGOR-OOD test imagery, and describes indexing each raster's own metadata/bounds for spatial lookup. The paper reports positional error below 5.6 cm at 95% confidence for the source data.
+
+The paper's released source code makes the six raster filenames explicit:
+- `king_county_west_2021_dsm_87.tif`
+- `king_county_west_2021_dsm_88.tif`
+- `king_county_west_2021_dsm_89.tif`
+- `king_county_west_2021_dsm_90.tif`
+- `king_county_west_2021_dsm_111.tif`
+- `king_county_west_2021_dsm_112.tif`
+
+The script's default list is in `DSM_processing/processing_DSM_pair_from_txt.py` in the authors' public repository. It opens each GeoTIFF with Rasterio, reads the file CRS and raster bounds, transforms the bounds to WGS84, and uses those raster extents to find candidates for each satellite-image footprint. The code also documents that the portal's reprocessed DEM raster elevations are in feet and converts them to meters for its output.
+
+**Critical product distinction:** these are six named **DSM GeoTIFF raster tiles**, not classified-LAS/LAZ point-cloud tiles. Their numeric suffixes (87, 88, 89, 90, 111, 112) are not proven to correspond to USGS LAZ names (King_2136, King_2137, King_2208, King_2209, King_2281, King_2282). The authors' script reads raster bounds only after the user has obtained the files; it does not publish those bounds or establish a join to the LAZ catalogue. This is nevertheless a reproducible independent Seattle-area raster product shortlist and a route to compare raster coverage against the point-cloud work unit once the raster files or their metadata are available.
+
+Evidence:
+- Sat3DGen paper appendix D.1–D.2: https://openreview.net/pdf/a21dba873ccdd7d78df8e08316ed2881616866af.pdf (Seattle DSM source, six tiles, spatial indexing and alignment workflow).
+- Authors' tile-name list and raster-bound indexing implementation: https://github.com/qianmingduowan/Sat3DGen/blob/main/DSM_processing/processing_DSM_pair_from_txt.py
+- Washington DNR portal project catalogue: https://lidarportal.dnr.wa.gov/
+
+Next proof: retrieve metadata or lightweight headers for these six exact DSM rasters and record each file's CRS, transform, bounds, pixel size, vertical units/datum, NoData and source URL. Compare those raster footprints with the Elliott Bay AOI and Delivery 1 work-unit identity, but do not infer LAZ identity from the shared project name. Keep the six TNM LAZ candidates unselected until their own exact footprints are established.
