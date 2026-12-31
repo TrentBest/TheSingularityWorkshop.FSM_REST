@@ -407,3 +407,26 @@ Evidence:
 - Delivery 1 TIFF subdirectory: https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/OPR/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/TIFF/
 
 Next proof: enumerate the OPR TIFF object names and inspect lightweight GeoTIFF metadata where available. Keep OPR DEM, DNR DSM and classified LAZ as separate product identities until exact geometry and provenance demonstrate a valid relationship.
+
+
+### Live TNM Access result — all six catalogue records captured through FSM_REST
+
+The updated `UsTnmApiPicker` sample now prints every returned product record and its available source metadata rather than truncating the list to five. The GitHub Actions live proof on 2026-12-31 returned HTTP 200 and six records (the source also reported total=6) for the bounded Seattle / Elliott Bay query `-122.36,47.58,-122.34,47.60` using the USGS TNM Access API through `RestOperationExecutor` and `HttpClientRestTransport`.
+
+| LAZ product | Product ID | Bytes | Catalogue extent (WGS84) |
+|---|---|---:|---|
+| King_2136 | `619ce217d34eb622f69442a9` | 100,256,156 | -122.3748179894,-122.3562275969,47.5693748637,47.5819547059 |
+| King_2137 | `619ce1a9d34eb622f6943ceb` | 79,055,264 | -122.3565883506,-122.3380021028,47.5696204394,47.5821974179 |
+| King_2208 | `619ce1ced34eb622f6943e1f` | 42,332,991 | -122.3751832730,-122.3565883919,47.5817091000,47.5942889971 |
+| King_2209 | `619ce186d34eb622f6943c03` | 61,478,006 | -122.3569493166,-122.3383585821,47.5819547338,47.5945317666 |
+| King_2281 | `619ce16bd34eb622f6943b4f` | 28,230,245 | -122.3755487297,-122.3569493579,47.5940433331,47.6066232847 |
+| King_2282 | `619ce206d34eb622f694418b` | 32,196,969 | -122.3573104537,-122.3387152304,47.5942890251,47.6068661117 |
+
+All six catalogue rectangles intersect the requested AOI. The response also supplied each official Rockyweb LAZ download URL under the `WA_KingCo_1_2021/LAZ/` directory and publication date `2021-11-18`.
+
+**Interpretation boundary:** these are TNM catalogue bounding extents, not the Delivery 1 Tile Index polygon geometries. They establish a complete, reproducible six-record catalogue shortlist for this AOI, but do not yet prove the exact footprint or edge coverage of each LAZ file. All six remain candidates; none is selected or downloaded. The separate Delivery 1 Tile Index / per-file spatial metadata gate remains open.
+
+The live workflow and full per-record output are recorded here:
+https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52879496256
+
+This live request is a real API proof, not a fixture. The deterministic offline fixture remains a separate test path.
