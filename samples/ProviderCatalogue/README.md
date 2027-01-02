@@ -38,8 +38,10 @@ The USGS entry identifies the existing host-owned TNM descriptor adapter demonst
 ## What this proves
 
 - Provider definitions are data, not hard-coded branches in the picker.
-- `RestApiProviderCatalog` validates identity, category, tags, provider kinds, and HTTP(S) endpoint URIs.
-- The catalogue supports case-insensitive text, category, and all-tags filtering in stable display-name order.
+- `RestApiProviderCatalog` validates identity, category, tags, provider kinds, verification status, authentication metadata, and HTTP(S) endpoint URIs.
+- The catalogue supports case-insensitive text, category, all-tags, and status filtering in stable display-name order.
+- Provider status distinguishes verified, community-contributed, experimental, unavailable, and legacy/unverified profiles.
+- Authentication metadata describes host requirements without storing API keys, tokens, or other secrets.
 - The selected OpenAPI provider is connected through `OpenApiRestApiConnection`.
 - Imported operations are listed from neutral FSM_REST descriptors.
 - Import warnings remain visible instead of silently claiming complete OpenAPI conformance.
