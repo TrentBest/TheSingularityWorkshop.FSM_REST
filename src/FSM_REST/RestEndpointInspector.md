@@ -18,7 +18,7 @@ Diagnostics for 401/403/404/405/406/415/429 and 5xx responses are advisory. In p
 
 The preview limit is applied after the injected `IRestTransport` returns its `RestResponse`. The existing `HttpClientRestTransport` materializes the complete response body as a string, so this first slice does **not** claim to bound network response bytes or memory use. Hosts must currently enforce response-size limits at their transport/proxy boundary. A streaming, byte-limited transport and artifact-capture contract are follow-on work.
 
-The inspector classifies media types but does not parse or execute remote content. JSON, XML, HTML, CSV, PDF, and binary resources remain resources until a user or domain adapter defines what to do with them. A successful inspection is not yet a reusable endpoint recipe; recipe compilation and parameter binding are the next slice.
+The inspector classifies media types but does not parse or execute remote content. JSON, XML, HTML, CSV, PDF, and binary resources remain resources until a user or domain adapter defines what to do with them. A successful inspection can seed a conservative `RestEndpointRecipeDraft`; see [Endpoint recipe drafts](RestEndpointRecipeDraft.md). The draft retains the observed origin and route, treats query names as review hints only, and never promotes query values or remote previews into recipe metadata.
 
 ## Example
 
