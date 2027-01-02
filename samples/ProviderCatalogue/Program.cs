@@ -6,6 +6,19 @@ var providerId = ReadOption(args, "--provider");
 var searchText = ReadOption(args, "--search");
 var category = ReadOption(args, "--category");
 var tags = ReadOption(args, "--tag")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+var statusText = ReadOption(args, "--status");
+RestApiProviderStatus? status = null;
+if (statusText is not null)
+{
+    if (!Enum.TryParse<RestApiProviderStatus>(statusText, ignoreCase: true, out var parsedStatus) ||
+        !Enum.IsDefined(parsedStatus))
+    {
+        Console.Error.WriteLine($"Unknown provider status '{statusText}'.");
+        return 2;
+    }
+
+    status = parsedStatus;
+}
 var connect = args.Contains("--connect", StringComparer.OrdinalIgnoreCase);
 
 Console.WriteLine("FSM_REST — API provider picker");
@@ -13,14 +26,14 @@ Console.WriteLine();
 
 if (providerId is null)
 {
-    var matches = catalogue.Find(searchText, category, tags);
+    var matches = catalogue.Find(searchText, category, tags, status);
     Console.WriteLine("Matching providers:");
     foreach (var provider in matches)
-        Console.WriteLine($"  {provider.Id,-16} {provider.Name} [{provider.Kind}] ({provider.Category ?? "uncategorized"})");
+        Console.WriteLine($"  {provider.Id,-16} {provider.Name} [{provider.Kind}] ({provider.Category ?? "uncategorized"}, {provider.Status}, auth: {provider.Authentication.Kind})");
     if (matches.Count == 0)
         Console.WriteLine("  No providers matched the supplied filters.");
     Console.WriteLine();
-    Console.WriteLine("Filter with --search <text>, --category <category>, and/or --tag <tag1,tag2>.");
+    Console.WriteLine("Filter with --search <text>, --category <category>, --tag <tag1,tag2>, and/or --status <status>.");
     Console.WriteLine("Choose an OpenAPI provider with --provider <id>. Add --connect to retrieve its definition.");
     return 0;
 }
@@ -35,6 +48,10 @@ Console.WriteLine($"Selected: {selected!.Name}");
 Console.WriteLine(selected.Description);
 Console.WriteLine($"Category: {selected.Category ?? "uncategorized"}");
 Console.WriteLine($"Tags: {string.Join(", ", selected.Tags)}");
+Console.WriteLine($"Profile status: {selected.Status}");
+Console.WriteLine($"Authentication: {selected.Authentication.Kind}");
+if (selected.Authentication.Notes is not null)
+    Console.WriteLine($"Authentication notes: {selected.Authentication.Notes}");
 
 if (selected.Kind == RestApiProviderKind.Descriptors)
 {
