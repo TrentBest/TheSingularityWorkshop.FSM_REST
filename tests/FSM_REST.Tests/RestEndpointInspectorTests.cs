@@ -51,6 +51,30 @@ public sealed class RestEndpointInspectorTests
     }
 
     [Fact]
+    public async Task InspectionRedactsSensitiveQueryValuesFromObservedUri()
+    {
+        Uri? sentUri = null;
+        var inspector = new RestEndpointInspector(
+            new DelegateTransport((request, _) =>
+            {
+                sentUri = request.Uri;
+                return Task.FromResult(Response(200, "application/json", "{}"));
+            }),
+            new AllowAllPolicy());
+
+        var result = await inspector.InspectAsync(
+            new Uri("https://data.example.test/items?category=roads&api_key=top-secret&access_token=also-secret"));
+
+        Assert.Equal("category=roads", sentUri!.Query.TrimStart('?').Split('&')[0]);
+        Assert.Contains("category=roads", result.RequestedUri.Query);
+        Assert.Contains("api_key=%5BREDACTED%5D", result.RequestedUri.Query);
+        Assert.Contains("access_token=%5BREDACTED%5D", result.RequestedUri.Query);
+        Assert.DoesNotContain("top-secret", result.RequestedUri.ToString());
+        Assert.DoesNotContain("also-secret", result.RequestedUri.ToString());
+        Assert.Empty(result.RequestedUri.Fragment);
+    }
+
+    [Fact]
     public async Task InspectionExposesOnlyAllowlistedResponseHeaders()
     {
         var headers = new Dictionary<string, string>
