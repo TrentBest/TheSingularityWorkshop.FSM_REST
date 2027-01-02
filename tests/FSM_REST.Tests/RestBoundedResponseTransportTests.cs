@@ -85,6 +85,7 @@ public sealed class RestBoundedResponseTransportTests
                 Content = new ByteArrayContent(body)
             };
             response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/plain");
+            response.Content.Headers.ContentLength = body.Length;
             return Task.FromResult(response);
         }
     }
