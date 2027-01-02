@@ -8,9 +8,9 @@
 
 ## Choose a construction path
 
-- `Create().Build()` creates a new `HttpClient` owned by the resulting transport.
-- `UseClient(client)` wraps a host-owned client without changing its configuration or disposing it.
-- `UseHandler(handler, disposeHandler: true)` creates a client around a supplied handler. The handler is disposed with the transport by default; pass `false` when the handler is managed elsewhere.
+- `Create().Build()` creates a new `HttpClient` owned by the resulting transport. Its default `SocketsHttpHandler` has automatic redirects disabled.
+- `UseClient(client)` wraps a host-owned client without changing its configuration or disposing it. The host must ensure automatic redirects are disabled for endpoint inspection, or provide equivalent per-hop destination authorization.
+- `UseHandler(handler, disposeHandler: true)` creates a client around a supplied handler. The handler is disposed with the transport by default; pass `false` when the handler is managed elsewhere. The supplied handler must not silently follow redirects to destinations that have not passed host policy.
 
 ## Configure a builder-owned client
 
@@ -36,6 +36,14 @@ var transport = HttpClientRestTransportBuilder.Create()
 ```
 
 For named IHttpClientFactory clients, install the separate TheSingularityWorkshop.FSM_Rest.HttpClientFactory package. The core builder intentionally has no factory-specific overload or dependency.
+
+## Redirect and endpoint-policy boundary
+
+The default builder-owned handler returns a redirect response to FSM_REST instead of following it. This prevents an unreviewed redirect from silently crossing into a different host or network range.
+
+If a host supplies its own `HttpClient` or `HttpMessageHandler`, it owns this guarantee. For inspection, automatic redirect following must be disabled unless the redirect mechanism validates every target with the host's endpoint policy before sending the next request. A public initial URL does not authorize a redirect target.
+
+Disabling automatic redirects is deliberately conservative: callers receive the 3xx status and safe response metadata, then decide whether a new target is appropriate and obtain a fresh policy decision. The core inspector does not crawl or automatically replay the request.
 
 ## Lifetime and boundaries
 
