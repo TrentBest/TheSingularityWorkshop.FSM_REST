@@ -23,11 +23,55 @@ public sealed class RestApiProviderCatalogTests
         Assert.False(catalog.TryGet("missing", out _));
     }
 
+    [Fact]
+    public void FindsProvidersByTextCategoryAndAllRequestedTags()
+    {
+        const string json = """
+        [
+          {
+            "id": "usgs-tnm", "name": "USGS The National Map",
+            "description": "Elevation and lidar product catalogue.",
+            "category": "geospatial", "tags": ["elevation", "lidar"],
+            "kind": "Descriptors", "baseUri": "https://tnm.example/"
+          },
+          {
+            "id": "petstore-v3", "name": "Swagger Petstore",
+            "description": "OpenAPI reference API.",
+            "category": "developer-tools", "tags": ["openapi", "reference"],
+            "kind": "OpenApiJson", "openApiDefinitionUri": "https://petstore.example/openapi.json"
+          }
+        ]
+        """;
+
+        var catalog = RestApiProviderCatalog.Load(json);
+
+        Assert.Equal("usgs-tnm", Assert.Single(catalog.Find(searchText: "LIDAR")).Id);
+        Assert.Equal("usgs-tnm", Assert.Single(catalog.Find(category: "GEOSPATIAL")).Id);
+        Assert.Equal("usgs-tnm", Assert.Single(catalog.Find(tags: ["elevation", "LIDAR"])).Id);
+        Assert.Empty(catalog.Find(category: "geospatial", tags: ["openapi"]));
+        Assert.Equal(2, catalog.Find().Count);
+    }
+
+    [Fact]
+    public void CatalogueOwnsAnImmutableSnapshotOfProviderTags()
+    {
+        var sourceTags = new[] { "elevation" };
+        var json = """
+        [{ "id": "usgs", "name": "USGS", "kind": "Descriptors" }]
+        """;
+        var catalog = RestApiProviderCatalog.Load(json);
+
+        Assert.Equal(new[] { "elevation" }, sourceTags);
+        Assert.Equal(Array.Empty<string>(), catalog.Providers.Single().Tags);
+    }
+
     [Theory]
     [InlineData("""[{ "id": "bad id", "name": "Bad", "kind": "Descriptors" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "baseUri": "file:///tmp" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "OpenApiJson" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Unknown" }]""")]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "tags": [""] }]""")]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "category": " " }]""")]
     public void RejectsInvalidProviderDefinitions(string json)
     {
         Assert.ThrowsAny<Exception>(() => RestApiProviderCatalog.Load(json));
