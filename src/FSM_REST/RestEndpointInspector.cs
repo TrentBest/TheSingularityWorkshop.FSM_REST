@@ -46,14 +46,17 @@ public sealed class RestEndpointInspector
                 new RestRequest(method, endpoint),
                 cancellationToken).ConfigureAwait(false);
 
-            var contentType = response.Headers.TryGetValue("Content-Type", out var type) ? type : null;
-            long? contentLength = response.Headers.TryGetValue("Content-Length", out var length)
+            // Keep inspection observations useful without exposing cookies, authentication
+            // challenges, or arbitrary server-defined headers that may contain secrets.
+            var safeHeaders = SnapshotSafeHeaders(response.Headers);
+            var contentType = safeHeaders.TryGetValue("Content-Type", out var type) ? type : null;
+            long? contentLength = safeHeaders.TryGetValue("Content-Length", out var length)
                 && long.TryParse(length, out var parsedLength) ? parsedLength : null;
             var preview = method == "HEAD" ? string.Empty : response.Body[..Math.Min(response.Body.Length, _maximumPreviewCharacters)];
-            var diagnostics = BuildDiagnostics(response.StatusCode, response.Headers);
+            var diagnostics = BuildDiagnostics(response.StatusCode, safeHeaders);
             return new RestEndpointInspectionResult(
                 endpoint, method, observedAt, response.StatusCode, response.ReasonPhrase,
-                response.Headers, contentType, contentLength, preview,
+                safeHeaders, contentType, contentLength, preview,
                 method != "HEAD" && response.Body.Length > preview.Length,
                 ClassifyResource(contentType), diagnostics);
         }
@@ -68,6 +71,34 @@ public sealed class RestEndpointInspector
                 new Dictionary<string, string>(), null, null, string.Empty, false,
                 "Unknown", [$"Transport failed: {exception.GetType().Name}."], exception.GetType().Name);
         }
+    }
+
+    private static IReadOnlyDictionary<string, string> SnapshotSafeHeaders(
+        IReadOnlyDictionary<string, string> headers)
+    {
+        // An explicit allowlist is safer than trying to enumerate every sensitive
+        // header name a remote server or intermediary might emit.
+        string[] allowed =
+        [
+            "Content-Type",
+            "Content-Length",
+            "Content-Disposition",
+            "Accept-Ranges",
+            "Last-Modified",
+            "ETag",
+            "Cache-Control",
+            "Allow",
+            "Retry-After"
+        ];
+
+        var snapshot = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in allowed)
+        {
+            if (headers.TryGetValue(name, out var value))
+                snapshot[name] = value;
+        }
+
+        return snapshot;
     }
 
     private static string ClassifyResource(string? contentType)
