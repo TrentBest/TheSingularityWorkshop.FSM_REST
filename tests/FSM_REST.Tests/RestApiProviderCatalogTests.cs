@@ -110,7 +110,7 @@ public sealed class RestApiProviderCatalogTests
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "category": " " }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "status": "Trusted" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "authentication": { "kind": "Password" } }]""")]
-    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "authentication": null }]""")]]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "authentication": null }]""")]
     public void RejectsInvalidProviderDefinitions(string json)
     {
         Assert.ThrowsAny<Exception>(() => RestApiProviderCatalog.Load(json));
