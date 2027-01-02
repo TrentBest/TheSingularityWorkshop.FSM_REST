@@ -1,10 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Text;
 
 namespace TheSingularityWorkshop.FSM_REST;
 
 /// <summary>Adapts <see cref="HttpClient"/> to the framework-neutral <see cref="IRestTransport"/> contract.</summary>
 /// <remarks>This is an adapter, not the definition of FSM_REST. Hosts can supply their own transport implementation. Concurrent sends are supported. Disposal is thread-safe and idempotent, but callers must coordinate disposal with active sends; disposing the transport may interrupt in-flight requests.</remarks>
-public sealed class HttpClientRestTransport : IRestTransport, IDisposable
+public sealed class HttpClientRestTransport : IRestBoundedResponseTransport, IDisposable
 {
     private readonly HttpClient _client;
     private readonly bool _ownsClient;
@@ -25,9 +26,31 @@ public sealed class HttpClientRestTransport : IRestTransport, IDisposable
         _ownsClient = ownsClient;
     }
 
-    /// <summary>Sends a request and captures the response as text.</summary>
-    /// <remarks>Although headers are read before the response body, this API materializes the full body as a string and is not a streaming API.</remarks>
-    public async Task<RestResponse> SendAsync(RestRequest request, CancellationToken cancellationToken = default)
+    /// <summary>Sends a request and captures the complete response body as text.</summary>
+    /// <remarks>This compatibility overload materializes the full body. Use the bounded overload when response size must be limited.</remarks>
+    public Task<RestResponse> SendAsync(RestRequest request, CancellationToken cancellationToken = default) =>
+        SendCoreAsync(request, maximumResponseBytes: null, cancellationToken);
+
+    /// <summary>Sends a request while retaining at most the specified number of response-body bytes.</summary>
+    /// <param name="request">Request to send.</param>
+    /// <param name="maximumResponseBytes">Maximum body bytes retained; must be between 1 and Int32.MaxValue - 1.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>The observed response and whether its body exceeded the limit.</returns>
+    public Task<RestResponse> SendAsync(
+        RestRequest request,
+        long maximumResponseBytes,
+        CancellationToken cancellationToken = default)
+    {
+        if (maximumResponseBytes is < 1 or > int.MaxValue - 1)
+            throw new ArgumentOutOfRangeException(nameof(maximumResponseBytes),
+                "The response byte limit must be between 1 and Int32.MaxValue - 1.");
+        return SendCoreAsync(request, maximumResponseBytes, cancellationToken);
+    }
+
+    private async Task<RestResponse> SendCoreAsync(
+        RestRequest request,
+        long? maximumResponseBytes,
+        CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         ArgumentNullException.ThrowIfNull(request);
@@ -35,7 +58,7 @@ public sealed class HttpClientRestTransport : IRestTransport, IDisposable
         using var message = new HttpRequestMessage(new HttpMethod(request.Method), request.Uri);
 
         if (request.Body is not null)
-            message.Content = new StringContent(request.Body, System.Text.Encoding.UTF8, request.ContentType ?? "application/json");
+            message.Content = new StringContent(request.Body, Encoding.UTF8, request.ContentType ?? "application/json");
 
         if (request.Headers is not null)
         {
@@ -64,7 +87,22 @@ public sealed class HttpClientRestTransport : IRestTransport, IDisposable
         CaptureHeaders(response.Headers, headers, headerValues);
         CaptureHeaders(response.Content.Headers, headers, headerValues);
 
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        string body;
+        bool bodyTruncated = false;
+        long? bodyBytesRead = null;
+        if (maximumResponseBytes is null)
+        {
+            body = await response.Content.ReadAsStringAsync(cancellationToken);
+        }
+        else
+        {
+            await using var bodyStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            var boundedBody = await ReadBoundedBodyAsync(bodyStream, maximumResponseBytes.Value, cancellationToken);
+            body = DecodeBody(boundedBody.Bytes, response.Content.Headers.ContentType?.CharSet);
+            bodyTruncated = boundedBody.Truncated;
+            bodyBytesRead = boundedBody.BytesRead;
+        }
+
         var immutableHeaderValues = new ReadOnlyDictionary<string, IReadOnlyList<string>>(
             headerValues.ToDictionary(
                 pair => pair.Key,
@@ -73,10 +111,56 @@ public sealed class HttpClientRestTransport : IRestTransport, IDisposable
 
         return new RestResponse((int)response.StatusCode, response.ReasonPhrase, headers, body)
         {
-            HeaderValues = immutableHeaderValues
+            HeaderValues = immutableHeaderValues,
+            BodyTruncated = bodyTruncated,
+            BodyBytesRead = bodyBytesRead
         };
     }
 
+    private static async Task<(byte[] Bytes, long BytesRead, bool Truncated)> ReadBoundedBodyAsync(
+        Stream stream,
+        long maximumResponseBytes,
+        CancellationToken cancellationToken)
+    {
+        // Read one extra byte to detect truncation without retaining it in the response.
+        var maximumRead = maximumResponseBytes + 1;
+        using var retained = new MemoryStream((int)Math.Min(maximumResponseBytes, 8192));
+        var buffer = new byte[8192];
+        long totalRead = 0;
+
+        while (totalRead < maximumRead)
+        {
+            var requested = (int)Math.Min(buffer.Length, maximumRead - totalRead);
+            var read = await stream.ReadAsync(buffer.AsMemory(0, requested), cancellationToken);
+            if (read == 0)
+                break;
+
+            var retainCount = (int)Math.Min(read, Math.Max(0, maximumResponseBytes - retained.Length));
+            if (retainCount > 0)
+                retained.Write(buffer, 0, retainCount);
+            totalRead += read;
+        }
+
+        return (retained.ToArray(), totalRead, totalRead > maximumResponseBytes);
+    }
+
+    private static string DecodeBody(byte[] bytes, string? charset)
+    {
+        Encoding encoding = Encoding.UTF8;
+        if (!string.IsNullOrWhiteSpace(charset))
+        {
+            try
+            {
+                encoding = Encoding.GetEncoding(charset.Trim().Trim('"'));
+            }
+            catch (ArgumentException)
+            {
+                // Unknown or unsupported server charset: use a deterministic UTF-8 fallback.
+            }
+        }
+
+        return encoding.GetString(bytes);
+    }
 
     private static void CaptureHeaders(
         System.Net.Http.Headers.HttpHeaders source,
@@ -100,18 +184,6 @@ public sealed class HttpClientRestTransport : IRestTransport, IDisposable
 
             collected.AddRange(currentValues);
         }
-    }
-
-    private static void AddResponseHeader(
-        IDictionary<string, string> headers,
-        string name,
-        IEnumerable<string> values)
-    {
-        var value = string.Join(", ", values);
-        if (headers.TryGetValue(name, out var existing))
-            headers[name] = string.IsNullOrEmpty(existing) ? value : $"{existing}, {value}";
-        else
-            headers[name] = value;
     }
 
     /// <summary>Disposes this transport once, disposing the client only when this transport owns it.</summary>
