@@ -58,11 +58,23 @@ Console.WriteLine($"Operation: {operation.OperationId} — {operation.Method} {o
 Console.WriteLine($"Execution mode: {(live ? "LIVE NETWORK" : "OFFLINE FIXTURE")}");
 Console.WriteLine("Request construction and transport are performed by FSM_REST.");
 
-var response = await RestOperationExecutor.ExecuteAsync(
-    operation,
-    new Uri(apiBase),
-    transport,
-    values);
+RestResponse response;
+const int maximumAttempts = 3;
+for (var attempt = 1; ; attempt++)
+{
+    response = await RestOperationExecutor.ExecuteAsync(
+        operation,
+        new Uri(apiBase),
+        transport,
+        values);
+
+    var transient = response.StatusCode is 408 or 502 or 503 or 504;
+    if (!live || !transient || attempt >= maximumAttempts)
+        break;
+
+    Console.WriteLine($"Transient upstream HTTP {(int)response.StatusCode}; retrying safe GET ({attempt}/{maximumAttempts - 1})...");
+    await Task.Delay(TimeSpan.FromSeconds(attempt * 2));
+}
 
 Console.WriteLine($"HTTP: {(int)response.StatusCode} {response.ReasonPhrase}");
 if (!response.IsSuccessStatusCode)
