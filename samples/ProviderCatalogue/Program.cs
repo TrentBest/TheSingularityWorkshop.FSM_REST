@@ -3,6 +3,9 @@ using TheSingularityWorkshop.FSM_REST.OpenApi;
 var cataloguePath = Path.Combine(AppContext.BaseDirectory, "providers.json");
 var catalogue = RestApiProviderCatalog.Load(await File.ReadAllTextAsync(cataloguePath));
 var providerId = ReadOption(args, "--provider");
+var searchText = ReadOption(args, "--search");
+var category = ReadOption(args, "--category");
+var tags = ReadOption(args, "--tag")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 var connect = args.Contains("--connect", StringComparer.OrdinalIgnoreCase);
 
 Console.WriteLine("FSM_REST — API provider picker");
@@ -10,10 +13,14 @@ Console.WriteLine();
 
 if (providerId is null)
 {
-    Console.WriteLine("Available providers:");
-    foreach (var provider in catalogue.Providers)
-        Console.WriteLine($"  {provider.Id,-16} {provider.Name} [{provider.Kind}]");
+    var matches = catalogue.Find(searchText, category, tags);
+    Console.WriteLine("Matching providers:");
+    foreach (var provider in matches)
+        Console.WriteLine($"  {provider.Id,-16} {provider.Name} [{provider.Kind}] ({provider.Category ?? "uncategorized"})");
+    if (matches.Count == 0)
+        Console.WriteLine("  No providers matched the supplied filters.");
     Console.WriteLine();
+    Console.WriteLine("Filter with --search <text>, --category <category>, and/or --tag <tag1,tag2>.");
     Console.WriteLine("Choose an OpenAPI provider with --provider <id>. Add --connect to retrieve its definition.");
     return 0;
 }
@@ -26,6 +33,8 @@ if (!catalogue.TryGet(providerId, out var selected))
 
 Console.WriteLine($"Selected: {selected!.Name}");
 Console.WriteLine(selected.Description);
+Console.WriteLine($"Category: {selected.Category ?? "uncategorized"}");
+Console.WriteLine($"Tags: {string.Join(", ", selected.Tags)}");
 
 if (selected.Kind == RestApiProviderKind.Descriptors)
 {
