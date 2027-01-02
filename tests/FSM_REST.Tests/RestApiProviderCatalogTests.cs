@@ -67,6 +67,40 @@ public sealed class RestApiProviderCatalogTests
         Assert.Equal("elevation", catalog.Providers.Single().Tags[0]);
     }
 
+
+    [Fact]
+    public void LoadsProviderVerificationAndAuthenticationMetadataAndFiltersByStatus()
+    {
+        const string json = """
+        [
+          {
+            "id": "verified-public", "name": "Verified Public API",
+            "kind": "Descriptors", "status": "Verified",
+            "authentication": { "kind": "None", "notes": "Read-only public endpoint." }
+          },
+          {
+            "id": "experimental-keyed", "name": "Experimental API",
+            "kind": "Descriptors", "status": "Experimental",
+            "authentication": { "kind": "ApiKey", "notes": "Host must supply a key." }
+          },
+          { "id": "legacy", "name": "Legacy API", "kind": "Descriptors" }
+        ]
+        """;
+
+        var catalog = RestApiProviderCatalog.Load(json);
+
+        var verified = Assert.Single(catalog.Find(status: RestApiProviderStatus.Verified));
+        Assert.Equal(RestApiProviderAuthenticationKind.None, verified.Authentication.Kind);
+        Assert.Equal("Read-only public endpoint.", verified.Authentication.Notes);
+
+        var experimental = Assert.Single(catalog.Find(status: RestApiProviderStatus.Experimental));
+        Assert.Equal(RestApiProviderAuthenticationKind.ApiKey, experimental.Authentication.Kind);
+
+        var legacy = catalog.Providers.Single(provider => provider.Id == "legacy");
+        Assert.Equal(RestApiProviderStatus.Unverified, legacy.Status);
+        Assert.Equal(RestApiProviderAuthenticationKind.Unknown, legacy.Authentication.Kind);
+    }
+
     [Theory]
     [InlineData("""[{ "id": "bad id", "name": "Bad", "kind": "Descriptors" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "baseUri": "file:///tmp" }]""")]
@@ -74,6 +108,9 @@ public sealed class RestApiProviderCatalogTests
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Unknown" }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "tags": [""] }]""")]
     [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "category": " " }]""")]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "status": "Trusted" }]""")]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "authentication": { "kind": "Password" } }]""")]
+    [InlineData("""[{ "id": "bad", "name": "Bad", "kind": "Descriptors", "authentication": null }]""")]]
     public void RejectsInvalidProviderDefinitions(string json)
     {
         Assert.ThrowsAny<Exception>(() => RestApiProviderCatalog.Load(json));
