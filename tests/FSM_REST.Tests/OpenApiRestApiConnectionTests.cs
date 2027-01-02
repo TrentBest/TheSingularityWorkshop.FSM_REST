@@ -73,14 +73,14 @@ public sealed class OpenApiRestApiConnectionTests
     [InlineData("http://user@api.example.test/v1")]
     public async Task RejectsServerUrisWithEmbeddedUserInformation(string serverUri)
     {
-        var definition = $"""
+        var definition = """
         {
           "openapi": "3.0.3",
           "info": { "title": "Credential-bearing server", "version": "1" },
-          "servers": [{ "url": "{{serverUri}}" }],
+          "servers": [{ "url": "__SERVER__" }],
           "paths": {}
         }
-        """;
+        """.Replace("__SERVER__", serverUri, StringComparison.Ordinal);
         using var client = new HttpClient(new RoutingHandler(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
