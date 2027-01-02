@@ -2,8 +2,8 @@ namespace TheSingularityWorkshop.FSM_REST;
 
 /// <summary>Extends a REST transport with response-body reads bounded by a caller-supplied byte limit.</summary>
 /// <remarks>
-/// Implementations must stop reading after at most <paramref name="maximumResponseBytes"/> plus
-/// one detection byte. The returned response indicates whether the body was truncated.
+/// Implementations must stop reading after at most the requested byte limit plus one detection
+/// byte. The returned response indicates whether the body was truncated.
 /// </remarks>
 public interface IRestBoundedResponseTransport : IRestTransport
 {
