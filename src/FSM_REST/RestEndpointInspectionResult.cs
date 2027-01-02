@@ -18,7 +18,9 @@ public sealed record RestEndpointInspectionResult
         bool bodyPreviewTruncated,
         string resourceKind,
         IReadOnlyList<string> diagnostics,
-        string? transportFailureType = null)
+        string? transportFailureType = null,
+        bool responseBodyTruncated = false,
+        bool responseBodyByteLimitApplied = false)
     {
         RequestedUri = requestedUri ?? throw new ArgumentNullException(nameof(requestedUri));
         Method = method ?? throw new ArgumentNullException(nameof(method));
@@ -34,6 +36,8 @@ public sealed record RestEndpointInspectionResult
         ResourceKind = resourceKind ?? throw new ArgumentNullException(nameof(resourceKind));
         Diagnostics = Array.AsReadOnly((diagnostics ?? throw new ArgumentNullException(nameof(diagnostics))).ToArray());
         TransportFailureType = transportFailureType;
+        ResponseBodyTruncated = responseBodyTruncated;
+        ResponseBodyByteLimitApplied = responseBodyByteLimitApplied;
     }
 
     public Uri RequestedUri { get; }
@@ -49,6 +53,13 @@ public sealed record RestEndpointInspectionResult
     public string ResourceKind { get; }
     public IReadOnlyList<string> Diagnostics { get; }
     public string? TransportFailureType { get; }
+
+    /// <summary>Gets whether the transport stopped reading because the configured response byte limit was exceeded.</summary>
+    public bool ResponseBodyTruncated { get; }
+
+    /// <summary>Gets whether the transport confirmed that it enforced a response-body byte limit.</summary>
+    public bool ResponseBodyByteLimitApplied { get; }
+
     public bool HasHttpResponse => StatusCode.HasValue;
     public bool IsSuccessStatusCode => StatusCode is >= 200 and < 300;
 }
