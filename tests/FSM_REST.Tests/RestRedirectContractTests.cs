@@ -47,26 +47,29 @@ public sealed class RestRedirectContractTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var endpoint = (IPEndPoint)listener.LocalEndpoint;
-        var accepted = listener.AcceptTcpClientAsync();
+
+        var serverTask = Task.Run(async () =>
+        {
+            using var server = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            using var stream = server.GetStream();
+            using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
+            string? line;
+            do
+            {
+                line = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            } while (!string.IsNullOrEmpty(line));
+
+            var redirect = Encoding.ASCII.GetBytes(
+                "HTTP/1.1 302 Found\\r\\nLocation: /redirected\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n");
+            await stream.WriteAsync(redirect);
+            await stream.FlushAsync();
+        });
 
         using var transport = HttpClientRestTransportBuilder.Create().Build();
         var response = await transport.SendAsync(new RestRequest(
             "GET",
             new Uri($"http://127.0.0.1:{endpoint.Port}/original")));
-
-        using var server = await accepted.WaitAsync(TimeSpan.FromSeconds(5));
-        using var stream = server.GetStream();
-        using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
-        string? line;
-        do
-        {
-            line = await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5));
-        } while (!string.IsNullOrEmpty(line));
-
-        var redirect = Encoding.ASCII.GetBytes(
-            "HTTP/1.1 302 Found\\r\\nLocation: /redirected\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n");
-        await stream.WriteAsync(redirect);
-        await stream.FlushAsync();
+        await serverTask;
 
         Assert.Equal((int)HttpStatusCode.Found, response.StatusCode);
         Assert.Equal("/redirected", response.Headers["Location"]);
