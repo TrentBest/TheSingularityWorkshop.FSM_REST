@@ -10,7 +10,7 @@ A policy implementation must not treat a user-supplied hostname as sufficient SS
 
 ## Results and diagnostics
 
-`RestEndpointInspectionResult` preserves the requested URI, method, observation timestamp, HTTP status/reason, response headers, content type/length, resource classification, a bounded text preview, and safe diagnostic hints. Non-2xx responses remain observations rather than being thrown away. Transport failures are distinguished from HTTP responses and expose only the exception type, not potentially sensitive exception messages. Cancellation is propagated.
+`RestEndpointInspectionResult` preserves the requested URI, method, observation timestamp, HTTP status/reason, response headers, content type/length, resource classification, a bounded text preview, and safe diagnostic hints. Non-2xx responses remain observations rather than being thrown away. Transport failures are distinguished from HTTP responses and expose only the exception type, not potentially sensitive exception messages. Response headers are restricted to an explicit safe allowlist; cookies, authentication challenges, and arbitrary custom headers are not copied into the observation. Known credential-bearing query parameters (for example, `api_key`, `access_token`, `token`, and `signature`) are redacted in the recorded URI while the original URI is used for the single authorized request. Fragments are omitted from the recorded URI. Cancellation is propagated.
 
 Diagnostics for 401/403/404/405/406/415/429 and 5xx responses are advisory. In particular, a 401/403 is not permission to guess credentials or bypass controls, and a 429 is a direction to respect server retry guidance.
 
