@@ -14,7 +14,15 @@ foreach (var provider in catalog.Find(category: "geospatial", tags: ["elevation"
     Console.WriteLine($"{provider.Name} ({provider.Id})");
 ```
 
-The catalogue supports optional category metadata, descriptive tags, and case-insensitive filtering by provider ID/name/description, category, and tags. When multiple tags are requested, all must match. Results preserve stable display-name ordering. An empty filter returns the complete catalogue.
+The catalogue supports optional category metadata, descriptive tags, a verification status, and non-secret authentication requirements. It supports case-insensitive filtering by provider ID/name/description, category, tags, and optional status. When multiple tags are requested, all must match. Results preserve stable display-name ordering. An empty filter returns the complete catalogue.
+
+Provider status is one of `Unverified` (the backward-compatible default), `Verified`, `CommunityContributed`, `Experimental`, or `Unavailable`. `Verified` means the profile/source details have been reviewed; it is not a promise of current uptime or proof of the truth of returned records. Authentication metadata describes `Unknown`, `None`, `ApiKey`, `OAuth2`, or `HostManaged` requirements. It may contain explanatory notes, never secrets or tokens.
+
+```csharp
+var reviewedPublicSources = catalog.Find(
+    category: "public-records",
+    status: RestApiProviderStatus.Verified);
+```
 
 An OpenAPI provider can then be connected through the shared import boundary:
 
