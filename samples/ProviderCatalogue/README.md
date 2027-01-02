@@ -18,6 +18,7 @@ Filter the catalogue without connecting:
 dotnet run --project samples/ProviderCatalogue -- --category geospatial
 dotnet run --project samples/ProviderCatalogue -- --tag elevation,lidar
 dotnet run --project samples/ProviderCatalogue -- --search petstore
+dotnet run --project samples/ProviderCatalogue -- --status Verified
 ```
 
 Inspect a provider's OpenAPI document and list its imported operations:
