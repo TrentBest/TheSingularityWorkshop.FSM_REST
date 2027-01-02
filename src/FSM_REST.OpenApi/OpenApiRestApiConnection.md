@@ -10,7 +10,7 @@
 - Execute operations by their imported identity through the transport boundary.
 
 ## Boundaries
-The caller owns the client and authentication configuration. Server-variable substitution, environment selection, complete OpenAPI conformance, and automatic schema validation are not implied.
+The caller owns the client and authentication configuration. Definition and selected server URLs must use HTTP(S) and cannot embed user information; credentials belong in host-owned authentication policy, never URL userinfo. Server-variable substitution, environment selection, complete OpenAPI conformance, and automatic schema validation are not implied.
 
 ## Source and verification
 - Source: [OpenApiRestApiConnection.cs](OpenApiRestApiConnection.cs)
