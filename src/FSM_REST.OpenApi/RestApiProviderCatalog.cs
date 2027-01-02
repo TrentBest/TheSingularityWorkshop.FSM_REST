@@ -11,6 +11,8 @@ public sealed record RestApiProviderDefinition
     public required string Id { get; init; }
     public required string Name { get; init; }
     public string? Description { get; init; }
+    public string? Category { get; init; }
+    public IReadOnlyList<string> Tags { get; init; } = Array.Empty<string>();
     public required RestApiProviderKind Kind { get; init; }
     public Uri? OpenApiDefinitionUri { get; init; }
     public Uri? BaseUri { get; init; }
@@ -48,9 +50,10 @@ public sealed class RestApiProviderCatalog
     private RestApiProviderCatalog(IEnumerable<RestApiProviderDefinition> providers)
     {
         var indexed = new Dictionary<string, RestApiProviderDefinition>(StringComparer.OrdinalIgnoreCase);
-        foreach (var provider in providers)
+        foreach (var candidate in providers)
         {
-            Validate(provider);
+            Validate(candidate);
+            var provider = candidate with { Tags = Array.AsReadOnly(candidate.Tags.ToArray()) };
             if (!indexed.TryAdd(provider.Id, provider))
                 throw new ArgumentException($"Provider id '{provider.Id}' is duplicated.", nameof(providers));
         }
@@ -78,6 +81,39 @@ public sealed class RestApiProviderCatalog
         return _providers.TryGetValue(id, out provider);
     }
 
+    /// <summary>
+    /// Filters providers by free text, exact category, and required tags.
+    /// Text matches ID, name, or description; every requested tag must be present.
+    /// Results retain the catalogue's stable display-name ordering.
+    /// </summary>
+    public IReadOnlyList<RestApiProviderDefinition> Find(
+        string? searchText = null,
+        string? category = null,
+        IEnumerable<string>? tags = null)
+    {
+        var requestedTags = tags?.Select(tag =>
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(tag);
+            return tag.Trim();
+        }).Distinct(StringComparer.OrdinalIgnoreCase).ToArray() ?? [];
+
+        var normalizedSearch = searchText?.Trim();
+        var normalizedCategory = category?.Trim();
+
+        return Array.AsReadOnly(Providers.Where(provider =>
+            (string.IsNullOrEmpty(normalizedSearch) ||
+             Contains(provider.Id, normalizedSearch) ||
+             Contains(provider.Name, normalizedSearch) ||
+             Contains(provider.Description, normalizedSearch)) &&
+            (string.IsNullOrEmpty(normalizedCategory) ||
+             string.Equals(provider.Category, normalizedCategory, StringComparison.OrdinalIgnoreCase)) &&
+            requestedTags.All(tag => provider.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+            .ToArray());
+    }
+
+    private static bool Contains(string? value, string searchText) =>
+        value?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true;
+
     private static void Validate(RestApiProviderDefinition provider)
     {
         ArgumentNullException.ThrowIfNull(provider);
@@ -87,6 +123,10 @@ public sealed class RestApiProviderCatalog
             throw new ArgumentException("Provider ids must be 1-128 ASCII letters, digits, dots, underscores, or hyphens.");
         if (string.IsNullOrWhiteSpace(provider.Name))
             throw new ArgumentException($"Provider '{provider.Id}' must have a display name.");
+        if (provider.Category is not null && string.IsNullOrWhiteSpace(provider.Category))
+            throw new ArgumentException($"Provider '{provider.Id}' category cannot be blank when supplied.");
+        if (provider.Tags is null || provider.Tags.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException($"Provider '{provider.Id}' tags must be non-null, nonblank strings.");
 
         switch (provider.Kind)
         {
