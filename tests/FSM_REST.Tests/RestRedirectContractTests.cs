@@ -50,7 +50,7 @@ public sealed class RestRedirectContractTests
 
         var serverTask = Task.Run(async () =>
         {
-            using var server = await listener.AcceptTcpClientAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            using var server = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
             using var stream = server.GetStream();
             using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
             string? line;
