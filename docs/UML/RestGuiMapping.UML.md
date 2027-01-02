@@ -19,6 +19,7 @@ classDiagram
       +Label
       +Presentation
       +Inputs
+      +RequestBody
       +ResultTarget
       +ShowLoadingState
       +ShowErrorState
@@ -30,12 +31,20 @@ classDiagram
       +SourcePath
       +Required
     }
+    class RestGuiRequestBodyMapping {
+      +InputName
+      +ValueType
+      +ContentType
+      +Required
+      +SourcePath
+    }
     class RestGuiOperationExecutor {
       <<static>>
       +ExecuteAsync(connection, mapping, resolveSource, userInputs, publishResult, cancellationToken)
     }
     RestGuiMapping ..> RestOperationDescriptor : validates against at construction
     RestGuiMapping o-- "0..*" RestGuiInputMapping : contains
+    RestGuiMapping o-- "0..1" RestGuiRequestBodyMapping : body input
     RestGuiOperationExecutor ..> RestGuiMapping : consumes
 ~~~
 
@@ -44,7 +53,7 @@ A mapping stores presentation and data-flow metadata for one operation. Construc
 
 ## Use cases
 1. Declare a form or action using a presentation hint and human-readable label.
-2. Bind an operation parameter to a host-owned source path, or leave it for user input.
+2. Bind an operation parameter or request body to a host-owned source path, or leave it for user input.
 3. Declare an optional result target for host-side publication.
 4. Reject duplicate or undeclared parameter mappings before execution.
 
