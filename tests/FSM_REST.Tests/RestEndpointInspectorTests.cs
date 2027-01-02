@@ -20,7 +20,7 @@ public sealed class RestEndpointInspectorTests
 
         Assert.Equal(200, result.StatusCode);
         Assert.Equal("Json", result.ResourceKind);
-        Assert.Equal("""{"value""", result.BodyPreview);
+        Assert.Equal("{\"value\"", result.BodyPreview);
         Assert.True(result.BodyPreviewTruncated);
         Assert.True(result.IsSuccessStatusCode);
     }
