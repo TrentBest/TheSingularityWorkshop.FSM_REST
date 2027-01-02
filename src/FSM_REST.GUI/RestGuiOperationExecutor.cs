@@ -53,8 +53,11 @@ public static class RestGuiOperationExecutor
         if (mapping.RequestBody is not null)
         {
             var bodyMapping = mapping.RequestBody;
-            if (userInputs is not null && userInputs.TryGetValue(bodyMapping.InputName, out var suppliedBody))
-                body = suppliedBody;
+            body = bodyMapping.SourcePath is not null
+                ? resolveSource(bodyMapping.SourcePath)
+                : userInputs is not null && userInputs.TryGetValue(bodyMapping.InputName, out var suppliedBody)
+                    ? suppliedBody
+                    : null;
 
             if (bodyMapping.Required && string.IsNullOrEmpty(body))
                 throw new ArgumentException($"Required GUI request body '{bodyMapping.InputName}' did not resolve to a value.");
