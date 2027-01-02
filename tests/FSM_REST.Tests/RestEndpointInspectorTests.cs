@@ -51,6 +51,32 @@ public sealed class RestEndpointInspectorTests
     }
 
     [Fact]
+    public async Task InspectionExposesOnlyAllowlistedResponseHeaders()
+    {
+        var headers = new Dictionary<string, string>
+        {
+            ["Content-Type"] = "application/json",
+            ["Content-Length"] = "2",
+            ["Set-Cookie"] = "session=secret",
+            ["WWW-Authenticate"] = "Bearer realm=private",
+            ["X-Internal-Token"] = "do-not-disclose",
+            ["Retry-After"] = "15"
+        };
+        var inspector = new RestEndpointInspector(
+            new DelegateTransport((_, _) => Task.FromResult(
+                new RestResponse(429, "Too Many Requests", headers, "{}"))),
+            new AllowAllPolicy());
+
+        var result = await inspector.InspectAsync(new Uri("https://data.example.test/resource"));
+
+        Assert.Equal("application/json", result.Headers["Content-Type"]);
+        Assert.Equal("15", result.Headers["Retry-After"]);
+        Assert.False(result.Headers.ContainsKey("Set-Cookie"));
+        Assert.False(result.Headers.ContainsKey("WWW-Authenticate"));
+        Assert.False(result.Headers.ContainsKey("X-Internal-Token"));
+    }
+
+    [Fact]
     public async Task MethodNotAllowedIncludesServerDeclaredAllowHeader()
     {
         var inspector = new RestEndpointInspector(
