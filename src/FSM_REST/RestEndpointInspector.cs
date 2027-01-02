@@ -1,23 +1,28 @@
 namespace TheSingularityWorkshop.FSM_REST;
 
 /// <summary>Inspects a user-supplied HTTP endpoint using safe, read-only discovery methods.</summary>
-/// <remarks>This first-stage inspector performs exactly one GET or HEAD request. It does not crawl links, follow discovered routes, infer credentials, or treat remote content as instructions. The preview is character-bounded after the configured transport returns; use a host-enforced response-size limit until a streaming transport is supplied.</remarks>
+/// <remarks>This first-stage inspector performs exactly one GET or HEAD request. It does not crawl links, follow discovered routes, infer credentials, or treat remote content as instructions. When the supplied transport implements <see cref="IRestBoundedResponseTransport"/>, response-body materialization is byte-limited before the character preview is created.</remarks>
 public sealed class RestEndpointInspector
 {
     private readonly IRestTransport _transport;
     private readonly IRestEndpointAccessPolicy _accessPolicy;
     private readonly int _maximumPreviewCharacters;
+    private readonly long _maximumResponseBytes;
 
     public RestEndpointInspector(
         IRestTransport transport,
         IRestEndpointAccessPolicy accessPolicy,
-        int maximumPreviewCharacters = 4096)
+        int maximumPreviewCharacters = 4096,
+        long maximumResponseBytes = 65536)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
         if (maximumPreviewCharacters < 0)
             throw new ArgumentOutOfRangeException(nameof(maximumPreviewCharacters));
+        if (maximumResponseBytes is < 1 or > int.MaxValue - 1)
+            throw new ArgumentOutOfRangeException(nameof(maximumResponseBytes));
         _maximumPreviewCharacters = maximumPreviewCharacters;
+        _maximumResponseBytes = maximumResponseBytes;
     }
 
     public async Task<RestEndpointInspectionResult> InspectAsync(
@@ -43,9 +48,10 @@ public sealed class RestEndpointInspector
         var safeEndpoint = SanitizeUriForObservation(endpoint);
         try
         {
-            var response = await _transport.SendAsync(
-                new RestRequest(method, endpoint),
-                cancellationToken).ConfigureAwait(false);
+            var request = new RestRequest(method, endpoint);
+            var response = _transport is IRestBoundedResponseTransport boundedTransport
+                ? await boundedTransport.SendAsync(request, _maximumResponseBytes, cancellationToken).ConfigureAwait(false)
+                : await _transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
 
             // Keep inspection observations useful without exposing cookies, authentication
             // challenges, or arbitrary server-defined headers that may contain secrets.
@@ -54,12 +60,18 @@ public sealed class RestEndpointInspector
             long? contentLength = safeHeaders.TryGetValue("Content-Length", out var length)
                 && long.TryParse(length, out var parsedLength) ? parsedLength : null;
             var preview = method == "HEAD" ? string.Empty : response.Body[..Math.Min(response.Body.Length, _maximumPreviewCharacters)];
+            var responseBodyByteLimitApplied = response.BodyBytesRead.HasValue;
             var diagnostics = BuildDiagnostics(response.StatusCode, safeHeaders);
+            if (response.BodyTruncated)
+                diagnostics = diagnostics.Append("Response body exceeded the configured byte limit; the retained representation is incomplete.").ToArray();
+
             return new RestEndpointInspectionResult(
                 safeEndpoint, method, observedAt, response.StatusCode, response.ReasonPhrase,
                 safeHeaders, contentType, contentLength, preview,
-                method != "HEAD" && response.Body.Length > preview.Length,
-                ClassifyResource(contentType), diagnostics);
+                method != "HEAD" && (response.BodyTruncated || response.Body.Length > preview.Length),
+                ClassifyResource(contentType), diagnostics,
+                responseBodyTruncated: response.BodyTruncated,
+                responseBodyByteLimitApplied: responseBodyByteLimitApplied);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
