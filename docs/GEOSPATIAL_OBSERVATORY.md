@@ -430,3 +430,34 @@ The live workflow and full per-record output are recorded here:
 https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52879496256
 
 This live request is a real API proof, not a fixture. The deterministic offline fixture remains a separate test path.
+
+
+### Per-file LAS header cross-check — King_2282
+
+A reproducible third-party processing script provides a per-file header check for **King_2282**. Its README identifies the exact official USGS LAZ URL and ScienceBase item `619ce206d34eb622f694418b`. The script downloads that LAZ, verifies SHA-256 `cfceeda5525b335ba523613b9837c650d72d7cc40b8c32d22c18ff7344124ab3`, opens it with laspy, checks the expected 6,373,072-point count and parsed CRS, and writes the source bounds directly from `header.mins` / `header.maxs`.
+
+Recorded native header bounds:
+
+| Axis | Minimum | Maximum |
+|---|---:|---:|
+| Easting (EPSG:6597, US survey feet) | 1,264,500.00 | 1,268,999.99 |
+| Northing (EPSG:6597, US survey feet) | 220,500.00 | 224,999.99 |
+| Elevation (EPSG:6360, US survey feet) | -732.61 | 848.75 |
+
+Transforming the four horizontal bounds corners from EPSG:6597 to WGS84 gives this envelope:
+
+- West: -122.3573104536559
+- South: 47.594289025088656
+- East: -122.3387152304017
+- North: 47.60686611167728
+
+That matches the live TNM catalogue extent for product ID `619ce206d34eb622f694418b` to the published precision (catalogue W/S/E/N: -122.3573104537, 47.5942890251, -122.3387152304, 47.6068661117). This is a strong independent validation that the TNM extent for **this specific tile** reflects its LAS header bounds rather than an unrelated broad project rectangle. The Seattle AOI intersects that verified header envelope.
+
+**Limit:** this is a rectangular LAS header envelope, not a recovered Delivery 1 Tile Index polygon, and it does not prove uniform point occupancy at every location inside the envelope. The source file was not downloaded by this repository; the evidence is the third-party script and its pinned checksum/metadata. Do not automatically promote the other five TNM extents to header-verified status until their own source headers or equivalent independently checkable metadata are obtained.
+
+Evidence:
+- Third-party processing README (describes source download, checksum, point count and CRS): https://github.com/BertCh/luma-contributors/blob/17d632e1b246b97a23ec0f2b48571105486cb786/examples/deck/spatial-analysis-showcase/scripts/data/lidar-ground/README.md
+- Script reading the actual LAS header bounds and verifying the pinned source checksum: https://github.com/BertCh/luma-contributors/blob/17d632e1b246b97a23ec0f2b48571105486cb786/examples/deck/spatial-analysis-showcase/scripts/data/lidar-ground/process.py
+- Published source metadata and exact header bounds: https://github.com/BertCh/luma-contributors/blob/17d632e1b246b97a23ec0f2b48571105486cb786/examples/deck/spatial-analysis-showcase/public/data/lidar-ground/metadata.json
+- USGS ScienceBase item: https://www.sciencebase.gov/catalog/item/619ce206d34eb622f694418b
+- Official USGS LAZ source: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/WA_KingCounty_2021_B21/WA_KingCo_1_2021/LAZ/USGS_LPC_WA_KingCounty_2021_B21_King_2282.laz
