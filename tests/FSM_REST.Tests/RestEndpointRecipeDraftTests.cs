@@ -64,4 +64,27 @@ public sealed class RestEndpointRecipeDraftTests
 
         Assert.Throws<ArgumentException>(() => RestEndpointRecipeDraft.FromInspection(inspection));
     }
+    [Fact]
+    public void DraftAcceptsOnlyExplicitlyAuthoredParameterDescriptors()
+    {
+        var inspection = new RestEndpointInspectionResult(
+            new Uri("https://data.example.test/items?category=roads&limit=25"),
+            "get", DateTimeOffset.UtcNow, 200, "OK",
+            new Dictionary<string, string>(), null, null, "", false, "Json", Array.Empty<string>());
+        var parameters = new[]
+        {
+            new RestParameterDescriptor("category", "query", true, "string", null, "Dataset category"),
+            new RestParameterDescriptor("limit", "query", false, "integer", null, "Maximum results")
+        };
+
+        var draft = RestEndpointRecipeDraft.FromInspection(inspection);
+        var recipe = draft.CreateRecipe("Items", "get-items", parameters: parameters);
+
+        Assert.Equal("GET", recipe.Method);
+        Assert.Equal(parameters, recipe.Parameters);
+        Assert.Equal(2, recipe.Compile().Parameters.Count);
+        Assert.DoesNotContain("roads", recipe.Path);
+        Assert.DoesNotContain("25", recipe.Path);
+    }
+
 }
