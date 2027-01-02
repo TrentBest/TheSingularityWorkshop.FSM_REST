@@ -49,8 +49,10 @@ public sealed class OpenApiRestApiConnection
     {
         ArgumentNullException.ThrowIfNull(definitionUri);
         ArgumentNullException.ThrowIfNull(client);
-        if (!definitionUri.IsAbsoluteUri || (definitionUri.Scheme != Uri.UriSchemeHttp && definitionUri.Scheme != Uri.UriSchemeHttps))
-            throw new ArgumentException("The OpenAPI definition URL must be an absolute HTTP or HTTPS URL.", nameof(definitionUri));
+        if (!definitionUri.IsAbsoluteUri ||
+            (definitionUri.Scheme != Uri.UriSchemeHttp && definitionUri.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(definitionUri.UserInfo))
+            throw new ArgumentException("The OpenAPI definition URL must be an absolute HTTP or HTTPS URL without embedded user information.", nameof(definitionUri));
 
         using var response = await client.GetAsync(definitionUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
@@ -109,8 +111,9 @@ public sealed class OpenApiRestApiConnection
                 {
                     resolved = new Uri(origin, value);
                 }
-                if (resolved.Scheme != Uri.UriSchemeHttp && resolved.Scheme != Uri.UriSchemeHttps)
-                    throw new ArgumentException("The OpenAPI server URL must use HTTP or HTTPS.");
+                if ((resolved.Scheme != Uri.UriSchemeHttp && resolved.Scheme != Uri.UriSchemeHttps) ||
+                    !string.IsNullOrEmpty(resolved.UserInfo))
+                    throw new ArgumentException("The OpenAPI server URL must use HTTP or HTTPS and must not embed user information.");
                 if (!string.IsNullOrEmpty(resolved.Query) || !string.IsNullOrEmpty(resolved.Fragment))
                     throw new ArgumentException("The OpenAPI server URL must not contain a query or fragment.");
                 return resolved;
