@@ -47,7 +47,7 @@ public sealed class RestEndpointInspector
                 cancellationToken).ConfigureAwait(false);
 
             var contentType = response.Headers.TryGetValue("Content-Type", out var type) ? type : null;
-            var contentLength = response.Headers.TryGetValue("Content-Length", out var length)
+            long? contentLength = response.Headers.TryGetValue("Content-Length", out var length)
                 && long.TryParse(length, out var parsedLength) ? parsedLength : null;
             var preview = method == "HEAD" ? string.Empty : response.Body[..Math.Min(response.Body.Length, _maximumPreviewCharacters)];
             var diagnostics = BuildDiagnostics(response.StatusCode, response.Headers);
