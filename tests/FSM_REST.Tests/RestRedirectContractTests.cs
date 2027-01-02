@@ -40,7 +40,6 @@ public sealed class RestRedirectContractTests
         Assert.Equal(1, sendCount);
     }
 
-
     [Fact]
     public async Task DefaultBuilderDoesNotAutomaticallyFollowRedirects()
     {
@@ -60,7 +59,7 @@ public sealed class RestRedirectContractTests
             } while (!string.IsNullOrEmpty(line));
 
             var redirect = Encoding.ASCII.GetBytes(
-                "HTTP/1.1 302 Found\\r\\nLocation: /redirected\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n");
+                "HTTP/1.1 302 Found\r\nLocation: /redirected\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             await stream.WriteAsync(redirect);
             await stream.FlushAsync();
         });
