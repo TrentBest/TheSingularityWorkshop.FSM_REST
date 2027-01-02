@@ -1,6 +1,6 @@
 # FSM_REST provider catalogue picker
 
-This executable sample demonstrates the first data-driven provider selection path.
+This executable sample demonstrates a data-driven provider selection path with local filtering.
 
 ## Run
 
@@ -10,7 +10,15 @@ From the repository root:
 dotnet run --project samples/ProviderCatalogue
 ```
 
-The default mode lists the providers loaded from `providers.json` and makes no network requests.
+The default mode lists providers loaded from `providers.json` and makes no network requests.
+
+Filter the catalogue without connecting:
+
+```powershell
+dotnet run --project samples/ProviderCatalogue -- --category geospatial
+dotnet run --project samples/ProviderCatalogue -- --tag elevation,lidar
+dotnet run --project samples/ProviderCatalogue -- --search petstore
+```
 
 Inspect a provider's OpenAPI document and list its imported operations:
 
@@ -29,11 +37,12 @@ The USGS entry identifies the existing host-owned TNM descriptor adapter demonst
 ## What this proves
 
 - Provider definitions are data, not hard-coded branches in the picker.
-- `RestApiProviderCatalog` validates IDs, names, provider kinds, and HTTP(S) endpoint URIs.
+- `RestApiProviderCatalog` validates identity, category, tags, provider kinds, and HTTP(S) endpoint URIs.
+- The catalogue supports case-insensitive text, category, and all-tags filtering in stable display-name order.
 - The selected OpenAPI provider is connected through `OpenApiRestApiConnection`.
 - Imported operations are listed from neutral FSM_REST descriptors.
 - Import warnings remain visible instead of silently claiming complete OpenAPI conformance.
-- Discovery does not execute an operation or require credentials.
+- Discovery and filtering do not execute an operation or require credentials.
 
 ## Deliberate boundary
 
