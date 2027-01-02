@@ -53,16 +53,18 @@ public sealed class RestApiProviderCatalogTests
     }
 
     [Fact]
-    public void CatalogueOwnsAnImmutableSnapshotOfProviderTags()
+    public void CatalogueExposesTagsAsAnImmutableSnapshot()
     {
-        var sourceTags = new[] { "elevation" };
-        var json = """
-        [{ "id": "usgs", "name": "USGS", "kind": "Descriptors" }]
+        const string json = """
+        [{ "id": "usgs", "name": "USGS", "kind": "Descriptors", "tags": ["elevation"] }]
         """;
         var catalog = RestApiProviderCatalog.Load(json);
+        var tags = catalog.Providers.Single().Tags;
 
-        Assert.Equal(new[] { "elevation" }, sourceTags);
-        Assert.Equal(Array.Empty<string>(), catalog.Providers.Single().Tags);
+        Assert.Equal(new[] { "elevation" }, tags);
+        var mutableView = Assert.IsAssignableFrom<IList<string>>(tags);
+        Assert.Throws<NotSupportedException>(() => mutableView[0] = "changed");
+        Assert.Equal("elevation", catalog.Providers.Single().Tags[0]);
     }
 
     [Theory]
