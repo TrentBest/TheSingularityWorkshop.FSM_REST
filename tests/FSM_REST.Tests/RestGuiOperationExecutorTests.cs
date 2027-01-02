@@ -92,6 +92,60 @@ public sealed class RestGuiOperationExecutorTests
     }
 
     [Fact]
+    public async Task ExecutesRequiredMappedJsonRequestBodyFromApplicationState()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/people", "createPerson", "Create person", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json"], "object", null));
+        var api = new RestApiDescriptor("People API", "1", [operation]);
+        var handler = new RoutingHandler(_ => new HttpResponseMessage(HttpStatusCode.Created));
+        using var client = new HttpClient(handler);
+        var mapping = new RestGuiMapping(
+            operation,
+            "Create person",
+            "form",
+            requestBody: new RestGuiRequestBodyMapping(
+                "$body", "json", "application/json", Required: true, SourcePath: "draft.person"));
+
+        var response = await RestGuiOperationExecutor.ExecuteAsync(
+            api,
+            new Uri("https://api.example.test/v1"),
+            new HttpClientRestTransport(client),
+            mapping,
+            path => path == "draft.person" ? "{\\"name\\":\\"Ada\\"}" : null);
+
+        Assert.Equal(201, response.StatusCode);
+        Assert.Equal("{\\"name\\":\\"Ada\\"}", handler.Bodies.Single());
+        Assert.Equal("application/json", handler.ContentTypes.Single());
+    }
+
+    [Fact]
+    public async Task RejectsMissingRequiredApplicationStateRequestBodyBeforeTransport()
+    {
+        var operation = new RestOperationDescriptor(
+            "POST", "/people", "createPerson", "Create person", null, [],
+            new RestRequestBodyDescriptor(true, ["application/json"], "object", null));
+        var api = new RestApiDescriptor("People API", "1", [operation]);
+        var handler = new RoutingHandler(_ => new HttpResponseMessage(HttpStatusCode.Created));
+        using var client = new HttpClient(handler);
+        var mapping = new RestGuiMapping(
+            operation,
+            "Create person",
+            "form",
+            requestBody: new RestGuiRequestBodyMapping(
+                "$body", "json", "application/json", Required: true, SourcePath: "draft.person"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => RestGuiOperationExecutor.ExecuteAsync(
+            api,
+            new Uri("https://api.example.test/v1"),
+            new HttpClientRestTransport(client),
+            mapping,
+            _ => null));
+
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
     public async Task RejectsEmptyRequiredRequestBodyBeforeTransport()
     {
         var operation = new RestOperationDescriptor(
