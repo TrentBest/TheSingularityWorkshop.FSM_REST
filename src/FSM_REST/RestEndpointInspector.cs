@@ -1,0 +1,110 @@
+namespace TheSingularityWorkshop.FSM_REST;
+
+/// <summary>Inspects a user-supplied HTTP endpoint using safe, read-only discovery methods.</summary>
+/// <remarks>This first-stage inspector performs exactly one GET or HEAD request. It does not crawl links, follow discovered routes, infer credentials, or treat remote content as instructions. The preview is character-bounded after the configured transport returns; use a host-enforced response-size limit until a streaming transport is supplied.</remarks>
+public sealed class RestEndpointInspector
+{
+    private readonly IRestTransport _transport;
+    private readonly IRestEndpointAccessPolicy _accessPolicy;
+    private readonly int _maximumPreviewCharacters;
+
+    public RestEndpointInspector(
+        IRestTransport transport,
+        IRestEndpointAccessPolicy accessPolicy,
+        int maximumPreviewCharacters = 4096)
+    {
+        _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+        _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
+        if (maximumPreviewCharacters < 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumPreviewCharacters));
+        _maximumPreviewCharacters = maximumPreviewCharacters;
+    }
+
+    public async Task<RestEndpointInspectionResult> InspectAsync(
+        Uri endpoint,
+        string method = "GET",
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(endpoint);
+        if (!endpoint.IsAbsoluteUri || (endpoint.Scheme != Uri.UriSchemeHttps && endpoint.Scheme != Uri.UriSchemeHttp))
+            throw new ArgumentException("Endpoint must be an absolute HTTP or HTTPS URI.", nameof(endpoint));
+        if (!string.IsNullOrEmpty(endpoint.UserInfo))
+            throw new ArgumentException("Endpoint URI must not contain embedded credentials.", nameof(endpoint));
+
+        method = (method ?? throw new ArgumentNullException(nameof(method))).ToUpperInvariant();
+        if (method is not ("GET" or "HEAD"))
+            throw new ArgumentException("Automatic endpoint inspection supports GET or HEAD only.", nameof(method));
+
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!await _accessPolicy.IsAllowedAsync(endpoint, cancellationToken).ConfigureAwait(false))
+            throw new UnauthorizedAccessException("The host access policy denied inspection of this endpoint.");
+
+        var observedAt = DateTimeOffset.UtcNow;
+        try
+        {
+            var response = await _transport.SendAsync(
+                new RestRequest(method, endpoint),
+                cancellationToken).ConfigureAwait(false);
+
+            var contentType = response.Headers.TryGetValue("Content-Type", out var type) ? type : null;
+            var contentLength = response.Headers.TryGetValue("Content-Length", out var length)
+                && long.TryParse(length, out var parsedLength) ? parsedLength : null;
+            var preview = method == "HEAD" ? string.Empty : response.Body[..Math.Min(response.Body.Length, _maximumPreviewCharacters)];
+            var diagnostics = BuildDiagnostics(response.StatusCode, response.Headers);
+            return new RestEndpointInspectionResult(
+                endpoint, method, observedAt, response.StatusCode, response.ReasonPhrase,
+                response.Headers, contentType, contentLength, preview,
+                method != "HEAD" && response.Body.Length > preview.Length,
+                ClassifyResource(contentType), diagnostics);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
+        {
+            return new RestEndpointInspectionResult(
+                endpoint, method, observedAt, null, null,
+                new Dictionary<string, string>(), null, null, string.Empty, false,
+                "Unknown", [$"Transport failed: {exception.GetType().Name}."], exception.GetType().Name);
+        }
+    }
+
+    private static string ClassifyResource(string? contentType)
+    {
+        if (string.IsNullOrWhiteSpace(contentType)) return "Unknown";
+        var mediaType = contentType.Split(';', 2)[0].Trim().ToLowerInvariant();
+        if (mediaType.Contains("json")) return "Json";
+        if (mediaType.Contains("xml")) return "Xml";
+        if (mediaType is "text/html" or "application/xhtml+xml") return "Html";
+        if (mediaType is "text/csv" or "application/csv") return "Csv";
+        if (mediaType.StartsWith("text/")) return "Text";
+        if (mediaType == "application/pdf") return "Pdf";
+        return "Binary";
+    }
+
+    private static IReadOnlyList<string> BuildDiagnostics(int statusCode, IReadOnlyDictionary<string, string> headers)
+    {
+        var diagnostics = new List<string>();
+        switch (statusCode)
+        {
+            case 401: diagnostics.Add("Authentication is required; use a host-managed credential flow if access is authorized."); break;
+            case 403: diagnostics.Add("The server refused this request; do not attempt to bypass its access controls."); break;
+            case 404: diagnostics.Add("This resource was not found at the supplied URL; verify the URL or consult publisher documentation."); break;
+            case 405:
+                diagnostics.Add("The method is not allowed for this resource.");
+                if (headers.TryGetValue("Allow", out var allowed)) diagnostics.Add($"Server-declared allowed methods: {allowed}.");
+                break;
+            case 406: diagnostics.Add("The server could not satisfy the requested representation; review supported media types."); break;
+            case 415: diagnostics.Add("The server rejected the request media type; review its documented content-type requirements."); break;
+            case 429:
+                diagnostics.Add("The server rate-limited this request; respect the published retry guidance.");
+                if (headers.TryGetValue("Retry-After", out var retry)) diagnostics.Add($"Retry-After: {retry}.");
+                break;
+        }
+
+        if (statusCode >= 500) diagnostics.Add("The remote server reported a server-side failure; retry only under host rate and backoff policy.");
+        if (statusCode is >= 200 and < 300) diagnostics.Add("HTTP response received; inspect the representation before defining a reusable endpoint recipe.");
+        return diagnostics;
+    }
+}
