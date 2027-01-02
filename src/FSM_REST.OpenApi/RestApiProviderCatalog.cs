@@ -13,9 +13,50 @@ public sealed record RestApiProviderDefinition
     public string? Description { get; init; }
     public string? Category { get; init; }
     public IReadOnlyList<string> Tags { get; init; } = Array.Empty<string>();
+    [JsonConverter(typeof(JsonStringEnumConverter<RestApiProviderStatus>))]
+    public RestApiProviderStatus Status { get; init; } = RestApiProviderStatus.Unverified;
+    public RestApiProviderAuthentication Authentication { get; init; } = new();
     public required RestApiProviderKind Kind { get; init; }
     public Uri? OpenApiDefinitionUri { get; init; }
     public Uri? BaseUri { get; init; }
+}
+
+/// <summary>How well the provider profile and its source have been reviewed.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RestApiProviderStatus>))]
+public enum RestApiProviderStatus
+{
+    /// <summary>Legacy or imported profile whose verification state has not been recorded.</summary>
+    Unverified,
+    /// <summary>Profile and source details have been reviewed; this does not guarantee current uptime.</summary>
+    Verified,
+    /// <summary>Profile was contributed by the community and has not yet been independently verified.</summary>
+    CommunityContributed,
+    /// <summary>Exploratory profile whose source, behavior, or integration remains under evaluation.</summary>
+    Experimental,
+    /// <summary>Provider is known to be unavailable or retired.</summary>
+    Unavailable
+}
+
+/// <summary>Non-secret description of the authentication expected by a provider.</summary>
+public sealed record RestApiProviderAuthentication(
+    [property: JsonConverter(typeof(JsonStringEnumConverter<RestApiProviderAuthenticationKind>))]
+    RestApiProviderAuthenticationKind Kind = RestApiProviderAuthenticationKind.Unknown,
+    string? Notes = null);
+
+/// <summary>Authentication mechanisms a host may need to configure for a provider.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RestApiProviderAuthenticationKind>))]
+public enum RestApiProviderAuthenticationKind
+{
+    /// <summary>Authentication requirement has not been established.</summary>
+    Unknown,
+    /// <summary>Provider operation is publicly accessible without credentials.</summary>
+    None,
+    /// <summary>Provider requires an API key held by the host.</summary>
+    ApiKey,
+    /// <summary>Provider requires an OAuth 2.0 flow owned by the host.</summary>
+    OAuth2,
+    /// <summary>Provider uses a host-specific authentication adapter.</summary>
+    HostManaged
 }
 
 /// <summary>The source used to obtain a provider's operation descriptors.</summary>
@@ -89,7 +130,8 @@ public sealed class RestApiProviderCatalog
     public IReadOnlyList<RestApiProviderDefinition> Find(
         string? searchText = null,
         string? category = null,
-        IEnumerable<string>? tags = null)
+        IEnumerable<string>? tags = null,
+        RestApiProviderStatus? status = null)
     {
         var requestedTags = tags?.Select(tag =>
         {
@@ -107,6 +149,7 @@ public sealed class RestApiProviderCatalog
              Contains(provider.Description, normalizedSearch)) &&
             (string.IsNullOrEmpty(normalizedCategory) ||
              string.Equals(provider.Category, normalizedCategory, StringComparison.OrdinalIgnoreCase)) &&
+            (status is null || provider.Status == status.Value) &&
             requestedTags.All(tag => provider.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
             .ToArray());
     }
@@ -127,6 +170,14 @@ public sealed class RestApiProviderCatalog
             throw new ArgumentException($"Provider '{provider.Id}' category cannot be blank when supplied.");
         if (provider.Tags is null || provider.Tags.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException($"Provider '{provider.Id}' tags must be non-null, nonblank strings.");
+        if (!Enum.IsDefined(provider.Status))
+            throw new ArgumentOutOfRangeException(nameof(provider), provider.Status, "Unsupported provider status.");
+        if (provider.Authentication is null)
+            throw new ArgumentException($"Provider '{provider.Id}' authentication metadata cannot be null.");
+        if (!Enum.IsDefined(provider.Authentication.Kind))
+            throw new ArgumentOutOfRangeException(nameof(provider), provider.Authentication.Kind, "Unsupported authentication kind.");
+        if (provider.Authentication.Notes is not null && string.IsNullOrWhiteSpace(provider.Authentication.Notes))
+            throw new ArgumentException($"Provider '{provider.Id}' authentication notes cannot be blank when supplied.");
 
         switch (provider.Kind)
         {
