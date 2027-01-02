@@ -56,6 +56,41 @@ public sealed class OpenApiRestApiConnectionTests
         Assert.Equal("https://api.example.test/v1/items/42", handler.Requests[1].AbsoluteUri);
     }
 
+    [Theory]
+    [InlineData("https://user:secret@api.example.test/openapi.json")]
+    [InlineData("http://user@api.example.test/openapi.json")]
+    public async Task RejectsDefinitionUrisWithEmbeddedUserInformation(string definitionUri)
+    {
+        using var client = new HttpClient(new RoutingHandler(_ =>
+            throw new InvalidOperationException("The definition request must not be sent.")));
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            OpenApiRestApiConnection.ConnectAsync(new Uri(definitionUri), client));
+    }
+
+    [Theory]
+    [InlineData("https://user:secret@api.example.test/v1")]
+    [InlineData("http://user@api.example.test/v1")]
+    public async Task RejectsServerUrisWithEmbeddedUserInformation(string serverUri)
+    {
+        var definition = $"""
+        {
+          "openapi": "3.0.3",
+          "info": { "title": "Credential-bearing server", "version": "1" },
+          "servers": [{ "url": "{{serverUri}}" }],
+          "paths": {}
+        }
+        """;
+        using var client = new HttpClient(new RoutingHandler(_ =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(definition, Encoding.UTF8, "application/json")
+            }));
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            OpenApiRestApiConnection.ConnectAsync(new Uri("https://api.example.test/openapi.json"), client));
+    }
+
     [Fact]
     public async Task RejectsUnknownOperationIds()
     {
