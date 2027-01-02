@@ -40,6 +40,7 @@ public sealed class RestEndpointInspector
             throw new UnauthorizedAccessException("The host access policy denied inspection of this endpoint.");
 
         var observedAt = DateTimeOffset.UtcNow;
+        var safeEndpoint = SanitizeUriForObservation(endpoint);
         try
         {
             var response = await _transport.SendAsync(
@@ -55,7 +56,7 @@ public sealed class RestEndpointInspector
             var preview = method == "HEAD" ? string.Empty : response.Body[..Math.Min(response.Body.Length, _maximumPreviewCharacters)];
             var diagnostics = BuildDiagnostics(response.StatusCode, safeHeaders);
             return new RestEndpointInspectionResult(
-                endpoint, method, observedAt, response.StatusCode, response.ReasonPhrase,
+                safeEndpoint, method, observedAt, response.StatusCode, response.ReasonPhrase,
                 safeHeaders, contentType, contentLength, preview,
                 method != "HEAD" && response.Body.Length > preview.Length,
                 ClassifyResource(contentType), diagnostics);
@@ -67,10 +68,35 @@ public sealed class RestEndpointInspector
         catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
         {
             return new RestEndpointInspectionResult(
-                endpoint, method, observedAt, null, null,
+                safeEndpoint, method, observedAt, null, null,
                 new Dictionary<string, string>(), null, null, string.Empty, false,
                 "Unknown", [$"Transport failed: {exception.GetType().Name}."], exception.GetType().Name);
         }
+    }
+
+    private static Uri SanitizeUriForObservation(Uri endpoint)
+    {
+        if (string.IsNullOrEmpty(endpoint.Query))
+            return endpoint;
+
+        string[] sensitiveNames =
+        [
+            "access_token", "api_key", "apikey", "token", "key", "signature",
+            "sig", "password", "passwd", "secret", "client_secret",
+            "authorization", "auth", "code", "credential", "session"
+        ];
+        var safePairs = endpoint.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Select(pair =>
+            {
+                var separator = pair.IndexOf('=');
+                var rawName = separator < 0 ? pair : pair[..separator];
+                var name = Uri.UnescapeDataString(rawName.Replace('+', ' '));
+                return sensitiveNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+                    ? rawName + "=" + Uri.EscapeDataString("[REDACTED]")
+                    : pair;
+            });
+        var builder = new UriBuilder(endpoint) { Query = string.Join("&", safePairs), Fragment = string.Empty };
+        return builder.Uri;
     }
 
     private static IReadOnlyDictionary<string, string> SnapshotSafeHeaders(
