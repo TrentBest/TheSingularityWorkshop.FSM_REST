@@ -5,6 +5,8 @@
     "description": "Elevation and lidar product catalogue. Operations are supplied by the host-owned TNM adapter.",
     "category": "geospatial",
     "tags": ["elevation", "lidar", "terrain", "public-data"],
+    "status": "Verified",
+    "authentication": { "kind": "None", "notes": "The demonstrated TNM catalogue request is read-only and publicly accessible." },
     "kind": "Descriptors",
     "baseUri": "https://tnmaccess.nationalmap.gov/"
   },
@@ -14,6 +16,8 @@
     "description": "Public OpenAPI 3.x reference API for exercising document import and operation discovery.",
     "category": "developer-tools",
     "tags": ["openapi", "reference", "sample"],
+    "status": "Experimental",
+    "authentication": { "kind": "None", "notes": "Public reference API for importer testing; not a production data source." },
     "kind": "OpenApiJson",
     "openApiDefinitionUri": "https://petstore3.swagger.io/api/v3/openapi.json"
   }
