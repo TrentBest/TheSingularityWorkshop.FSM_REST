@@ -45,7 +45,7 @@ Run the [deterministic end-to-end demo](https://github.com/TrentBest/TheSingular
 
 ## 🟪 05 Choose your next step
 
-[Provider catalogue and API picker](docs/PROVIDER_CATALOGUE.md) · [Start here: consumer guide](docs/CONSUMING.md) · [Terrain + rail domain walkthrough](docs/DOMAIN_CONSUMER_WALKTHROUGH.md) · [REST Systems textbook](docs/REST_TEXTBOOK.md) · [Architecture contract](docs/ARCHITECTURE.md) · [HTTP ownership and transport boundaries](docs/HTTP_OWNERSHIP.md) · [FSM_API integration assessment](docs/FSM_API_INTEGRATION_ASSESSMENT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Gallery: concepts, examples, visual provenance, and verification](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) · [Capability recipe](#the-capability-recipe) · [Development](#development) · [License](#license)
+[Provider catalogue and API picker](docs/PROVIDER_CATALOGUE.md) · [Public data → string board → Creator Network](docs/PUBLIC_DATA_TO_STRING_BOARD.md) · [Start here: consumer guide](docs/CONSUMING.md) · [Terrain + rail domain walkthrough](docs/DOMAIN_CONSUMER_WALKTHROUGH.md) · [REST Systems textbook](docs/REST_TEXTBOOK.md) · [Architecture contract](docs/ARCHITECTURE.md) · [HTTP ownership and transport boundaries](docs/HTTP_OWNERSHIP.md) · [FSM_API integration assessment](docs/FSM_API_INTEGRATION_ASSESSMENT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Gallery: concepts, examples, visual provenance, and verification](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/blob/development/Gallery.md) · [Capability recipe](#the-capability-recipe) · [Development](#development) · [License](#license)
 
 ---
 
