@@ -40,6 +40,12 @@ public sealed record RestResponse(
         init => _headerValues = SnapshotHeaderValues(value);
     }
 
+    /// <summary>Gets whether the response body was truncated by a transport-level byte limit.</summary>
+    public bool BodyTruncated { get; init; }
+
+    /// <summary>Gets the number of response-body bytes materialized by a bounded transport, when known.</summary>
+    public long? BodyBytesRead { get; init; }
+
     /// <summary>Gets whether the response status is in the HTTP 2xx success range.</summary>
     public bool IsSuccessStatusCode => StatusCode is >= 200 and < 300;
 
