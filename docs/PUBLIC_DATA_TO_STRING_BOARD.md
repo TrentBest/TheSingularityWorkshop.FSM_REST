@@ -8,6 +8,14 @@ A string board is an evidence-oriented relationship workspace, not merely a dash
 
 This document defines the handoff boundaries. It does not claim that an Epstein-record corpus has already been collected, verified, or published.
 
+## URL-first acquisition
+
+A provider catalogue or formal API specification must not be a prerequisite for starting from a source. A user can provide a URL to a public resource or endpoint. FSM_REST should inspect that exact resource, classify the response, preserve status/header/body observations, discover only bounded and policy-approved links or schema hints, and help define a reusable request recipe even when the publisher has no formal API.
+
+The URL-first path has three distinct modes: direct resource retrieval (including documents and bulk files), described API import (such as OpenAPI), and user-defined endpoint recipes (method, route, parameters, headers, and optional body template). Error responses are diagnostic evidence: for example, method and media-type errors may suggest a correct request shape, while authentication or authorization failures remain boundaries—not invitations to bypass controls.
+
+A user-supplied URL authorizes inspection of that resource only. It does not authorize unrestricted crawling, arbitrary redirects, credential guessing, or non-read operations. Hosts must enforce destination/DNS/IP policy, redirect and response budgets, cancellation, rate limits, and explicit approval for non-GET methods. Recipes contain no secrets; credentials remain host-managed. See [URL-first endpoint discovery](URL_FIRST_ENDPOINT_DISCOVERY.md) for the proposed inspection report, request-recipe contract, safety model, and implementation sequence.
+
 ## End-to-end composition
 
 ```text
