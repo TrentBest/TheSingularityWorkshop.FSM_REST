@@ -112,10 +112,11 @@ public sealed class RestGuiOperationExecutorTests
             new Uri("https://api.example.test/v1"),
             new HttpClientRestTransport(client),
             mapping,
-            path => path == "draft.person" ? "{\\"name\\":\\"Ada\\"}" : null);
+            path => path == "draft.person" ? "{\"name\":\"Ada\"}" : null,
+            new Dictionary<string, string?> { ["$body"] = "user-entered value must not override the mapped source" });
 
         Assert.Equal(201, response.StatusCode);
-        Assert.Equal("{\\"name\\":\\"Ada\\"}", handler.Bodies.Single());
+        Assert.Equal("{\"name\":\"Ada\"}", handler.Bodies.Single());
         Assert.Equal("application/json", handler.ContentTypes.Single());
     }
 
