@@ -4,6 +4,7 @@ namespace TheSingularityWorkshop.FSM_REST;
 /// <remarks>
 /// This builder configures a client it creates or accepts a caller-owned client without mutating it.
 /// A built transport should be disposed when its lifetime ends; caller-owned clients are never disposed by the transport. Each builder is single-use.
+/// The default handler does not automatically follow redirects. Hosts using a supplied client or handler must preserve that property or implement equivalent per-hop destination authorization.
 /// </remarks>
 public sealed class HttpClientRestTransportBuilder
 {
@@ -32,6 +33,7 @@ public sealed class HttpClientRestTransportBuilder
     /// <summary>Creates a client around a caller-supplied handler.</summary>
     /// <param name="handler">Handler used by the new client.</param>
     /// <param name="disposeHandler">Whether disposing the built transport also disposes the handler.</param>
+    /// <remarks>For endpoint inspection, configure the handler not to auto-follow redirects. Redirect targets must be authorized independently before another request is sent.</remarks>
     public HttpClientRestTransportBuilder UseHandler(HttpMessageHandler handler, bool disposeHandler = true)
     {
         EnsureNotBuilt();
@@ -67,9 +69,8 @@ public sealed class HttpClientRestTransportBuilder
         if (_providedClient is not null)
             return new HttpClientRestTransport(_providedClient);
 
-        var client = _handler is null
-            ? new HttpClient()
-            : new HttpClient(_handler, _disposeHandler);
+        var handler = _handler ?? new SocketsHttpHandler { AllowAutoRedirect = false };
+        var client = new HttpClient(handler, _handler is null || _disposeHandler);
 
         try
         {
