@@ -38,7 +38,8 @@ public sealed record RestEndpointRecipeDraft
     public static RestEndpointRecipeDraft FromInspection(RestEndpointInspectionResult inspection)
     {
         ArgumentNullException.ThrowIfNull(inspection);
-        if (inspection.Method is not ("GET" or "HEAD"))
+        var method = inspection.Method.ToUpperInvariant();
+        if (method is not ("GET" or "HEAD"))
             throw new ArgumentException("Only GET or HEAD observations can seed a read-only recipe draft.", nameof(inspection));
 
         var uri = inspection.RequestedUri;
@@ -56,7 +57,7 @@ public sealed record RestEndpointRecipeDraft
             .Distinct(StringComparer.Ordinal)
             .ToArray();
 
-        return new RestEndpointRecipeDraft(origin, path, inspection.Method,
+        return new RestEndpointRecipeDraft(origin, path, method,
             inspection.ResourceKind, inspection.StatusCode, queryNames);
     }
 
@@ -65,12 +66,14 @@ public sealed record RestEndpointRecipeDraft
     /// Query parameters must be deliberately added by the caller after reviewing the source.
     /// </summary>
     public RestEndpointRecipe CreateRecipe(string name, string operationId, string? summary = null,
-        string? description = null)
+        string? description = null,
+        IReadOnlyList<RestParameterDescriptor>? parameters = null,
+        RestRequestBodyDescriptor? requestBody = null)
     {
         if (string.IsNullOrEmpty(Path))
             throw new InvalidOperationException(
                 "The inspected URL is the origin root. Define an explicit route before creating a recipe; no route is invented.");
-        return new RestEndpointRecipe(name, BaseUri, Path, Method, operationId,
-            summary: summary ?? $"Observed {ResourceKind} endpoint", description: description);
+        return new RestEndpointRecipe(name, BaseUri, Path, Method, operationId, parameters, requestBody,
+            summary ?? $"Observed {ResourceKind} endpoint", description);
     }
 }
